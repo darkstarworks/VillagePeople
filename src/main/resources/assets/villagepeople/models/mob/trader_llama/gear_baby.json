@@ -1,0 +1,112 @@
+{
+  "format_version": 1,
+  "name": "trader_llama_gear_baby",
+  "texture_width": 64,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "body",
+          "pivot": [
+            0.0,
+            -8.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "saddlebags",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -3.8,
+                    -3.4,
+                    -3.4
+                  ],
+                  "size": [
+                    7.6,
+                    5.0,
+                    6.8
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "name": "right_bag",
+                  "pivot": [
+                    -3.8,
+                    -1.0,
+                    0.0
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -1.6,
+                        -0.6,
+                        -2.4
+                      ],
+                      "size": [
+                        1.8,
+                        3.4,
+                        4.8
+                      ],
+                      "uv": [
+                        30,
+                        0
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "left_bag",
+                  "pivot": [
+                    3.8,
+                    -1.0,
+                    0.0
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -0.2,
+                        -0.6,
+                        -2.4
+                      ],
+                      "size": [
+                        1.8,
+                        3.4,
+                        4.8
+                      ],
+                      "uv": [
+                        44,
+                        0
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "trader_llama",
+    "slot": "gear_baby"
+  }
+}

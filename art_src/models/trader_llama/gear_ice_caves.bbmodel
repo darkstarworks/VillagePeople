@@ -1,0 +1,350 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "trader_llama_gear_ice_caves",
+  "model_identifier": "villagepeople:trader_llama_gear_ice_caves",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 128,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "blanket",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -6.4,
+        12.2,
+        -6.8
+      ],
+      "to": [
+        6.4,
+        21.0,
+        6.8
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "4563a65a-6e3d-5254-8035-5af38c51d40d"
+    },
+    {
+      "name": "rolled_rug",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.4,
+        21.0,
+        3.0
+      ],
+      "to": [
+        5.4,
+        23.8,
+        6.2
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "uv_offset": [
+        54,
+        0
+      ],
+      "uuid": "03549b31-dd9f-51bd-8bc3-b09d2acfed1e"
+    },
+    {
+      "name": "bag_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        6.2,
+        10.5,
+        -4.6
+      ],
+      "to": [
+        9.6,
+        18.2,
+        4.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        6.4,
+        17.5,
+        0.0
+      ],
+      "uv_offset": [
+        84,
+        0
+      ],
+      "uuid": "d1ae51f2-db3f-5a5c-a14f-3f993cf51edf"
+    },
+    {
+      "name": "bag_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -9.6,
+        10.5,
+        -4.6
+      ],
+      "to": [
+        -6.2,
+        18.2,
+        4.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -6.4,
+        17.5,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        23
+      ],
+      "uuid": "9cfab266-00e4-520c-8893-da2b029e64ed"
+    },
+    {
+      "name": "cap",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        6.8,
+        13.4,
+        -6.0
+      ],
+      "to": [
+        8.8,
+        14.2,
+        -4.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.8,
+        14.0,
+        -5.0
+      ],
+      "uv_offset": [
+        28,
+        23
+      ],
+      "uuid": "ebe8b8cb-fc94-5847-9554-eec51833cec9"
+    },
+    {
+      "name": "core",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        7.1,
+        11.2,
+        -5.7
+      ],
+      "to": [
+        8.5,
+        13.4,
+        -4.3
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.8,
+        12.2,
+        -5.0
+      ],
+      "uv_offset": [
+        38,
+        23
+      ],
+      "uuid": "d9a6f572-1b23-5c06-a269-00e7f9680208"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "7fcbc0d0-f75a-5763-9379-3da704a15995",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "body",
+          "origin": [
+            0.0,
+            15.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "52f6d33b-ac2f-5150-a22f-e467b4fdc243",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "saddlebags",
+              "origin": [
+                0.0,
+                15.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "50e1720c-b5aa-5006-9144-9b4832c9ea26",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "4563a65a-6e3d-5254-8035-5af38c51d40d",
+                "03549b31-dd9f-51bd-8bc3-b09d2acfed1e",
+                {
+                  "name": "right_bag",
+                  "origin": [
+                    6.4,
+                    17.5,
+                    0.0
+                  ],
+                  "color": 0,
+                  "uuid": "52c74a87-a32f-5b0a-bd33-92ab2180d1c8",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "d1ae51f2-db3f-5a5c-a14f-3f993cf51edf"
+                  ]
+                },
+                {
+                  "name": "left_bag",
+                  "origin": [
+                    -6.4,
+                    17.5,
+                    0.0
+                  ],
+                  "color": 0,
+                  "uuid": "911093e0-2aee-5044-9b51-f4c7a1ae418d",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "9cfab266-00e4-520c-8893-da2b029e64ed"
+                  ]
+                },
+                {
+                  "name": "lantern",
+                  "origin": [
+                    7.8,
+                    14.0,
+                    -5.0
+                  ],
+                  "color": 0,
+                  "uuid": "fdcc7afa-8481-5ec7-98b7-153638b1b25f",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    {
+                      "name": "lantern_cap",
+                      "origin": [
+                        7.8,
+                        14.0,
+                        -5.0
+                      ],
+                      "color": 0,
+                      "uuid": "168ed501-b7c3-5f78-a832-936276673924",
+                      "export": true,
+                      "mirror_uv": false,
+                      "isOpen": true,
+                      "locked": false,
+                      "visibility": true,
+                      "autouv": 0,
+                      "children": [
+                        "ebe8b8cb-fc94-5847-9554-eec51833cec9"
+                      ]
+                    },
+                    {
+                      "name": "emissive_lantern",
+                      "origin": [
+                        7.8,
+                        12.2,
+                        -5.0
+                      ],
+                      "color": 0,
+                      "uuid": "173b9dbb-d7c5-52e9-9226-3e25deb3be2b",
+                      "export": true,
+                      "mirror_uv": false,
+                      "isOpen": true,
+                      "locked": false,
+                      "visibility": true,
+                      "autouv": 0,
+                      "children": [
+                        "d9a6f572-1b23-5c06-a269-00e7f9680208"
+                      ],
+                      "emissive": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "trader_llama",
+    "slot": "gear_ice_caves"
+  }
+}

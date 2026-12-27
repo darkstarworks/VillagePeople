@@ -1,0 +1,191 @@
+{
+  "format_version": 1,
+  "name": "trader_llama_gear_adult",
+  "texture_width": 128,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "body",
+          "pivot": [
+            0.0,
+            -15.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "saddlebags",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -6.4,
+                    -6.0,
+                    -6.8
+                  ],
+                  "size": [
+                    12.8,
+                    8.8,
+                    13.6
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -5.4,
+                    -8.8,
+                    3.0
+                  ],
+                  "size": [
+                    10.8,
+                    2.8,
+                    3.2
+                  ],
+                  "uv": [
+                    54,
+                    0
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "name": "right_bag",
+                  "pivot": [
+                    -6.4,
+                    -2.5,
+                    0.0
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -3.2,
+                        -0.7,
+                        -4.6
+                      ],
+                      "size": [
+                        3.4,
+                        7.7,
+                        9.2
+                      ],
+                      "uv": [
+                        84,
+                        0
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "left_bag",
+                  "pivot": [
+                    6.4,
+                    -2.5,
+                    0.0
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -0.2,
+                        -0.7,
+                        -4.6
+                      ],
+                      "size": [
+                        3.4,
+                        7.7,
+                        9.2
+                      ],
+                      "uv": [
+                        0,
+                        23
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "lantern",
+                  "pivot": [
+                    -7.8,
+                    1.0,
+                    -5.0
+                  ],
+                  "children": [
+                    {
+                      "name": "lantern_cap",
+                      "pivot": [
+                        0.0,
+                        0.0,
+                        0.0
+                      ],
+                      "cubes": [
+                        {
+                          "origin": [
+                            -1.0,
+                            -0.2,
+                            -1.0
+                          ],
+                          "size": [
+                            2.0,
+                            0.8,
+                            2.0
+                          ],
+                          "uv": [
+                            28,
+                            23
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "emissive_lantern",
+                      "pivot": [
+                        0.0,
+                        1.8,
+                        0.0
+                      ],
+                      "emissive": true,
+                      "cubes": [
+                        {
+                          "origin": [
+                            -0.7,
+                            -1.2,
+                            -0.7
+                          ],
+                          "size": [
+                            1.4,
+                            2.2,
+                            1.4
+                          ],
+                          "uv": [
+                            38,
+                            23
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "trader_llama",
+    "slot": "gear_adult"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "format_version": 1,
+  "name": "villager_profession_armorer",
+  "texture_width": 64,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "upper_body",
+          "pivot": [
+            0.0,
+            -12.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "body",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -7.2,
+                    -12.8,
+                    -3.6
+                  ],
+                  "size": [
+                    3.6,
+                    3.8,
+                    7.2
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    3.6,
+                    -12.8,
+                    -3.6
+                  ],
+                  "size": [
+                    3.6,
+                    3.8,
+                    7.2
+                  ],
+                  "uv": [
+                    24,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.4,
+                    -2.0,
+                    -3.4
+                  ],
+                  "size": [
+                    8.8,
+                    2.2,
+                    6.8
+                  ],
+                  "uv": [
+                    0,
+                    12
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                -12.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.4,
+                    -8.0,
+                    -4.4
+                  ],
+                  "size": [
+                    8.8,
+                    2.0,
+                    8.8
+                  ],
+                  "uv": [
+                    0,
+                    22
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "name": "visor_plate_r1",
+                  "pivot": [
+                    0.0,
+                    -7.5,
+                    -4.0
+                  ],
+                  "rotation": [
+                    0.31416,
+                    0.0,
+                    0.0
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -4.6,
+                        -1.9,
+                        -1.2
+                      ],
+                      "size": [
+                        9.2,
+                        4.4,
+                        1.4
+                      ],
+                      "uv": [
+                        36,
+                        22
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "villager",
+    "profession": "armorer"
+  }
+}

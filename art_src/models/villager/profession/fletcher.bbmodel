@@ -1,0 +1,234 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "villager_profession_fletcher",
+  "model_identifier": "villagepeople:villager_profession_fletcher",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "quiver",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -2.0,
+        12.5,
+        3.0
+      ],
+      "to": [
+        2.0,
+        22.5,
+        6.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        17.5,
+        4.5
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "c7c23b03-4103-511a-b410-75737dbe3121",
+      "rotation": [
+        0.0,
+        0.0,
+        -22.0
+      ]
+    },
+    {
+      "name": "fletching",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.4,
+        22.2,
+        3.4
+      ],
+      "to": [
+        1.4,
+        25.0,
+        5.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        17.5,
+        4.5
+      ],
+      "uv_offset": [
+        14,
+        0
+      ],
+      "uuid": "db8632c2-5785-5ffa-aa5a-9f0b2d1c4d37",
+      "rotation": [
+        0.0,
+        0.0,
+        -22.0
+      ]
+    },
+    {
+      "name": "cap",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.5,
+        31.2,
+        -4.6
+      ],
+      "to": [
+        4.5,
+        34.8,
+        4.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        26,
+        0
+      ],
+      "uuid": "02505728-2d99-5ecb-b37f-895a7f458bfd"
+    },
+    {
+      "name": "feather",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        4.3,
+        33.0,
+        -0.8
+      ],
+      "to": [
+        5.5,
+        37.8,
+        1.2
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        4.6,
+        33.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        14
+      ],
+      "uuid": "1ed9cedc-e871-508e-8567-84c8fd041f67",
+      "rotation": [
+        -14.0,
+        0.0,
+        -18.0
+      ]
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "b24c5731-d6d1-5268-8386-1e599bb3dc29",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "upper_body",
+          "origin": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "e2fbf7ad-9692-5dd2-8ba4-db72ddb6d3e4",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "body",
+              "origin": [
+                0.0,
+                12.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "5f6555f5-4c2a-58de-baae-6c83ed0d74e6",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "c7c23b03-4103-511a-b410-75737dbe3121",
+                "db8632c2-5785-5ffa-aa5a-9f0b2d1c4d37"
+              ]
+            },
+            {
+              "name": "head",
+              "origin": [
+                0.0,
+                24.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "ff97a582-c661-561b-9890-9b105897ca67",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "02505728-2d99-5ecb-b37f-895a7f458bfd",
+                "1ed9cedc-e871-508e-8567-84c8fd041f67"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "villager",
+    "profession": "fletcher"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "villager_biome_swamp_baby",
+  "model_identifier": "villagepeople:villager_biome_swamp_baby",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "lily_pad",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.8,
+        15.6,
+        -4.4
+      ],
+      "to": [
+        4.8,
+        16.6,
+        4.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "f02273fb-c58a-5432-92e0-5bae55c3ab33"
+    },
+    {
+      "name": "lily_bud",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.0,
+        16.5,
+        -1.2
+      ],
+      "to": [
+        1.0,
+        17.9,
+        1.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "uv_offset": [
+        38,
+        0
+      ],
+      "uuid": "4b0dae92-ac73-584f-a577-e28eb01df64f"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "e5295834-a038-5504-acf4-fd1de57d804f",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "upper_body",
+          "origin": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "2e49976a-820a-5ef4-9ad7-e42fe292775a",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "head",
+              "origin": [
+                0.0,
+                8.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "f2e8c1d8-81b2-53e2-81e4-c82bd1e1e048",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "f02273fb-c58a-5432-92e0-5bae55c3ab33",
+                "4b0dae92-ac73-584f-a577-e28eb01df64f"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "villager",
+    "biome": "swamp_baby"
+  }
+}

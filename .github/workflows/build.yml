@@ -1,0 +1,49 @@
+name: Build & Test VillagePeople
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build & Test All 8 Stonecutter Targets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Blockbench exporter unit tests
+        run: python3 tools/test_exporter.py -v
+
+      - name: Set up Java 21 (for Minecraft 1.21.x targets)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Java 25 (for Minecraft 26.x targets & Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, test, and collect all 8 release jars
+        run: ./gradlew collectJars --no-daemon
+
+      - name: Upload built release jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: villagepeople-jars
+          path: build/libs/*.jar
+          if-no-files-found: error

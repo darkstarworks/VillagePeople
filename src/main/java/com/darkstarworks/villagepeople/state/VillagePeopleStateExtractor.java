@@ -1,0 +1,290 @@
+package com.darkstarworks.villagepeople.state;
+
+import com.darkstarworks.villagepeople.animation.AnimationMath;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.phys.Vec3;
+//? if >=1.21.11 {
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.animal.equine.TraderLlama;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerData;
+import net.minecraft.world.entity.npc.villager.VillagerDataHolder;
+import net.minecraft.world.entity.npc.villager.VillagerType;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+//?} else {
+/*import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.horse.TraderLlama;
+import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerData;
+import net.minecraft.world.entity.npc.VillagerDataHolder;
+import net.minecraft.world.entity.npc.VillagerType;
+import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.Boat;
+*///?}
+
+/**
+ * Extracts live client game state from Minecraft entities into {@link VillagePeopleState}.
+ */
+public final class VillagePeopleStateExtractor {
+    private VillagePeopleStateExtractor() {}
+
+    //? if >=1.21.11 {
+    public static void extract(LivingEntity entity, LivingEntityRenderState renderState, float partialTick) {
+        VillagePeopleState vp = VillagePeopleStateHolder.of(renderState);
+        extractCommon(
+                entity, vp, partialTick,
+                renderState.ageInTicks,
+                renderState.walkAnimationPos,
+                renderState.walkAnimationSpeed,
+                renderState.bodyRot,
+                renderState.yRot,
+                renderState.xRot
+        );
+    }
+    //?} else {
+    /*public static void extractLegacy(
+            LivingEntity entity,
+            VillagePeopleState vp,
+            float partialTick,
+            float ageInTicks,
+            float walkPos,
+            float walkSpeed,
+            float bodyRot,
+            float headYaw,
+            float headPitch
+    ) {
+        extractCommon(entity, vp, partialTick, ageInTicks, walkPos, walkSpeed, bodyRot, headYaw, headPitch);
+    }
+    *///?}
+
+    private static void extractCommon(
+            LivingEntity entity,
+            VillagePeopleState vp,
+            float partialTick,
+            float ageInTicks,
+            float walkPos,
+            float walkSpeed,
+            float bodyRot,
+            float headYaw,
+            float headPitch
+    ) {
+        vp.reset();
+
+        VillagePeopleState.MobKind kind = classifyMob(entity);
+        if (kind == VillagePeopleState.MobKind.NONE) {
+            return;
+        }
+
+        vp.mobKind = kind;
+        vp.entitySeed = mixSeed(entity.getId());
+        vp.ageInTicks = ageInTicks;
+        vp.walkAnimationPos = walkPos;
+        vp.walkAnimationSpeed = walkSpeed;
+        vp.headYaw = headYaw;
+        vp.headPitch = headPitch;
+
+        vp.sleeping = entity.isSleeping();
+        vp.passenger = entity.isPassenger();
+        vp.vehicleKind = classifyVehicle(entity.getVehicle());
+        vp.inWater = entity.isInWater();
+        vp.underWater = entity.isUnderWater();
+        vp.swimming = entity.isSwimming();
+        vp.baby = entity.isBaby();
+
+        vp.hurtTime = entity.hurtTime;
+        vp.hurtProgress = entity.hurtTime > 0
+                ? AnimationMath.clamp01((entity.hurtTime - partialTick) / 10.0F)
+                : 0.0F;
+
+        Vec3 delta = entity.getDeltaMovement();
+        vp.horizontalSpeed = (float) delta.horizontalDistance();
+
+        if (entity instanceof Mob mob) {
+            vp.aggressive = mob.isAggressive();
+        }
+        if (entity instanceof IronGolem golem) {
+            int atk = golem.getAttackAnimationTick();
+            vp.attackTicksRemaining = atk > 0 ? Math.max(0.0F, atk - partialTick) : 0.0F;
+            vp.offerFlowerTick = golem.getOfferFlowerTick();
+        }
+
+        extractBiome(entity, vp);
+        extractVillagerFields(entity, vp);
+        extractEyeTracking(entity, bodyRot, headYaw, headPitch, partialTick, vp);
+    }
+
+    private static VillagePeopleState.MobKind classifyMob(LivingEntity entity) {
+        if (entity instanceof Villager) {
+            return VillagePeopleState.MobKind.VILLAGER;
+        }
+        if (entity instanceof ZombieVillager) {
+            return VillagePeopleState.MobKind.ZOMBIE_VILLAGER;
+        }
+        if (entity instanceof WanderingTrader) {
+            return VillagePeopleState.MobKind.WANDERING_TRADER;
+        }
+        if (entity instanceof TraderLlama) {
+            return VillagePeopleState.MobKind.TRADER_LLAMA;
+        }
+        if (entity instanceof IronGolem) {
+            return VillagePeopleState.MobKind.IRON_GOLEM;
+        }
+        return VillagePeopleState.MobKind.NONE;
+    }
+
+    private static VillagePeopleState.VehicleKind classifyVehicle(Entity vehicle) {
+        if (vehicle == null) {
+            return VillagePeopleState.VehicleKind.NONE;
+        }
+        //? if >=1.21.11 {
+        if (vehicle instanceof AbstractBoat) {
+            return VillagePeopleState.VehicleKind.BOAT;
+        }
+        //?} else {
+        /*if (vehicle instanceof Boat) {
+            return VillagePeopleState.VehicleKind.BOAT;
+        }
+        *///?}
+        if (vehicle instanceof AbstractMinecart) {
+            return VillagePeopleState.VehicleKind.MINECART;
+        }
+        return VillagePeopleState.VehicleKind.MOUNT;
+    }
+
+    private static void extractBiome(LivingEntity entity, VillagePeopleState vp) {
+        if (entity.level() == null) {
+            return;
+        }
+        Holder<Biome> biomeHolder = entity.level().getBiome(entity.blockPosition());
+        //? if >=1.21.11 {
+        String path = biomeHolder.unwrapKey()
+                .map(k -> k.identifier().getPath())
+                .orElse("plains");
+        //?} else {
+        /*String path = biomeHolder.unwrapKey()
+                .map(k -> k.location().getPath())
+                .orElse("plains");
+        *///?}
+        vp.biomePath = path;
+        vp.biomeVariant = resolveBiomeVariant(biomeHolder, path);
+    }
+
+    private static String resolveBiomeVariant(Holder<Biome> biomeHolder, String biomePath) {
+        if ("ice_caves".equals(biomePath) || biomePath.contains("ice_caves")) {
+            return "ice_caves";
+        }
+        //? if >=1.21.11 {
+        ResourceKey<VillagerType> mapped = VillagerType.byBiome(biomeHolder);
+        return mapped.identifier().getPath();
+        //?} else {
+        /*VillagerType mapped = VillagerType.byBiome(biomeHolder);
+        ResourceLocation key = BuiltInRegistries.VILLAGER_TYPE.getKey(mapped);
+        return key != null ? key.getPath() : "plains";
+        *///?}
+    }
+
+    private static void extractVillagerFields(LivingEntity entity, VillagePeopleState vp) {
+        if (entity instanceof AbstractVillager abstractVillager) {
+            vp.unhappy = abstractVillager.getUnhappyCounter() > 0;
+            vp.trading = abstractVillager.isTrading();
+            vp.panicking = vp.hurtTime > 0 || (!vp.passenger && !vp.sleeping && vp.horizontalSpeed > 0.115F);
+        }
+        if (entity instanceof ZombieVillager zombieVillager) {
+            vp.converting = zombieVillager.isConverting();
+        }
+        if (entity instanceof VillagerDataHolder holder) {
+            VillagerData data = holder.getVillagerData();
+            if (data != null) {
+                //? if >=1.21.11 {
+                vp.villagerType = data.type().unwrapKey()
+                        .map(k -> k.identifier().getPath())
+                        .orElse("plains");
+                vp.profession = data.profession().unwrapKey()
+                        .map(k -> k.identifier().getPath())
+                        .orElse("none");
+                vp.professionLevel = data.level();
+                //?} else {
+                /*ResourceLocation typeKey = BuiltInRegistries.VILLAGER_TYPE.getKey(data.getType());
+                ResourceLocation profKey = BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession());
+                vp.villagerType = typeKey != null ? typeKey.getPath() : "plains";
+                vp.profession = profKey != null ? profKey.getPath() : "none";
+                vp.professionLevel = data.getLevel();
+                *///?}
+            }
+        }
+        if (vp.isIceCaves() && (vp.mobKind == VillagePeopleState.MobKind.VILLAGER
+                || vp.mobKind == VillagePeopleState.MobKind.ZOMBIE_VILLAGER)) {
+            vp.villagerType = "ice_caves";
+        }
+    }
+
+    private static void extractEyeTracking(
+            LivingEntity entity,
+            float bodyRot,
+            float headYaw,
+            float headPitch,
+            float partialTick,
+            VillagePeopleState vp
+    ) {
+        if (vp.sleeping) {
+            vp.eyeTargetX = 0.0F;
+            vp.eyeTargetY = 0.0F;
+            return;
+        }
+
+        float yawLead = AnimationMath.clamp(headYaw / 48.0F, -1.0F, 1.0F) * 0.55F;
+        float pitchLead = AnimationMath.clamp(headPitch / 45.0F, -1.0F, 1.0F) * 0.65F;
+
+        float cameraBiasX = 0.0F;
+        float cameraBiasY = 0.0F;
+        Minecraft mc = Minecraft.getInstance();
+        Entity camera = mc != null ? mc.getCameraEntity() : null;
+        if (camera != null && camera != entity) {
+            Vec3 entityEyes = entity.getEyePosition(partialTick);
+            Vec3 cameraEyes = camera.getEyePosition(partialTick);
+            Vec3 diff = cameraEyes.subtract(entityEyes);
+            double distSq = diff.lengthSqr();
+            if (distSq > 0.01 && distSq < 100.0) {
+                double horiz = Math.sqrt(diff.x * diff.x + diff.z * diff.z);
+                float targetYaw = (float) (Math.toDegrees(Math.atan2(diff.z, diff.x)) - 90.0);
+                float headWorldYaw = bodyRot + headYaw;
+                float relYaw = AnimationMath.wrapDegrees(targetYaw - headWorldYaw);
+                float targetPitch = (float) (-Math.toDegrees(Math.atan2(diff.y, horiz)));
+                float relPitch = targetPitch - headPitch;
+
+                float distWeight = 1.0F - AnimationMath.clamp01((float) ((Math.sqrt(distSq) - 4.0) / 6.0));
+                float coneWeight = 1.0F - AnimationMath.clamp01((Math.abs(relYaw) - 35.0F) / 45.0F);
+                float weight = distWeight * coneWeight * 0.65F;
+
+                cameraBiasX = AnimationMath.clamp(relYaw / 38.0F, -1.0F, 1.0F) * weight;
+                cameraBiasY = AnimationMath.clamp(relPitch / 36.0F, -1.0F, 1.0F) * weight;
+            }
+        }
+
+        vp.eyeTargetX = AnimationMath.clamp(yawLead + cameraBiasX, -1.0F, 1.0F);
+        vp.eyeTargetY = AnimationMath.clamp(pitchLead + cameraBiasY, -1.0F, 1.0F);
+    }
+
+    private static int mixSeed(int id) {
+        int x = id ^ 0x517CC1B7;
+        x = ((x >>> 16) ^ x) * 0x45D9F3B;
+        x = ((x >>> 16) ^ x) * 0x45D9F3B;
+        return (x >>> 16) ^ x;
+    }
+}

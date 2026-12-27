@@ -1,0 +1,249 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "villager_level_badge",
+  "model_identifier": "villagepeople:villager_level_badge",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "belt_strap",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.45,
+        11.4,
+        -3.45
+      ],
+      "to": [
+        4.45,
+        13.2,
+        3.45
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "085e8dcc-ffbd-51a4-b059-16a13a4c89de"
+    },
+    {
+      "name": "buckle_frame",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.5,
+        11.0,
+        -4.05
+      ],
+      "to": [
+        1.5,
+        13.6,
+        -3.35
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        32,
+        0
+      ],
+      "uuid": "836fc2f1-c815-5b4b-a78b-7f24f008e48c"
+    },
+    {
+      "name": "hip_badge",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.9,
+        10.6,
+        -1.2
+      ],
+      "to": [
+        -4.1,
+        13.2,
+        1.2
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        40,
+        0
+      ],
+      "uuid": "28cc6f12-0dcf-5c5b-889a-9d9eba1cab03"
+    },
+    {
+      "name": "buckle_gem",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -0.85,
+        11.6,
+        -4.25
+      ],
+      "to": [
+        0.85,
+        13.0,
+        -3.85
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.3,
+        -4.1
+      ],
+      "uv_offset": [
+        48,
+        0
+      ],
+      "uuid": "b6842853-c0fb-5000-b9fb-a5cfa128192f"
+    },
+    {
+      "name": "hip_gem",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.05,
+        11.3,
+        -0.6
+      ],
+      "to": [
+        -4.65,
+        12.5,
+        0.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.3,
+        -4.1
+      ],
+      "uv_offset": [
+        54,
+        0
+      ],
+      "uuid": "e6f79f1c-b1c8-53eb-8855-0673f1cc521d"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "efb4d68c-e4f0-5f85-bd39-2e85fcf00b51",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "upper_body",
+          "origin": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "0916bdb1-7896-5d49-b259-f61de7737dc5",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "body",
+              "origin": [
+                0.0,
+                12.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "cec73969-fbf7-5a44-bc02-eb94865bed6c",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "085e8dcc-ffbd-51a4-b059-16a13a4c89de",
+                "836fc2f1-c815-5b4b-a78b-7f24f008e48c",
+                "28cc6f12-0dcf-5c5b-889a-9d9eba1cab03",
+                {
+                  "name": "emissive_level_gem",
+                  "origin": [
+                    0.0,
+                    12.3,
+                    -4.1
+                  ],
+                  "color": 0,
+                  "uuid": "a97b9a93-9f4e-50a1-9484-16de85314852",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "b6842853-c0fb-5000-b9fb-a5cfa128192f",
+                    "e6f79f1c-b1c8-53eb-8855-0673f1cc521d"
+                  ],
+                  "emissive": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "villager",
+    "slot": "level_badge"
+  }
+}

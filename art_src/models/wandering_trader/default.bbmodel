@@ -1,0 +1,1076 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "wandering_trader_default",
+  "model_identifier": "villagepeople:wandering_trader_default",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 128,
+    "height": 128
+  },
+  "elements": [
+    {
+      "name": "torso",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.0,
+        12.0,
+        -3.0
+      ],
+      "to": [
+        4.0,
+        24.0,
+        3.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "c207d33a-5b19-5403-b7cf-e2019bd885e8"
+    },
+    {
+      "name": "robe_hem",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.0,
+        6.0,
+        -3.0
+      ],
+      "to": [
+        4.0,
+        12.0,
+        3.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        28,
+        0
+      ],
+      "uuid": "a016a503-36ed-5857-980b-ea7549f58cec",
+      "inflate": 0.25
+    },
+    {
+      "name": "cloak_panel",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.6,
+        5.5,
+        3.0
+      ],
+      "to": [
+        4.6,
+        23.2,
+        4.2
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        23.0,
+        3.2
+      ],
+      "uv_offset": [
+        56,
+        0
+      ],
+      "uuid": "a6e7d710-9fc8-54da-aafc-8419ca756f07"
+    },
+    {
+      "name": "pack_body",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.0,
+        12.0,
+        3.6
+      ],
+      "to": [
+        4.0,
+        22.0,
+        8.8
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        19.0,
+        3.6
+      ],
+      "uv_offset": [
+        80,
+        0
+      ],
+      "uuid": "003c4482-65a2-5b24-9283-5e8457071910"
+    },
+    {
+      "name": "bedroll",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.8,
+        22.0,
+        3.8
+      ],
+      "to": [
+        4.8,
+        25.4,
+        7.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        19.0,
+        3.6
+      ],
+      "uv_offset": [
+        0,
+        20
+      ],
+      "uuid": "6bd64da9-3e25-58c4-9972-11bbec52017b"
+    },
+    {
+      "name": "side_pouch",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.8,
+        13.0,
+        4.4
+      ],
+      "to": [
+        5.6,
+        18.4,
+        8.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        19.0,
+        3.6
+      ],
+      "uv_offset": [
+        28,
+        20
+      ],
+      "uuid": "f062fb9e-0abc-5d0b-9bee-fd35c43163fe"
+    },
+    {
+      "name": "lantern_cap",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.4,
+        16.8,
+        5.0
+      ],
+      "to": [
+        -2.6,
+        17.8,
+        7.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -4.0,
+        18.0,
+        6.2
+      ],
+      "uv_offset": [
+        40,
+        20
+      ],
+      "uuid": "4164a741-d79c-54de-8eb2-92d0e292e958"
+    },
+    {
+      "name": "lantern_base",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.4,
+        13.2,
+        5.0
+      ],
+      "to": [
+        -2.6,
+        14.2,
+        7.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -4.0,
+        18.0,
+        6.2
+      ],
+      "uv_offset": [
+        52,
+        20
+      ],
+      "uuid": "129de571-4b99-5f00-aafa-4e31b8cce735"
+    },
+    {
+      "name": "lantern_core",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.0,
+        14.2,
+        5.4
+      ],
+      "to": [
+        -3.0,
+        16.8,
+        7.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -4.0,
+        15.5,
+        6.2
+      ],
+      "uv_offset": [
+        64,
+        20
+      ],
+      "uuid": "b5624b62-1079-5a60-8671-f69c2bd6888d"
+    },
+    {
+      "name": "head",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.0,
+        24.0,
+        -4.0
+      ],
+      "to": [
+        4.0,
+        34.0,
+        4.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        72,
+        20
+      ],
+      "uuid": "255f1c68-6df9-5cc5-9caf-362dd7e5dfee"
+    },
+    {
+      "name": "hood_top",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.7,
+        30.2,
+        -4.7
+      ],
+      "to": [
+        4.7,
+        35.0,
+        5.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        38
+      ],
+      "uuid": "c491ad39-e4f4-5e2a-b4f6-5ca7d8be7fc2"
+    },
+    {
+      "name": "hood_drape",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.7,
+        24.2,
+        3.2
+      ],
+      "to": [
+        4.7,
+        30.6,
+        5.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        40,
+        38
+      ],
+      "uuid": "af17ce6f-b938-5b3e-b138-b3718c681f9c"
+    },
+    {
+      "name": "nose",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.0,
+        23.0,
+        -6.0
+      ],
+      "to": [
+        1.0,
+        27.0,
+        -4.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        26.0,
+        -4.0
+      ],
+      "uv_offset": [
+        64,
+        38
+      ],
+      "uuid": "832b3a9b-ac42-58ee-a181-9b31b8dd866f"
+    },
+    {
+      "name": "eyelid_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        1.0,
+        27.0,
+        -4.22
+      ],
+      "to": [
+        3.0,
+        29.0,
+        -4.02
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        2.0,
+        29.0,
+        -4.08
+      ],
+      "uv_offset": [
+        72,
+        38
+      ],
+      "uuid": "02ede980-06aa-5a76-b2e3-0c0743494dbe"
+    },
+    {
+      "name": "eyelid_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.0,
+        27.0,
+        -4.22
+      ],
+      "to": [
+        -1.0,
+        29.0,
+        -4.02
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -2.0,
+        29.0,
+        -4.08
+      ],
+      "uv_offset": [
+        78,
+        38
+      ],
+      "uuid": "de47f095-59b6-51da-bd84-c638baf31489"
+    },
+    {
+      "name": "pupil_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        1.5,
+        27.3,
+        -4.16
+      ],
+      "to": [
+        2.5,
+        28.7,
+        -4.01
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        2.0,
+        28.0,
+        -4.05
+      ],
+      "uv_offset": [
+        84,
+        38
+      ],
+      "uuid": "09a0119e-e3ad-5bd5-9099-021b377d5530"
+    },
+    {
+      "name": "pupil_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -2.5,
+        27.3,
+        -4.16
+      ],
+      "to": [
+        -1.5,
+        28.7,
+        -4.01
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -2.0,
+        28.0,
+        -4.05
+      ],
+      "uv_offset": [
+        88,
+        38
+      ],
+      "uuid": "bf3ee876-1fca-5bd6-8a41-255c5d25d01a"
+    },
+    {
+      "name": "brow_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        0.8,
+        29.1,
+        -4.45
+      ],
+      "to": [
+        3.4,
+        30.1,
+        -4.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        2.0,
+        29.5,
+        -4.15
+      ],
+      "uv_offset": [
+        92,
+        38
+      ],
+      "uuid": "f3e3b3f3-ceb5-5602-a174-34696ca3d98c"
+    },
+    {
+      "name": "brow_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.4,
+        29.1,
+        -4.45
+      ],
+      "to": [
+        -0.8,
+        30.1,
+        -4.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -2.0,
+        29.5,
+        -4.15
+      ],
+      "uv_offset": [
+        100,
+        38
+      ],
+      "uuid": "b45294e0-9bb2-5498-bf6f-4455ead89f29"
+    },
+    {
+      "name": "sleeve_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        4.0,
+        14.0,
+        -3.0
+      ],
+      "to": [
+        8.0,
+        22.0,
+        1.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        21.0,
+        -1.0
+      ],
+      "uv_offset": [
+        108,
+        38
+      ],
+      "uuid": "aec387b4-c7c8-5b85-a5c2-da8113a57031"
+    },
+    {
+      "name": "sleeve_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -8.0,
+        14.0,
+        -3.0
+      ],
+      "to": [
+        -4.0,
+        22.0,
+        1.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        21.0,
+        -1.0
+      ],
+      "uv_offset": [
+        0,
+        53
+      ],
+      "uuid": "2d39fed9-d51b-58fe-b244-8dc4ae15e18a"
+    },
+    {
+      "name": "forearms",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.0,
+        14.0,
+        -3.0
+      ],
+      "to": [
+        4.0,
+        18.0,
+        1.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        21.0,
+        -1.0
+      ],
+      "uv_offset": [
+        16,
+        53
+      ],
+      "uuid": "cfaf3539-66cc-5c98-982c-c183b5d5a096"
+    },
+    {
+      "name": "leg_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        0.0,
+        0.0,
+        -2.0
+      ],
+      "to": [
+        4.0,
+        12.0,
+        2.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        2.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        40,
+        53
+      ],
+      "uuid": "ee20e457-d823-53b5-9626-d02416fa93da"
+    },
+    {
+      "name": "leg_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.0,
+        0.0,
+        -2.0
+      ],
+      "to": [
+        0.0,
+        12.0,
+        2.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -2.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        56,
+        53
+      ],
+      "uuid": "e98ad3cf-20f9-514b-8b67-a8e7935e1012"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "19fee71f-ae75-5c1d-ac6e-555a9c4c843d",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "upper_body",
+          "origin": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "238bc85a-21c4-5b01-9500-bd8091a0bb7e",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "body",
+              "origin": [
+                0.0,
+                12.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "c4a8f397-baf4-530f-9ee3-d3697394a8dc",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "c207d33a-5b19-5403-b7cf-e2019bd885e8",
+                "a016a503-36ed-5857-980b-ea7549f58cec",
+                {
+                  "name": "cloak",
+                  "origin": [
+                    0.0,
+                    23.0,
+                    3.2
+                  ],
+                  "color": 0,
+                  "uuid": "f34bda99-9af4-596d-af98-042a4aeda2fa",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "a6e7d710-9fc8-54da-aafc-8419ca756f07"
+                  ]
+                },
+                {
+                  "name": "backpack",
+                  "origin": [
+                    0.0,
+                    19.0,
+                    3.6
+                  ],
+                  "color": 0,
+                  "uuid": "92291c53-e0de-59ff-a083-24496e7efee8",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "003c4482-65a2-5b24-9283-5e8457071910",
+                    "6bd64da9-3e25-58c4-9972-11bbec52017b",
+                    "f062fb9e-0abc-5d0b-9bee-fd35c43163fe",
+                    {
+                      "name": "lantern",
+                      "origin": [
+                        -4.0,
+                        18.0,
+                        6.2
+                      ],
+                      "color": 0,
+                      "uuid": "97dfcc40-9a33-55f1-a908-ef464f3a638d",
+                      "export": true,
+                      "mirror_uv": false,
+                      "isOpen": true,
+                      "locked": false,
+                      "visibility": true,
+                      "autouv": 0,
+                      "children": [
+                        {
+                          "name": "lantern_frame",
+                          "origin": [
+                            -4.0,
+                            18.0,
+                            6.2
+                          ],
+                          "color": 0,
+                          "uuid": "b87fe46b-2568-5e4a-98e7-31242e316fbb",
+                          "export": true,
+                          "mirror_uv": false,
+                          "isOpen": true,
+                          "locked": false,
+                          "visibility": true,
+                          "autouv": 0,
+                          "children": [
+                            "4164a741-d79c-54de-8eb2-92d0e292e958",
+                            "129de571-4b99-5f00-aafa-4e31b8cce735"
+                          ]
+                        },
+                        {
+                          "name": "emissive_lantern",
+                          "origin": [
+                            -4.0,
+                            15.5,
+                            6.2
+                          ],
+                          "color": 0,
+                          "uuid": "06d02267-3fd1-5e62-b21e-c5aacdb8d04e",
+                          "export": true,
+                          "mirror_uv": false,
+                          "isOpen": true,
+                          "locked": false,
+                          "visibility": true,
+                          "autouv": 0,
+                          "children": [
+                            "b5624b62-1079-5a60-8671-f69c2bd6888d"
+                          ],
+                          "emissive": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "origin": [
+                0.0,
+                24.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "16606a58-d5b7-510f-8658-62a4f7ce414e",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "255f1c68-6df9-5cc5-9caf-362dd7e5dfee",
+                "c491ad39-e4f4-5e2a-b4f6-5ca7d8be7fc2",
+                "af17ce6f-b938-5b3e-b138-b3718c681f9c",
+                {
+                  "name": "nose",
+                  "origin": [
+                    0.0,
+                    26.0,
+                    -4.0
+                  ],
+                  "color": 0,
+                  "uuid": "867c3f01-fd5a-5685-90f4-fb078d33af14",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "832b3a9b-ac42-58ee-a181-9b31b8dd866f"
+                  ]
+                },
+                {
+                  "name": "right_eyelid",
+                  "origin": [
+                    2.0,
+                    29.0,
+                    -4.08
+                  ],
+                  "color": 0,
+                  "uuid": "f15a92c3-f10a-5b5f-a7e5-bcd36641e204",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "02ede980-06aa-5a76-b2e3-0c0743494dbe"
+                  ]
+                },
+                {
+                  "name": "left_eyelid",
+                  "origin": [
+                    -2.0,
+                    29.0,
+                    -4.08
+                  ],
+                  "color": 0,
+                  "uuid": "94e5f07c-6635-51ce-9f29-215b1b12a32d",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "de47f095-59b6-51da-bd84-c638baf31489"
+                  ]
+                },
+                {
+                  "name": "right_pupil",
+                  "origin": [
+                    2.0,
+                    28.0,
+                    -4.05
+                  ],
+                  "color": 0,
+                  "uuid": "52ce0531-f532-57e5-9a11-b0d5cf5e652f",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "09a0119e-e3ad-5bd5-9099-021b377d5530"
+                  ]
+                },
+                {
+                  "name": "left_pupil",
+                  "origin": [
+                    -2.0,
+                    28.0,
+                    -4.05
+                  ],
+                  "color": 0,
+                  "uuid": "bbf05e92-75d5-5722-be4d-0962df966b83",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "bf3ee876-1fca-5bd6-8a41-255c5d25d01a"
+                  ]
+                },
+                {
+                  "name": "right_eyebrow",
+                  "origin": [
+                    2.0,
+                    29.5,
+                    -4.15
+                  ],
+                  "color": 0,
+                  "uuid": "7f8278ae-7b88-54fe-8acd-fd1dd45d13c4",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "f3e3b3f3-ceb5-5602-a174-34696ca3d98c"
+                  ]
+                },
+                {
+                  "name": "left_eyebrow",
+                  "origin": [
+                    -2.0,
+                    29.5,
+                    -4.15
+                  ],
+                  "color": 0,
+                  "uuid": "51f39869-15c3-5085-ac97-ae5a840b76c9",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "b45294e0-9bb2-5498-bf6f-4455ead89f29"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "arms",
+              "origin": [
+                0.0,
+                21.0,
+                -1.0
+              ],
+              "color": 0,
+              "uuid": "9c38cea8-4aa2-583a-b24f-a74faabd99bc",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "aec387b4-c7c8-5b85-a5c2-da8113a57031",
+                "2d39fed9-d51b-58fe-b244-8dc4ae15e18a",
+                "cfaf3539-66cc-5c98-982c-c183b5d5a096"
+              ],
+              "rotation": [
+                43.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "right_leg",
+          "origin": [
+            2.0,
+            12.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "6ce97061-69ef-5706-885b-1a13ea92425e",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            "ee20e457-d823-53b5-9626-d02416fa93da"
+          ]
+        },
+        {
+          "name": "left_leg",
+          "origin": [
+            -2.0,
+            12.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "f364fddf-5e6a-57c4-8055-a8fd3badcbfe",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            "e98ad3cf-20f9-514b-8b67-a8e7935e1012"
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "wandering_trader",
+    "variant": "default"
+  }
+}

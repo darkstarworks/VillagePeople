@@ -1,0 +1,84 @@
+{
+  "format_version": 1,
+  "name": "villager_biome_snow",
+  "texture_width": 64,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "upper_body",
+          "pivot": [
+            0.0,
+            -12.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "body",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.9,
+                    -12.2,
+                    -3.6
+                  ],
+                  "size": [
+                    9.8,
+                    3.6,
+                    7.4
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                -12.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.7,
+                    -10.8,
+                    -4.6
+                  ],
+                  "size": [
+                    9.4,
+                    4.0,
+                    9.4
+                  ],
+                  "uv": [
+                    0,
+                    12
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "villager",
+    "biome": "snow"
+  }
+}

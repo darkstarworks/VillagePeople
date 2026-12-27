@@ -1,0 +1,135 @@
+{
+  "format_version": 1,
+  "name": "villager_level_badge",
+  "texture_width": 64,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "upper_body",
+          "pivot": [
+            0.0,
+            -12.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "body",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.45,
+                    -1.2,
+                    -3.45
+                  ],
+                  "size": [
+                    8.9,
+                    1.8,
+                    6.9
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -1.5,
+                    -1.6,
+                    -4.05
+                  ],
+                  "size": [
+                    3.0,
+                    2.6,
+                    0.7
+                  ],
+                  "uv": [
+                    32,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    4.1,
+                    -1.2,
+                    -1.2
+                  ],
+                  "size": [
+                    0.8,
+                    2.6,
+                    2.4
+                  ],
+                  "uv": [
+                    40,
+                    0
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "name": "emissive_level_gem",
+                  "pivot": [
+                    0.0,
+                    -0.3,
+                    -4.1
+                  ],
+                  "emissive": true,
+                  "cubes": [
+                    {
+                      "origin": [
+                        -0.85,
+                        -0.7,
+                        -0.15
+                      ],
+                      "size": [
+                        1.7,
+                        1.4,
+                        0.4
+                      ],
+                      "uv": [
+                        48,
+                        0
+                      ]
+                    },
+                    {
+                      "origin": [
+                        4.65,
+                        -0.2,
+                        3.5
+                      ],
+                      "size": [
+                        0.4,
+                        1.2,
+                        1.2
+                      ],
+                      "uv": [
+                        54,
+                        0
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "villager",
+    "slot": "level_badge"
+  }
+}

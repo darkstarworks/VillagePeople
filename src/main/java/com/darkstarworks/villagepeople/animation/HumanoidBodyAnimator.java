@@ -1,0 +1,304 @@
+package com.darkstarworks.villagepeople.animation;
+
+import com.darkstarworks.villagepeople.model.VillagePeopleModel;
+import com.darkstarworks.villagepeople.state.VillagePeopleState;
+import net.minecraft.client.model.geom.ModelPart;
+//? if >=1.21.11 {
+import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+//?}
+
+/**
+ * Clean-room procedural humanoid animator for Villagers (adult & baby),
+ * Zombie Villagers (adult & baby), and Wandering Traders, plus all their modular
+ * 3D profession gear, biome hoods, backpacks, and lantern attachments.
+ */
+public final class HumanoidBodyAnimator {
+    public static final VillagePeopleModel.Animator<VillagePeopleState> VILLAGER_STATE =
+            (model, vp) -> animate(model, vp, Style.VILLAGER);
+    public static final VillagePeopleModel.Animator<VillagePeopleState> ZOMBIE_VILLAGER_STATE =
+            (model, vp) -> animate(model, vp, Style.ZOMBIE_VILLAGER);
+    public static final VillagePeopleModel.Animator<VillagePeopleState> WANDERING_TRADER_STATE =
+            (model, vp) -> animate(model, vp, Style.WANDERING_TRADER);
+
+    //? if >=1.21.11 {
+    public static final VillagePeopleModel.Animator<LivingEntityRenderState> VILLAGER =
+            (model, state) -> animate(model, VillagePeopleStateHolder.of(state), Style.VILLAGER);
+    public static final VillagePeopleModel.Animator<LivingEntityRenderState> ZOMBIE_VILLAGER =
+            (model, state) -> animate(model, VillagePeopleStateHolder.of(state), Style.ZOMBIE_VILLAGER);
+    public static final VillagePeopleModel.Animator<LivingEntityRenderState> WANDERING_TRADER =
+            (model, state) -> animate(model, VillagePeopleStateHolder.of(state), Style.WANDERING_TRADER);
+    //?}
+
+    public enum Style {
+        VILLAGER,
+        ZOMBIE_VILLAGER,
+        WANDERING_TRADER
+    }
+
+    private HumanoidBodyAnimator() {}
+
+    public static void animate(VillagePeopleModel<?> model, VillagePeopleState vp, Style style) {
+        float age = vp.ageInTicks;
+        float walkPos = vp.walkAnimationPos;
+        float walkSpeed = AnimationMath.clamp(vp.walkAnimationSpeed, 0.0F, 1.25F);
+        float babyFreq = vp.baby ? 1.45F : 1.0F;
+
+        float breath = AnimationMath.breathWave(age, vp.entitySeed, vp.sleeping);
+        boolean seated = vp.passenger;
+        boolean swimming = vp.inWater && !seated && !vp.sleeping;
+
+        // 1. Root posture (seated drop, buoyant swim bob, walk stride bounce)
+        float rootY = 0.0F;
+        float rootPitch = 0.0F;
+        if (seated) {
+            rootY += vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? 1.8F : 1.2F;
+        } else if (swimming) {
+            rootY += AnimationMath.sin(age * 0.22F + AnimationMath.seedPhase(vp.entitySeed)) * 0.65F;
+            rootPitch += 0.14F * AnimationMath.clamp01(walkSpeed + 0.35F);
+        } else if (!vp.sleeping) {
+            float bounce = Math.abs(AnimationMath.cos(walkPos * 0.6662F * babyFreq)) * walkSpeed * (vp.baby ? 0.55F : 0.85F);
+            rootY -= bounce;
+        }
+        model.addPos("root", 0.0F, rootY, 0.0F);
+        model.addRot("root", rootPitch, 0.0F, 0.0F);
+
+        // 2. Torso breathing & forward walk lean
+        float torsoLean;
+        float torsoSway = 0.0F;
+        float torsoBreathY;
+        if (vp.sleeping) {
+            torsoBreathY = breath * 0.16F;
+            torsoLean = breath * 0.015F;
+        } else if (seated) {
+            torsoLean = -0.05F + breath * 0.015F;
+            torsoBreathY = breath * 0.10F;
+        } else {
+            float panicBoost = vp.panicking ? 0.10F : 0.0F;
+            float zombieSlouch = style == Style.ZOMBIE_VILLAGER ? 0.10F : 0.0F;
+            torsoLean = zombieSlouch + walkSpeed * 0.18F + panicBoost + breath * 0.02F;
+            torsoSway = AnimationMath.sin(walkPos * 0.6662F * babyFreq) * walkSpeed * 0.055F;
+            torsoBreathY = breath * 0.12F;
+        }
+
+        if (model.hasBone("upper_body")) {
+            model.addPos("upper_body", 0.0F, torsoBreathY, 0.0F);
+            model.addRot("upper_body", torsoLean, 0.0F, torsoSway);
+        } else {
+            model.addPos("body", 0.0F, torsoBreathY, 0.0F);
+            model.addRot("body", torsoLean, 0.0F, torsoSway);
+        }
+
+        // 3. Head look, sleep relaxation, unhappy headshake, curing shudder, panic jitter
+        float headYaw;
+        float headPitch;
+        float headRoll = 0.0F;
+        if (vp.sleeping) {
+            headYaw = 0.0F;
+            headPitch = 0.05F + breath * 0.025F;
+            headRoll = 0.06F;
+        } else {
+            headYaw = vp.headYaw * AnimationMath.DEG_TO_RAD;
+            headPitch = (vp.headPitch * AnimationMath.DEG_TO_RAD) - torsoLean * 0.72F + breath * 0.022F;
+            if (vp.unhappy) {
+                headRoll += AnimationMath.sin(age * 0.85F) * 0.24F;
+            } else if (vp.trading) {
+                headPitch += AnimationMath.sin(age * 0.14F) * 0.045F;
+            }
+            if (vp.converting) {
+                headRoll += AnimationMath.sin(age * 1.9F) * 0.08F;
+                headYaw += AnimationMath.cos(age * 2.3F) * 0.05F;
+            }
+            if (vp.panicking) {
+                headYaw += AnimationMath.sin(age * 0.75F) * 0.10F;
+            }
+            if (vp.hurtProgress > 0.01F) {
+                headPitch -= vp.hurtProgress * 0.18F;
+            }
+        }
+        model.addRot("head", headPitch, headYaw, headRoll);
+
+        if (model.hasBone("nose")) {
+            float noseWiggle = vp.unhappy ? AnimationMath.sin(age * 1.1F) * 0.08F : breath * 0.015F;
+            model.addRot("nose", noseWiggle, 0.0F, 0.0F);
+        }
+
+        // 4. Facial animation (blinking, closed sleeping eyes, eye tracking, clamped baby eyebrows)
+        FaceAnimationHelper.BrowLimits browLimits = vp.baby
+                ? FaceAnimationHelper.BrowLimits.BABY
+                : FaceAnimationHelper.BrowLimits.ADULT;
+        boolean stern = style == Style.ZOMBIE_VILLAGER || vp.unhappy;
+        FaceAnimationHelper.animateFace(model, vp, age, browLimits, vp.trading, stern);
+
+        // 5. Arms
+        animateArms(model, vp, style, age, walkPos, walkSpeed, babyFreq, breath, swimming, seated);
+
+        // 6. Legs
+        animateLegs(model, vp, age, walkPos, walkSpeed, babyFreq, swimming, seated);
+
+        // 7. Secondary motion on modular 3D gear
+        animateSecondaryGear(model, vp, age, walkPos, walkSpeed, babyFreq, breath, swimming);
+    }
+
+    private static void animateArms(
+            VillagePeopleModel<?> model,
+            VillagePeopleState vp,
+            Style style,
+            float age,
+            float walkPos,
+            float walkSpeed,
+            float babyFreq,
+            float breath,
+            boolean swimming,
+            boolean seated
+    ) {
+        if (style == Style.ZOMBIE_VILLAGER) {
+            float baseRaise = -1.42F;
+            float shamble = AnimationMath.sin(age * 0.09F + AnimationMath.seedPhase(vp.entitySeed)) * 0.06F;
+            float strideSwing = AnimationMath.cos(walkPos * 0.6662F * babyFreq) * 0.22F * walkSpeed;
+            float attackBoost = vp.aggressive ? -0.18F : 0.0F;
+            if (vp.sleeping) {
+                model.addRot("right_arm", -0.20F, 0.0F, 0.08F);
+                model.addRot("left_arm", -0.20F, 0.0F, -0.08F);
+            } else if (swimming) {
+                float paddle = AnimationMath.sin(age * 0.42F) * 0.45F;
+                model.addRot("right_arm", -1.25F + paddle, 0.0F, 0.22F);
+                model.addRot("left_arm", -1.25F - paddle, 0.0F, -0.22F);
+            } else {
+                float curingTremor = vp.converting ? AnimationMath.sin(age * 2.1F) * 0.07F : 0.0F;
+                model.addRot("right_arm", baseRaise + attackBoost + strideSwing + shamble + curingTremor, 0.0F, 0.07F + breath * 0.03F);
+                model.addRot("left_arm", baseRaise + attackBoost - strideSwing - shamble - curingTremor, 0.0F, -0.07F - breath * 0.03F);
+            }
+            return;
+        }
+
+        ModelPart arms = model.bone("arms");
+        if (arms != null) {
+            float armPitch;
+            float armRoll = 0.0F;
+            if (vp.sleeping) {
+                armPitch = 0.14F + breath * 0.02F;
+            } else if (swimming) {
+                armPitch = -0.32F + AnimationMath.sin(age * 0.45F) * 0.16F;
+                armRoll = AnimationMath.cos(age * 0.45F) * 0.08F;
+            } else if (vp.panicking) {
+                armPitch = -0.45F + AnimationMath.sin(age * 0.9F) * 0.12F;
+                armRoll = AnimationMath.sin(walkPos * 0.6662F * babyFreq) * 0.10F;
+            } else if (seated) {
+                armPitch = 0.08F + breath * 0.02F;
+            } else {
+                armPitch = breath * 0.025F - walkSpeed * 0.08F;
+                armRoll = AnimationMath.sin(walkPos * 0.6662F * babyFreq) * walkSpeed * 0.05F;
+            }
+            arms.xRot += armPitch;
+            arms.zRot += armRoll;
+        }
+    }
+
+    private static void animateLegs(
+            VillagePeopleModel<?> model,
+            VillagePeopleState vp,
+            float age,
+            float walkPos,
+            float walkSpeed,
+            float babyFreq,
+            boolean swimming,
+            boolean seated
+    ) {
+        ModelPart rightLeg = model.bone("right_leg");
+        ModelPart leftLeg = model.bone("left_leg");
+        if (rightLeg == null && leftLeg == null) {
+            return;
+        }
+
+        float rX, rY = 0.0F, rZ = 0.0F;
+        float lX, lY = 0.0F, lZ = 0.0F;
+
+        if (vp.sleeping) {
+            rX = 0.04F;
+            lX = -0.04F;
+            rZ = 0.03F;
+            lZ = -0.03F;
+        } else if (seated) {
+            float seatPitch = switch (vp.vehicleKind) {
+                case BOAT -> -1.34F;
+                case MINECART -> -1.26F;
+                default -> -1.18F;
+            };
+            float splay = vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? 0.24F : 0.15F;
+            float settle = AnimationMath.sin(age * 0.12F + AnimationMath.seedPhase(vp.entitySeed)) * 0.03F;
+            rX = seatPitch + settle;
+            lX = seatPitch - settle;
+            rY = splay;
+            lY = -splay;
+            rZ = 0.06F;
+            lZ = -0.06F;
+        } else if (swimming) {
+            float kickAmp = 0.42F + AnimationMath.clamp01(walkSpeed) * 0.30F;
+            float kickPhase = age * (vp.baby ? 0.68F : 0.54F) + AnimationMath.seedPhase(vp.entitySeed);
+            float kick = AnimationMath.sin(kickPhase) * kickAmp;
+            rX = 0.22F + kick;
+            lX = 0.22F - kick;
+            rZ = 0.06F;
+            lZ = -0.06F;
+        } else {
+            float strideAmp = vp.baby ? 0.68F : 0.58F;
+            float swing = AnimationMath.cos(walkPos * 0.6662F * babyFreq) * strideAmp * walkSpeed;
+            rX = swing;
+            lX = -swing;
+        }
+
+        if (rightLeg != null) {
+            rightLeg.xRot += rX;
+            rightLeg.yRot += rY;
+            rightLeg.zRot += rZ;
+        }
+        if (leftLeg != null) {
+            leftLeg.xRot += lX;
+            leftLeg.yRot += lY;
+            leftLeg.zRot += lZ;
+        }
+    }
+
+    private static void animateSecondaryGear(
+            VillagePeopleModel<?> model,
+            VillagePeopleState vp,
+            float age,
+            float walkPos,
+            float walkSpeed,
+            float babyFreq,
+            float breath,
+            boolean swimming
+    ) {
+        ModelPart cloak = model.bone("cloak");
+        if (cloak != null && !vp.sleeping) {
+            float flutter = AnimationMath.sin(age * 0.18F + AnimationMath.seedPhase(vp.entitySeed)) * 0.04F;
+            cloak.xRot += (walkSpeed * 0.34F) + (swimming ? 0.22F : 0.0F) + flutter;
+        }
+
+        ModelPart backpack = model.bone("backpack");
+        if (backpack != null && !vp.sleeping) {
+            float bounce = Math.abs(AnimationMath.sin(walkPos * 0.6662F * babyFreq)) * walkSpeed * 0.35F;
+            backpack.y += bounce;
+            backpack.xRot += walkSpeed * 0.06F;
+        }
+
+        ModelPart lantern = model.bone("lantern");
+        if (lantern != null && !vp.sleeping) {
+            float swayX = AnimationMath.sin(walkPos * 0.6662F * babyFreq) * walkSpeed * 0.28F
+                    + AnimationMath.sin(age * 0.14F + AnimationMath.seedPhase(vp.entitySeed)) * 0.06F;
+            float swayZ = AnimationMath.cos(walkPos * 0.6662F * babyFreq) * walkSpeed * 0.22F;
+            lantern.xRot += swayX;
+            lantern.zRot += swayZ;
+        }
+
+        ModelPart pouch = model.bone("pouch");
+        if (pouch != null && !vp.sleeping) {
+            pouch.zRot += AnimationMath.sin(walkPos * 0.6662F * babyFreq) * walkSpeed * 0.14F;
+        }
+        ModelPart apron = model.bone("apron");
+        if (apron != null && !vp.sleeping) {
+            apron.xRot -= walkSpeed * 0.12F + Math.abs(breath) * 0.015F;
+        }
+    }
+}

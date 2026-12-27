@@ -1,0 +1,84 @@
+{
+  "format_version": 1,
+  "name": "villager_biome_jungle",
+  "texture_width": 64,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "upper_body",
+          "pivot": [
+            0.0,
+            -12.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "body",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.4,
+                    -11.2,
+                    -3.4
+                  ],
+                  "size": [
+                    8.8,
+                    10.2,
+                    6.8
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                -12.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.4,
+                    -8.8,
+                    -4.4
+                  ],
+                  "size": [
+                    8.8,
+                    1.8,
+                    8.8
+                  ],
+                  "uv": [
+                    0,
+                    18
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "villager",
+    "biome": "jungle"
+  }
+}

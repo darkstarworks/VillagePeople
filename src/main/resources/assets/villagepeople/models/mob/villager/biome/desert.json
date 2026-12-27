@@ -1,0 +1,74 @@
+{
+  "format_version": 1,
+  "name": "villager_biome_desert",
+  "texture_width": 64,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "upper_body",
+          "pivot": [
+            0.0,
+            -12.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                -12.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.6,
+                    -10.6,
+                    -4.6
+                  ],
+                  "size": [
+                    9.2,
+                    3.8,
+                    9.2
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -3.8,
+                    -7.2,
+                    3.6
+                  ],
+                  "size": [
+                    7.6,
+                    6.8,
+                    1.3
+                  ],
+                  "uv": [
+                    40,
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "villager",
+    "biome": "desert"
+  }
+}

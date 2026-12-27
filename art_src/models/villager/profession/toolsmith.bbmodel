@@ -1,0 +1,284 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "villager_profession_toolsmith",
+  "model_identifier": "villagepeople:villager_profession_toolsmith",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "smith_apron",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.9,
+        8.2,
+        -3.7
+      ],
+      "to": [
+        3.9,
+        22.2,
+        -3.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        22.0,
+        -3.2
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "5b724417-40e2-588f-b8a3-3c20bcae4b29"
+    },
+    {
+      "name": "hammer_loop",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.9,
+        9.2,
+        -1.4
+      ],
+      "to": [
+        5.3,
+        13.8,
+        1.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        4.2,
+        13.0,
+        0.0
+      ],
+      "uv_offset": [
+        18,
+        0
+      ],
+      "uuid": "024bc86b-789d-59cd-877e-1d94a327f3d3"
+    },
+    {
+      "name": "goggle_strap",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.3,
+        30.8,
+        -4.3
+      ],
+      "to": [
+        4.3,
+        32.4,
+        4.3
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        28,
+        0
+      ],
+      "uuid": "8cc92dc6-1b3e-55a6-84b3-308423f9af5a"
+    },
+    {
+      "name": "goggle_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        0.6,
+        30.2,
+        -5.2
+      ],
+      "to": [
+        3.6,
+        33.0,
+        -4.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        15
+      ],
+      "uuid": "31776a8e-811c-5e5d-a05b-39a3ad185aa0"
+    },
+    {
+      "name": "goggle_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.6,
+        30.2,
+        -5.2
+      ],
+      "to": [
+        -0.6,
+        33.0,
+        -4.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        10,
+        15
+      ],
+      "uuid": "4bf52fc6-75fc-575b-9737-27085cef7624"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "9dbf5f15-69c1-5c92-878b-7b4587bab525",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "upper_body",
+          "origin": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "8b743f68-01d0-5f7c-9f6b-f7d8ce0028bc",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "body",
+              "origin": [
+                0.0,
+                12.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "c49d9cb3-e4ec-5fe7-a7ff-97f5078e6685",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                {
+                  "name": "apron",
+                  "origin": [
+                    0.0,
+                    22.0,
+                    -3.2
+                  ],
+                  "color": 0,
+                  "uuid": "446ea0dc-cd27-5357-a2b4-663a12f2ad0b",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "5b724417-40e2-588f-b8a3-3c20bcae4b29"
+                  ]
+                },
+                {
+                  "name": "pouch",
+                  "origin": [
+                    4.2,
+                    13.0,
+                    0.0
+                  ],
+                  "color": 0,
+                  "uuid": "dce338cb-7c3f-560e-b01c-2fab988a26ac",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "024bc86b-789d-59cd-877e-1d94a327f3d3"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "origin": [
+                0.0,
+                24.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "5402f215-55d3-5d14-81ee-8beffe42f99c",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "8cc92dc6-1b3e-55a6-84b3-308423f9af5a",
+                "31776a8e-811c-5e5d-a05b-39a3ad185aa0",
+                "4bf52fc6-75fc-575b-9737-27085cef7624"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "villager",
+    "profession": "toolsmith"
+  }
+}

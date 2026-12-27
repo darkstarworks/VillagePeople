@@ -1,0 +1,107 @@
+package com.darkstarworks.villagepeople.state;
+
+/**
+ * Version-independent per-frame extracted client entity state driving all
+ * clean-room VillagePeople procedural animators across Minecraft 1.21.1 through 26.4.1.
+ */
+public final class VillagePeopleState {
+    public enum MobKind {
+        NONE,
+        VILLAGER,
+        ZOMBIE_VILLAGER,
+        WANDERING_TRADER,
+        TRADER_LLAMA,
+        IRON_GOLEM
+    }
+
+    public enum VehicleKind {
+        NONE,
+        BOAT,
+        MINECART,
+        MOUNT
+    }
+
+    public MobKind mobKind = MobKind.NONE;
+    public int entitySeed;
+
+    // Kinematics (shared across EntityRenderState and 1.21.1 legacy entity rendering)
+    public float ageInTicks;
+    public float walkAnimationPos;
+    public float walkAnimationSpeed;
+    public float headYaw;
+    public float headPitch;
+    public float attackTicksRemaining;
+    public int offerFlowerTick;
+
+    public boolean sleeping;
+    public boolean passenger;
+    public VehicleKind vehicleKind = VehicleKind.NONE;
+    public boolean inWater;
+    public boolean underWater;
+    public boolean swimming;
+    public boolean baby;
+
+    public String biomePath = "plains";
+    public String biomeVariant = "plains";
+    public String villagerType = "plains";
+    public String profession = "none";
+    public int professionLevel = 1;
+
+    public int hurtTime;
+    public float hurtProgress;
+    public boolean panicking;
+    public boolean unhappy;
+    public boolean trading;
+    public boolean converting;
+    public boolean aggressive;
+    public float horizontalSpeed;
+
+    public float eyeTargetX;
+    public float eyeTargetY;
+
+    public void reset() {
+        this.mobKind = MobKind.NONE;
+        this.entitySeed = 0;
+        this.ageInTicks = 0.0F;
+        this.walkAnimationPos = 0.0F;
+        this.walkAnimationSpeed = 0.0F;
+        this.headYaw = 0.0F;
+        this.headPitch = 0.0F;
+        this.attackTicksRemaining = 0.0F;
+        this.offerFlowerTick = 0;
+        this.sleeping = false;
+        this.passenger = false;
+        this.vehicleKind = VehicleKind.NONE;
+        this.inWater = false;
+        this.underWater = false;
+        this.swimming = false;
+        this.baby = false;
+        this.biomePath = "plains";
+        this.biomeVariant = "plains";
+        this.villagerType = "plains";
+        this.profession = "none";
+        this.professionLevel = 1;
+        this.hurtTime = 0;
+        this.hurtProgress = 0.0F;
+        this.panicking = false;
+        this.unhappy = false;
+        this.trading = false;
+        this.converting = false;
+        this.aggressive = false;
+        this.horizontalSpeed = 0.0F;
+        this.eyeTargetX = 0.0F;
+        this.eyeTargetY = 0.0F;
+    }
+
+    public boolean isIceCaves() {
+        return "ice_caves".equals(biomeVariant);
+    }
+
+    public boolean hasProfessionGear() {
+        return !"none".equals(profession) && !"nitwit".equals(profession);
+    }
+
+    public boolean isNitwit() {
+        return "nitwit".equals(profession);
+    }
+}

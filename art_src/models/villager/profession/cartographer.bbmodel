@@ -1,0 +1,329 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "villager_profession_cartographer",
+  "model_identifier": "villagepeople:villager_profession_cartographer",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "map_tube",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -2.6,
+        13.0,
+        3.0
+      ],
+      "to": [
+        2.6,
+        23.0,
+        5.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        18.0,
+        4.2
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "375a42e0-b900-53e2-8ac6-e269a5904f36",
+      "rotation": [
+        0.0,
+        0.0,
+        24.0
+      ]
+    },
+    {
+      "name": "satchel",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.6,
+        9.5,
+        -2.0
+      ],
+      "to": [
+        -3.8,
+        14.0,
+        2.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -4.2,
+        13.5,
+        0.0
+      ],
+      "uv_offset": [
+        18,
+        0
+      ],
+      "uuid": "c5de6039-e2e3-5a10-9799-a64a74bbdc19"
+    },
+    {
+      "name": "monocle_strap",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.3,
+        28.8,
+        -4.3
+      ],
+      "to": [
+        4.3,
+        29.8,
+        4.3
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        13
+      ],
+      "uuid": "6fc92bf4-280c-5932-9106-e20bd510dcc1"
+    },
+    {
+      "name": "monocle_top",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        0.7,
+        29.0,
+        -4.9
+      ],
+      "to": [
+        3.4,
+        29.5,
+        -4.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        36,
+        13
+      ],
+      "uuid": "e59bc0b3-a3b8-5a18-b0c6-c4c4e036ea20"
+    },
+    {
+      "name": "monocle_bot",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        0.7,
+        26.5,
+        -4.9
+      ],
+      "to": [
+        3.4,
+        27.0,
+        -4.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        44,
+        13
+      ],
+      "uuid": "fee280df-7a17-512d-9f6b-68cd5f810915"
+    },
+    {
+      "name": "monocle_out",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        2.9,
+        26.8,
+        -4.9
+      ],
+      "to": [
+        3.4,
+        29.2,
+        -4.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        52,
+        13
+      ],
+      "uuid": "5cd67d69-527e-5c05-af4a-00004005a527"
+    },
+    {
+      "name": "monocle_in",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        0.7,
+        26.8,
+        -4.9
+      ],
+      "to": [
+        1.2,
+        29.2,
+        -4.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        56,
+        13
+      ],
+      "uuid": "6b31f1b6-9332-56b6-a76d-b9a8629b7153"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "f98c59ae-3da9-58db-a0a0-3d74ee3c621f",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "upper_body",
+          "origin": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "08d97d1e-395e-5b6b-ac47-34aa5cdb58e2",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "body",
+              "origin": [
+                0.0,
+                12.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "a5bd3d1d-1032-581a-a0b6-b712df7d96cd",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "375a42e0-b900-53e2-8ac6-e269a5904f36",
+                {
+                  "name": "pouch",
+                  "origin": [
+                    -4.2,
+                    13.5,
+                    0.0
+                  ],
+                  "color": 0,
+                  "uuid": "63ca1638-4d98-5b56-92fd-01b92534ace9",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "c5de6039-e2e3-5a10-9799-a64a74bbdc19"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "origin": [
+                0.0,
+                24.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "07a963eb-8eb0-5b31-ae1b-907bb721cbbd",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "6fc92bf4-280c-5932-9106-e20bd510dcc1",
+                "e59bc0b3-a3b8-5a18-b0c6-c4c4e036ea20",
+                "fee280df-7a17-512d-9f6b-68cd5f810915",
+                "5cd67d69-527e-5c05-af4a-00004005a527",
+                "6b31f1b6-9332-56b6-a76d-b9a8629b7153"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "villager",
+    "profession": "cartographer"
+  }
+}

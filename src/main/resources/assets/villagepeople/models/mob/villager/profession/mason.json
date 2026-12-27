@@ -1,0 +1,128 @@
+{
+  "format_version": 1,
+  "name": "villager_profession_mason",
+  "texture_width": 64,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "upper_body",
+          "pivot": [
+            0.0,
+            -12.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "body",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    3.6,
+                    -12.4,
+                    -3.4
+                  ],
+                  "size": [
+                    2.6,
+                    3.4,
+                    6.8
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.4,
+                    -2.0,
+                    -3.4
+                  ],
+                  "size": [
+                    8.8,
+                    2.2,
+                    6.8
+                  ],
+                  "uv": [
+                    20,
+                    0
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "name": "pouch",
+                  "pivot": [
+                    -4.2,
+                    -1.0,
+                    0.0
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -1.3,
+                        -0.8,
+                        -1.6
+                      ],
+                      "size": [
+                        1.7,
+                        4.2,
+                        3.2
+                      ],
+                      "uv": [
+                        52,
+                        0
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                -12.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.3,
+                    -8.6,
+                    -4.3
+                  ],
+                  "size": [
+                    8.6,
+                    1.8,
+                    8.6
+                  ],
+                  "uv": [
+                    0,
+                    11
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "villager",
+    "profession": "mason"
+  }
+}

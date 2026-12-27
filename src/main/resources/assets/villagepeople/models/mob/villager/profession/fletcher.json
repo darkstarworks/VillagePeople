@@ -1,0 +1,163 @@
+{
+  "format_version": 1,
+  "name": "villager_profession_fletcher",
+  "texture_width": 64,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "upper_body",
+          "pivot": [
+            0.0,
+            -12.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "body",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "children": [
+                {
+                  "name": "quiver_r1",
+                  "pivot": [
+                    0.0,
+                    -5.5,
+                    4.5
+                  ],
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    -0.38397
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -2.0,
+                        -5.0,
+                        -1.5
+                      ],
+                      "size": [
+                        4.0,
+                        10.0,
+                        3.0
+                      ],
+                      "uv": [
+                        0,
+                        0
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "fletching_r2",
+                  "pivot": [
+                    0.0,
+                    -5.5,
+                    4.5
+                  ],
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    -0.38397
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -1.4,
+                        -7.5,
+                        -1.1
+                      ],
+                      "size": [
+                        2.8,
+                        2.8,
+                        2.2
+                      ],
+                      "uv": [
+                        14,
+                        0
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                -12.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.5,
+                    -10.8,
+                    -4.6
+                  ],
+                  "size": [
+                    9.0,
+                    3.6,
+                    9.2
+                  ],
+                  "uv": [
+                    26,
+                    0
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "name": "feather_r1",
+                  "pivot": [
+                    -4.6,
+                    -9.0,
+                    0.0
+                  ],
+                  "rotation": [
+                    0.24435,
+                    0.0,
+                    -0.31416
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -0.9,
+                        -4.8,
+                        -0.8
+                      ],
+                      "size": [
+                        1.2,
+                        4.8,
+                        2.0
+                      ],
+                      "uv": [
+                        0,
+                        14
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "villager",
+    "profession": "fletcher"
+  }
+}

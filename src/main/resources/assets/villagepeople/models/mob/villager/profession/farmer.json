@@ -1,0 +1,110 @@
+{
+  "format_version": 1,
+  "name": "villager_profession_farmer",
+  "texture_width": 64,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "upper_body",
+          "pivot": [
+            0.0,
+            -12.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "body",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "children": [
+                {
+                  "name": "pouch",
+                  "pivot": [
+                    -4.2,
+                    -1.0,
+                    0.0
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -1.6,
+                        -0.5,
+                        -1.8
+                      ],
+                      "size": [
+                        2.0,
+                        4.0,
+                        3.6
+                      ],
+                      "uv": [
+                        0,
+                        0
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                -12.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -7.0,
+                    -8.4,
+                    -7.0
+                  ],
+                  "size": [
+                    14.0,
+                    1.2,
+                    14.0
+                  ],
+                  "uv": [
+                    0,
+                    8
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.5,
+                    -11.6,
+                    -4.5
+                  ],
+                  "size": [
+                    9.0,
+                    3.2,
+                    9.0
+                  ],
+                  "uv": [
+                    0,
+                    24
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "villager",
+    "profession": "farmer"
+  }
+}

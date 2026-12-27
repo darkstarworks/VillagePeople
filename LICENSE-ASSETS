@@ -1,0 +1,20 @@
+All Rights Reserved
+
+Copyright (c) 2026 DarkStarWorks
+
+All visual and artistic assets in this repository — including but not limited to
+textures (.png), Blockbench source models (.bbmodel), exported JSON mob models
+(assets/villagepeople/models/mob/*.json), icons, promotional graphics, and any
+other artwork created for VillagePeople — are Copyright (c) 2026 DarkStarWorks.
+All Rights Reserved.
+
+You may NOT redistribute, modify, republish, sell, or include these assets in
+derivative packs, mods, or commercial projects without explicit written
+permission from the copyright holder.
+
+Downloading and using official releases of VillagePeople in Minecraft (including
+in unmodified modpacks that link to the official distribution page without
+re-hosting the jar or extracting its assets) is permitted.
+
+Note: Source code files (.java, .gradle, .kts, .py, .json build/config metadata)
+are separately licensed under the MIT License; see LICENSE-CODE.

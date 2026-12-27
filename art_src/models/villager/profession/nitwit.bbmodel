@@ -1,0 +1,201 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "villager_profession_nitwit",
+  "model_identifier": "villagepeople:villager_profession_nitwit",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "nitwit_collar",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.7,
+        21.4,
+        -3.55
+      ],
+      "to": [
+        4.7,
+        24.4,
+        3.55
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "8ce31e34-6e09-53c8-aff4-a71b21cb892a"
+    },
+    {
+      "name": "nitwit_coat_torso",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.4,
+        13.6,
+        -3.4
+      ],
+      "to": [
+        4.4,
+        21.6,
+        3.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        11
+      ],
+      "uuid": "341047da-7106-5aca-9641-fc648f0e521c"
+    },
+    {
+      "name": "nitwit_coat_skirt",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.45,
+        7.2,
+        -3.45
+      ],
+      "to": [
+        4.45,
+        13.6,
+        3.45
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        32,
+        11
+      ],
+      "uuid": "aef8dba6-2347-54d2-9b0f-291ae6c59227"
+    },
+    {
+      "name": "nitwit_sash",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.6,
+        12.6,
+        -3.6
+      ],
+      "to": [
+        4.6,
+        14.2,
+        3.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        27
+      ],
+      "uuid": "21802c10-566b-578a-9847-50437c3e8e34"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "e14bd497-88a3-5323-beef-3995a3006ee7",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "upper_body",
+          "origin": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "73ea461a-d3aa-5ecd-9397-32879f1635b7",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "body",
+              "origin": [
+                0.0,
+                12.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "da8ec2e2-8b1d-56e2-b74d-658cb82fe92c",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "8ce31e34-6e09-53c8-aff4-a71b21cb892a",
+                "341047da-7106-5aca-9641-fc648f0e521c",
+                "aef8dba6-2347-54d2-9b0f-291ae6c59227",
+                "21802c10-566b-578a-9847-50437c3e8e34"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "villager",
+    "profession": "nitwit"
+  }
+}
