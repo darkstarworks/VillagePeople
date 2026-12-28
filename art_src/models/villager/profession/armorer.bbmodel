@@ -16,7 +16,7 @@
   "timeline_setups": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 64,
+    "width": 128,
     "height": 64
   },
   "elements": [
@@ -27,11 +27,11 @@
       "locked": false,
       "from": [
         3.6,
-        21.0,
+        20.8,
         -3.6
       ],
       "to": [
-        7.2,
+        7.4,
         24.8,
         3.6
       ],
@@ -54,8 +54,8 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -7.2,
-        21.0,
+        -7.4,
+        20.8,
         -3.6
       ],
       "to": [
@@ -82,14 +82,14 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -4.4,
+        -4.45,
         11.8,
-        -3.4
+        -3.45
       ],
       "to": [
-        4.4,
+        4.45,
         14.0,
-        3.4
+        3.45
       ],
       "autouv": 0,
       "color": 0,
@@ -99,8 +99,8 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        12
+        48,
+        0
       ],
       "uuid": "ebce4db0-3ff0-536f-8b87-7c0d20753565"
     },
@@ -111,12 +111,12 @@
       "locked": false,
       "from": [
         -4.4,
-        30.0,
+        30.2,
         -4.4
       ],
       "to": [
         4.4,
-        32.0,
+        32.6,
         4.4
       ],
       "autouv": 0,
@@ -127,8 +127,8 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        22
+        80,
+        0
       ],
       "uuid": "f5a31cd6-b1bb-550d-bbb3-ad208f180dcf"
     },
@@ -139,8 +139,8 @@
       "locked": false,
       "from": [
         -4.6,
-        29.0,
-        -5.2
+        29.2,
+        -5.25
       ],
       "to": [
         4.6,
@@ -155,8 +155,8 @@
         -4.0
       ],
       "uv_offset": [
-        36,
-        22
+        0,
+        12
       ],
       "uuid": "10dc898e-1d6e-5c29-90f2-a6df4bd630fe",
       "rotation": [
@@ -164,6 +164,34 @@
         0.0,
         0.0
       ]
+    },
+    {
+      "name": "visor_crest",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.0,
+        32.6,
+        -4.5
+      ],
+      "to": [
+        1.0,
+        34.4,
+        4.5
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        24,
+        12
+      ],
+      "uuid": "377fc1d4-3640-5358-92f5-b4ff6459dc32"
     }
   ],
   "outliner": [
@@ -237,7 +265,8 @@
               "autouv": 0,
               "children": [
                 "f5a31cd6-b1bb-550d-bbb3-ad208f180dcf",
-                "10dc898e-1d6e-5c29-90f2-a6df4bd630fe"
+                "10dc898e-1d6e-5c29-90f2-a6df4bd630fe",
+                "377fc1d4-3640-5358-92f5-b4ff6459dc32"
               ]
             }
           ]

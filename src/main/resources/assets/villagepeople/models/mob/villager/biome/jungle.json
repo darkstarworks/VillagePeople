@@ -1,7 +1,7 @@
 {
   "format_version": 1,
   "name": "villager_biome_jungle",
-  "texture_width": 64,
+  "texture_width": 128,
   "texture_height": 64,
   "bones": [
     {
@@ -66,8 +66,41 @@
                     8.8
                   ],
                   "uv": [
-                    0,
-                    18
+                    32,
+                    0
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "name": "leaf_plume_r1",
+                  "pivot": [
+                    4.3,
+                    -8.4,
+                    0.0
+                  ],
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.31416
+                  ],
+                  "cubes": [
+                    {
+                      "origin": [
+                        -0.5,
+                        -3.4,
+                        -0.8
+                      ],
+                      "size": [
+                        1.0,
+                        3.4,
+                        1.6
+                      ],
+                      "uv": [
+                        68,
+                        0
+                      ]
+                    }
                   ]
                 }
               ]

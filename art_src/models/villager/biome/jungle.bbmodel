@@ -16,7 +16,7 @@
   "timeline_setups": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 64,
+    "width": 128,
     "height": 64
   },
   "elements": [
@@ -71,10 +71,43 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        18
+        32,
+        0
       ],
       "uuid": "ba78a1bf-b926-59ef-9ebf-b3744428a5f4"
+    },
+    {
+      "name": "leaf_plume",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.8,
+        32.4,
+        -0.8
+      ],
+      "to": [
+        -3.8,
+        35.8,
+        0.8
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -4.3,
+        32.4,
+        0.0
+      ],
+      "uv_offset": [
+        68,
+        0
+      ],
+      "uuid": "32ef1b9d-41cd-5d14-8e49-7df5eb030d86",
+      "rotation": [
+        0.0,
+        0.0,
+        18.0
+      ]
     }
   ],
   "outliner": [
@@ -145,7 +178,8 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "ba78a1bf-b926-59ef-9ebf-b3744428a5f4"
+                "ba78a1bf-b926-59ef-9ebf-b3744428a5f4",
+                "32ef1b9d-41cd-5d14-8e49-7df5eb030d86"
               ]
             }
           ]

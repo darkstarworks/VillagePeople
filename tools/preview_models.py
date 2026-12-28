@@ -271,7 +271,7 @@ def render_scene(
     return img
 
 
-def render_contact_sheet(out_dir: Path) -> tuple[Path, Path]:
+def render_contact_sheet(out_dir: Path) -> tuple[Path, Path, Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     # Awake villagers hide eyelids (visible=false when blink=0)
     awake_hide = {"left_eyelid", "right_eyelid"}
@@ -433,15 +433,60 @@ def render_contact_sheet(out_dir: Path) -> tuple[Path, Path]:
         sheet3.paste(card, ((idx % 4) * 240, (idx // 4) * 280))
     p3 = out_dir / "preview_all_professions_2.png"
     sheet3.save(p3)
-    return p1, p2, p3
+
+    # Sheet 4: Remaining Biome Gear + Nitwit + Trader Front + Adult Ice Caves Llama
+    cards_4 = [
+        render_scene(
+            [("villager/adult", "villager/biome/desert.png", False), ("villager/biome/desert", "villager/biome/desert_gear.png", False)],
+            hide_bones=awake_hide, title="Biome: Desert Villager",
+        ),
+        render_scene(
+            [("villager/adult", "villager/biome/snow.png", False), ("villager/biome/snow", "villager/biome/snow_gear.png", False)],
+            hide_bones=awake_hide, title="Biome: Snow Villager",
+        ),
+        render_scene(
+            [("villager/adult", "villager/biome/taiga.png", False), ("villager/biome/taiga", "villager/biome/taiga_gear.png", False)],
+            hide_bones=awake_hide, title="Biome: Taiga Villager",
+        ),
+        render_scene(
+            [("villager/adult", "villager/biome/jungle.png", False), ("villager/biome/jungle", "villager/biome/jungle_gear.png", False)],
+            hide_bones=awake_hide, title="Biome: Jungle Villager",
+        ),
+        render_scene(
+            [("villager/adult", "villager/biome/savanna.png", False), ("villager/biome/savanna", "villager/biome/savanna_gear.png", False)],
+            hide_bones=awake_hide, title="Biome: Savanna Villager",
+        ),
+        render_scene(
+            [("villager/adult", "villager/biome/plains.png", False), ("villager/profession/nitwit", "villager/profession/nitwit.png", False)],
+            hide_bones=awake_hide, title="Villager: Nitwit Coat",
+        ),
+        render_scene(
+            [("wandering_trader/default", "wandering_trader/default.png", False), ("wandering_trader/default", "wandering_trader/default_emissive.png", True)],
+            hide_bones=awake_hide, title="Wandering Trader (Front)",
+        ),
+        render_scene(
+            [
+                ("trader_llama/adult", "trader_llama/biome/ice_caves.png", False),
+                ("trader_llama/gear_ice_caves", "trader_llama/gear_ice_caves.png", False),
+                ("trader_llama/gear_ice_caves", "trader_llama/gear_ice_caves_emissive.png", True),
+            ],
+            scale=4.8, center_y=16.5, yaw_deg=-36.0, hide_bones=awake_hide, title="Trader Llama: Ice Caves",
+        ),
+    ]
+    sheet4 = Image.new("RGBA", (240 * 4, 280 * 2), (20, 24, 32, 255))
+    for idx, card in enumerate(cards_4):
+        sheet4.paste(card, ((idx % 4) * 240, (idx // 4) * 280))
+    p4 = out_dir / "preview_biomes_and_nitwit.png"
+    sheet4.save(p4)
+    return p1, p2, p3, p4
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render 3D software previews of exported VillagePeople mob models.")
     parser.add_argument("-o", "--output", type=Path, default=Path("build/previews"), help="Output directory for preview PNGs")
     args = parser.parse_args()
-    p1, p2, p3 = render_contact_sheet(args.output)
-    print(f"Rendered previews: {p1}, {p2}, and {p3}")
+    p1, p2, p3, p4 = render_contact_sheet(args.output)
+    print(f"Rendered previews: {p1}, {p2}, {p3}, and {p4}")
     return 0
 
 

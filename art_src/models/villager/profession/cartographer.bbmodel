@@ -16,7 +16,7 @@
   "timeline_setups": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 64,
+    "width": 128,
     "height": 64
   },
   "elements": [
@@ -26,13 +26,13 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -2.6,
+        -2.2,
         13.0,
         3.0
       ],
       "to": [
-        2.6,
-        23.0,
+        2.2,
+        22.8,
         5.4
       ],
       "autouv": 0,
@@ -54,13 +54,46 @@
       ]
     },
     {
+      "name": "parchment_roll",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.5,
+        22.4,
+        3.4
+      ],
+      "to": [
+        1.5,
+        25.0,
+        5.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        18.0,
+        4.2
+      ],
+      "uv_offset": [
+        16,
+        0
+      ],
+      "uuid": "651902a6-47a9-54c0-a785-f534f95e8fcf",
+      "rotation": [
+        0.0,
+        0.0,
+        24.0
+      ]
+    },
+    {
       "name": "satchel",
       "box_uv": true,
       "rescale": false,
       "locked": false,
       "from": [
-        -5.6,
-        9.5,
+        -5.7,
+        9.4,
         -2.0
       ],
       "to": [
@@ -76,10 +109,10 @@
         0.0
       ],
       "uv_offset": [
-        18,
+        26,
         0
       ],
-      "uuid": "c5de6039-e2e3-5a10-9799-a64a74bbdc19"
+      "uuid": "80e055f5-a961-5690-ad1f-faafc3682774"
     },
     {
       "name": "monocle_strap",
@@ -104,10 +137,10 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        13
+        38,
+        0
       ],
-      "uuid": "6fc92bf4-280c-5932-9106-e20bd510dcc1"
+      "uuid": "7cd90caf-f21d-5e59-b082-7099d0413ad6"
     },
     {
       "name": "monocle_top",
@@ -132,10 +165,10 @@
         0.0
       ],
       "uv_offset": [
-        36,
-        13
+        74,
+        0
       ],
-      "uuid": "e59bc0b3-a3b8-5a18-b0c6-c4c4e036ea20"
+      "uuid": "dfc12f79-d1f5-5f95-a93f-6ab322195c3c"
     },
     {
       "name": "monocle_bot",
@@ -160,10 +193,10 @@
         0.0
       ],
       "uv_offset": [
-        44,
-        13
+        82,
+        0
       ],
-      "uuid": "fee280df-7a17-512d-9f6b-68cd5f810915"
+      "uuid": "c2fdbb97-4af8-5bc2-9ebe-c59707bb14bc"
     },
     {
       "name": "monocle_out",
@@ -188,10 +221,10 @@
         0.0
       ],
       "uv_offset": [
-        52,
-        13
+        90,
+        0
       ],
-      "uuid": "5cd67d69-527e-5c05-af4a-00004005a527"
+      "uuid": "13fed2d0-c213-5354-860e-de4d3850e83c"
     },
     {
       "name": "monocle_in",
@@ -216,10 +249,10 @@
         0.0
       ],
       "uv_offset": [
-        56,
-        13
+        94,
+        0
       ],
-      "uuid": "6b31f1b6-9332-56b6-a76d-b9a8629b7153"
+      "uuid": "5019cabe-e0b0-5d0b-9311-6b2d33967b05"
     }
   ],
   "outliner": [
@@ -272,6 +305,7 @@
               "autouv": 0,
               "children": [
                 "375a42e0-b900-53e2-8ac6-e269a5904f36",
+                "651902a6-47a9-54c0-a785-f534f95e8fcf",
                 {
                   "name": "pouch",
                   "origin": [
@@ -288,7 +322,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "c5de6039-e2e3-5a10-9799-a64a74bbdc19"
+                    "80e055f5-a961-5690-ad1f-faafc3682774"
                   ]
                 }
               ]
@@ -309,11 +343,11 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "6fc92bf4-280c-5932-9106-e20bd510dcc1",
-                "e59bc0b3-a3b8-5a18-b0c6-c4c4e036ea20",
-                "fee280df-7a17-512d-9f6b-68cd5f810915",
-                "5cd67d69-527e-5c05-af4a-00004005a527",
-                "6b31f1b6-9332-56b6-a76d-b9a8629b7153"
+                "7cd90caf-f21d-5e59-b082-7099d0413ad6",
+                "dfc12f79-d1f5-5f95-a93f-6ab322195c3c",
+                "c2fdbb97-4af8-5bc2-9ebe-c59707bb14bc",
+                "13fed2d0-c213-5354-860e-de4d3850e83c",
+                "5019cabe-e0b0-5d0b-9311-6b2d33967b05"
               ]
             }
           ]

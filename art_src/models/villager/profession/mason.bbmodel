@@ -16,7 +16,7 @@
   "timeline_setups": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 64,
+    "width": 128,
     "height": 64
   },
   "elements": [
@@ -27,7 +27,7 @@
       "locked": false,
       "from": [
         -6.2,
-        21.0,
+        20.8,
         -3.4
       ],
       "to": [
@@ -83,12 +83,12 @@
       "locked": false,
       "from": [
         3.8,
-        9.6,
+        9.4,
         -1.6
       ],
       "to": [
         5.5,
-        13.8,
+        13.6,
         1.6
       ],
       "autouv": 0,
@@ -105,19 +105,47 @@
       "uuid": "777d05f0-bd46-5ccb-b419-706812f45fe0"
     },
     {
+      "name": "chisel_tip",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        4.2,
+        13.4,
+        -0.6
+      ],
+      "to": [
+        5.1,
+        15.2,
+        0.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        4.2,
+        13.0,
+        0.0
+      ],
+      "uv_offset": [
+        64,
+        0
+      ],
+      "uuid": "f5de8843-7b49-54ce-a483-a02775444fbe"
+    },
+    {
       "name": "mason_band",
       "box_uv": true,
       "rescale": false,
       "locked": false,
       "from": [
-        -4.3,
+        -4.35,
         30.8,
-        -4.3
+        -4.35
       ],
       "to": [
-        4.3,
+        4.35,
         32.6,
-        4.3
+        4.35
       ],
       "autouv": 0,
       "color": 0,
@@ -127,10 +155,38 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        11
+        70,
+        0
       ],
-      "uuid": "721771a9-276e-56d1-9f95-4b9677f2b5c5"
+      "uuid": "8fa01731-bb2f-5845-8903-535cd0d1cec9"
+    },
+    {
+      "name": "mason_emblem",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.1,
+        30.6,
+        -4.75
+      ],
+      "to": [
+        1.1,
+        32.8,
+        -4.2
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        106,
+        0
+      ],
+      "uuid": "7420dd6b-63d3-5913-a8dd-2a610893d8e9"
     }
   ],
   "outliner": [
@@ -200,7 +256,8 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "777d05f0-bd46-5ccb-b419-706812f45fe0"
+                    "777d05f0-bd46-5ccb-b419-706812f45fe0",
+                    "f5de8843-7b49-54ce-a483-a02775444fbe"
                   ]
                 }
               ]
@@ -221,7 +278,8 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "721771a9-276e-56d1-9f95-4b9677f2b5c5"
+                "8fa01731-bb2f-5845-8903-535cd0d1cec9",
+                "7420dd6b-63d3-5913-a8dd-2a610893d8e9"
               ]
             }
           ]

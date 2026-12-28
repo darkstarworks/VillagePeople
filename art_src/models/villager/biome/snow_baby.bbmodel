@@ -28,7 +28,7 @@
       "from": [
         -4.4,
         13.6,
-        -3.9
+        -3.8
       ],
       "to": [
         4.4,
@@ -47,6 +47,34 @@
         0
       ],
       "uuid": "99c8aa19-66c6-5dcd-a6b8-4d5c058cc804"
+    },
+    {
+      "name": "snow_fur_brow",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.6,
+        13.3,
+        -4.2
+      ],
+      "to": [
+        4.6,
+        14.5,
+        -3.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        8.0,
+        0.0
+      ],
+      "uv_offset": [
+        34,
+        0
+      ],
+      "uuid": "0c1cc923-ecda-57f1-957c-90aa3c6ff3f1"
     }
   ],
   "outliner": [
@@ -98,7 +126,8 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "99c8aa19-66c6-5dcd-a6b8-4d5c058cc804"
+                "99c8aa19-66c6-5dcd-a6b8-4d5c058cc804",
+                "0c1cc923-ecda-57f1-957c-90aa3c6ff3f1"
               ]
             }
           ]

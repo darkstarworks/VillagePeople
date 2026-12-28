@@ -17,7 +17,7 @@
   "unhandled_root_fields": {},
   "resolution": {
     "width": 128,
-    "height": 64
+    "height": 128
   },
   "elements": [
     {
@@ -77,6 +77,34 @@
       "uuid": "03549b31-dd9f-51bd-8bc3-b09d2acfed1e"
     },
     {
+      "name": "lantern_arm",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        6.0,
+        14.8,
+        -5.5
+      ],
+      "to": [
+        8.4,
+        15.6,
+        -4.5
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "uv_offset": [
+        84,
+        0
+      ],
+      "uuid": "ecadcb71-8434-527d-8865-f236051877cb"
+    },
+    {
       "name": "bag_r",
       "box_uv": true,
       "rescale": false,
@@ -99,10 +127,10 @@
         0.0
       ],
       "uv_offset": [
-        84,
+        92,
         0
       ],
-      "uuid": "d1ae51f2-db3f-5a5c-a14f-3f993cf51edf"
+      "uuid": "6ee22109-1523-5958-b48c-d48f82519abd"
     },
     {
       "name": "bag_l",
@@ -130,7 +158,35 @@
         0,
         23
       ],
-      "uuid": "9cfab266-00e4-520c-8893-da2b029e64ed"
+      "uuid": "5ec31376-12da-57ce-8e8b-1eb8db786731"
+    },
+    {
+      "name": "hook",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        7.4,
+        14.0,
+        -5.4
+      ],
+      "to": [
+        8.2,
+        15.2,
+        -4.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.8,
+        14.2,
+        -5.0
+      ],
+      "uv_offset": [
+        28,
+        23
+      ],
+      "uuid": "79305aa2-59b3-5e3a-bc50-0c098c219b17"
     },
     {
       "name": "cap",
@@ -151,14 +207,42 @@
       "color": 0,
       "origin": [
         7.8,
-        14.0,
+        14.2,
         -5.0
       ],
       "uv_offset": [
-        28,
+        32,
         23
       ],
-      "uuid": "ebe8b8cb-fc94-5847-9554-eec51833cec9"
+      "uuid": "e4991dbc-2e4b-5f90-8962-f281e9296a01"
+    },
+    {
+      "name": "base",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        6.8,
+        10.6,
+        -6.0
+      ],
+      "to": [
+        8.8,
+        11.4,
+        -4.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.8,
+        14.2,
+        -5.0
+      ],
+      "uv_offset": [
+        42,
+        23
+      ],
+      "uuid": "6b64f058-54bb-5fab-aac4-8faf9ffd6302"
     },
     {
       "name": "core",
@@ -167,7 +251,7 @@
       "locked": false,
       "from": [
         7.1,
-        11.2,
+        11.4,
         -5.7
       ],
       "to": [
@@ -179,14 +263,126 @@
       "color": 0,
       "origin": [
         7.8,
-        12.2,
+        12.4,
         -5.0
       ],
       "uv_offset": [
-        38,
+        52,
         23
       ],
-      "uuid": "d9a6f572-1b23-5c06-a269-00e7f9680208"
+      "uuid": "c1c1c9d1-9db6-5eef-8e7d-767d678b84be"
+    },
+    {
+      "name": "neck_collar",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.55,
+        18.2,
+        -9.85
+      ],
+      "to": [
+        3.55,
+        20.6,
+        -4.15
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        17.0,
+        -6.5
+      ],
+      "uv_offset": [
+        60,
+        23
+      ],
+      "uuid": "bfaa7b15-ef39-538d-92a3-6da7a205133b"
+    },
+    {
+      "name": "chest_tassel",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.4,
+        15.2,
+        -10.25
+      ],
+      "to": [
+        1.4,
+        18.6,
+        -9.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        17.0,
+        -6.5
+      ],
+      "uv_offset": [
+        88,
+        23
+      ],
+      "uuid": "efe46e04-7f27-5a06-89b0-afd446b4b2bc"
+    },
+    {
+      "name": "halter_band",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -2.65,
+        25.0,
+        -13.1
+      ],
+      "to": [
+        2.65,
+        26.2,
+        -11.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        25.0,
+        -7.5
+      ],
+      "uv_offset": [
+        96,
+        23
+      ],
+      "uuid": "040fb03f-8cc7-51df-94ec-53945c4878a0"
+    },
+    {
+      "name": "halter_crown",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.25,
+        28.4,
+        -9.8
+      ],
+      "to": [
+        4.25,
+        29.4,
+        -7.0
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        25.0,
+        -7.5
+      ],
+      "uv_offset": [
+        0,
+        41
+      ],
+      "uuid": "416e496b-f5ea-5333-80a4-221f657489dd"
     }
   ],
   "outliner": [
@@ -240,6 +436,7 @@
               "children": [
                 "4563a65a-6e3d-5254-8035-5af38c51d40d",
                 "03549b31-dd9f-51bd-8bc3-b09d2acfed1e",
+                "ecadcb71-8434-527d-8865-f236051877cb",
                 {
                   "name": "right_bag",
                   "origin": [
@@ -256,7 +453,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "d1ae51f2-db3f-5a5c-a14f-3f993cf51edf"
+                    "6ee22109-1523-5958-b48c-d48f82519abd"
                   ]
                 },
                 {
@@ -275,14 +472,14 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "9cfab266-00e4-520c-8893-da2b029e64ed"
+                    "5ec31376-12da-57ce-8e8b-1eb8db786731"
                   ]
                 },
                 {
                   "name": "lantern",
                   "origin": [
                     7.8,
-                    14.0,
+                    14.2,
                     -5.0
                   ],
                   "color": 0,
@@ -298,7 +495,7 @@
                       "name": "lantern_cap",
                       "origin": [
                         7.8,
-                        14.0,
+                        14.2,
                         -5.0
                       ],
                       "color": 0,
@@ -310,14 +507,16 @@
                       "visibility": true,
                       "autouv": 0,
                       "children": [
-                        "ebe8b8cb-fc94-5847-9554-eec51833cec9"
+                        "79305aa2-59b3-5e3a-bc50-0c098c219b17",
+                        "e4991dbc-2e4b-5f90-8962-f281e9296a01",
+                        "6b64f058-54bb-5fab-aac4-8faf9ffd6302"
                       ]
                     },
                     {
                       "name": "emissive_lantern",
                       "origin": [
                         7.8,
-                        12.2,
+                        12.4,
                         -5.0
                       ],
                       "color": 0,
@@ -329,10 +528,50 @@
                       "visibility": true,
                       "autouv": 0,
                       "children": [
-                        "d9a6f572-1b23-5c06-a269-00e7f9680208"
+                        "c1c1c9d1-9db6-5eef-8e7d-767d678b84be"
                       ],
                       "emissive": true
                     }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "neck",
+              "origin": [
+                0.0,
+                17.0,
+                -6.5
+              ],
+              "color": 0,
+              "uuid": "b5b67d34-61a6-57a2-93c6-4d2060141571",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "bfaa7b15-ef39-538d-92a3-6da7a205133b",
+                "efe46e04-7f27-5a06-89b0-afd446b4b2bc",
+                {
+                  "name": "head",
+                  "origin": [
+                    0.0,
+                    25.0,
+                    -7.5
+                  ],
+                  "color": 0,
+                  "uuid": "43fbbb4a-273a-5a78-ac46-c46b7c5ae97e",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "040fb03f-8cc7-51df-94ec-53945c4878a0",
+                    "416e496b-f5ea-5333-80a4-221f657489dd"
                   ]
                 }
               ]

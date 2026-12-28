@@ -16,7 +16,7 @@
   "timeline_setups": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 64,
+    "width": 128,
     "height": 64
   },
   "elements": [
@@ -49,6 +49,34 @@
       "uuid": "e2216086-e9a4-57b5-ba31-cb55b1f40941"
     },
     {
+      "name": "desert_cord",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.75,
+        31.8,
+        -4.75
+      ],
+      "to": [
+        4.75,
+        33.0,
+        4.75
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        40,
+        0
+      ],
+      "uuid": "3bc836f3-8d83-5b31-a442-e8220b2124f7"
+    },
+    {
       "name": "wrap_tail",
       "box_uv": true,
       "rescale": false,
@@ -71,10 +99,10 @@
         0.0
       ],
       "uv_offset": [
-        40,
+        80,
         0
       ],
-      "uuid": "8a989012-5b3a-5f03-960c-6c2754be2698"
+      "uuid": "4ad07c7d-454a-5b4e-90ad-3eae0cc3a649"
     }
   ],
   "outliner": [
@@ -127,7 +155,8 @@
               "autouv": 0,
               "children": [
                 "e2216086-e9a4-57b5-ba31-cb55b1f40941",
-                "8a989012-5b3a-5f03-960c-6c2754be2698"
+                "3bc836f3-8d83-5b31-a442-e8220b2124f7",
+                "4ad07c7d-454a-5b4e-90ad-3eae0cc3a649"
               ]
             }
           ]

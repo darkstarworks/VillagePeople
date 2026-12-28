@@ -16,7 +16,7 @@
   "timeline_setups": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 64,
+    "width": 128,
     "height": 64
   },
   "elements": [
@@ -27,12 +27,12 @@
       "locked": false,
       "from": [
         -3.2,
-        12.5,
+        12.4,
         3.0
       ],
       "to": [
         3.2,
-        20.5,
+        20.6,
         6.4
       ],
       "autouv": 0,
@@ -47,6 +47,34 @@
         0
       ],
       "uuid": "a0fb3cbf-2dc2-5a33-a63c-96fa3abdddec"
+    },
+    {
+      "name": "creel_lid",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.4,
+        20.4,
+        2.8
+      ],
+      "to": [
+        3.4,
+        21.8,
+        6.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        22,
+        0
+      ],
+      "uuid": "92abac74-4300-5996-9abc-9ece82fe127a"
     },
     {
       "name": "bucket_brim",
@@ -71,10 +99,10 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        12
+        44,
+        0
       ],
-      "uuid": "0974d3b0-d037-5539-b14e-976c327bb53f"
+      "uuid": "f248c4d7-b19e-599c-87b6-2687c82ae255"
     },
     {
       "name": "bucket_top",
@@ -99,10 +127,10 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        26
+        92,
+        0
       ],
-      "uuid": "bc57c3fb-b172-554b-8edd-a025d66e1760"
+      "uuid": "f499e32a-b9d3-59d0-b7a4-bf1dadafe568"
     },
     {
       "name": "bobber",
@@ -127,10 +155,10 @@
         0.0
       ],
       "uv_offset": [
-        36,
-        26
+        0,
+        14
       ],
-      "uuid": "2aca9258-54fc-5066-a880-3c979c7d0d61"
+      "uuid": "7fc82c92-4a6d-5645-85a1-6ed433c6ca47"
     }
   ],
   "outliner": [
@@ -182,7 +210,8 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "a0fb3cbf-2dc2-5a33-a63c-96fa3abdddec"
+                "a0fb3cbf-2dc2-5a33-a63c-96fa3abdddec",
+                "92abac74-4300-5996-9abc-9ece82fe127a"
               ]
             },
             {
@@ -201,9 +230,9 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "0974d3b0-d037-5539-b14e-976c327bb53f",
-                "bc57c3fb-b172-554b-8edd-a025d66e1760",
-                "2aca9258-54fc-5066-a880-3c979c7d0d61"
+                "f248c4d7-b19e-599c-87b6-2687c82ae255",
+                "f499e32a-b9d3-59d0-b7a4-bf1dadafe568",
+                "7fc82c92-4a6d-5645-85a1-6ed433c6ca47"
               ]
             }
           ]

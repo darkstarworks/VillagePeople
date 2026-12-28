@@ -78,6 +78,34 @@
       "inflate": 0.25
     },
     {
+      "name": "hood_collar",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.9,
+        21.4,
+        -3.4
+      ],
+      "to": [
+        4.9,
+        24.4,
+        3.8
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        56,
+        0
+      ],
+      "uuid": "ac97a385-0ea4-565c-94c2-736f12589f63"
+    },
+    {
       "name": "cloak_panel",
       "box_uv": true,
       "rescale": false,
@@ -100,10 +128,10 @@
         3.2
       ],
       "uv_offset": [
-        56,
+        92,
         0
       ],
-      "uuid": "f0dac929-ec1d-53a6-bae2-ee0221d0de8e"
+      "uuid": "8515f027-cbf1-5ec4-94e0-2bb2b102c70c"
     },
     {
       "name": "pack_body",
@@ -128,10 +156,38 @@
         3.6
       ],
       "uv_offset": [
-        80,
-        0
+        0,
+        20
       ],
-      "uuid": "641caf31-eb48-5547-9504-37d827e725cd"
+      "uuid": "e64bc641-efd5-55c2-8661-ac256c516ff1"
+    },
+    {
+      "name": "pack_flap",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.2,
+        18.4,
+        3.8
+      ],
+      "to": [
+        4.2,
+        22.2,
+        9.1
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        19.0,
+        3.6
+      ],
+      "uv_offset": [
+        28,
+        20
+      ],
+      "uuid": "ae08c8b9-30fc-5826-b410-86ab36038b77"
     },
     {
       "name": "bedroll",
@@ -139,12 +195,12 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -4.8,
+        -4.9,
         22.0,
         3.8
       ],
       "to": [
-        4.8,
+        4.9,
         25.4,
         7.4
       ],
@@ -156,10 +212,10 @@
         3.6
       ],
       "uv_offset": [
-        0,
+        58,
         20
       ],
-      "uuid": "907fd262-7f1f-5ab0-8fd0-d12c9340f366"
+      "uuid": "c0859cd2-98a2-5d26-93ce-12e6a3dc06cf"
     },
     {
       "name": "side_pouch",
@@ -184,10 +240,66 @@
         3.6
       ],
       "uv_offset": [
-        28,
+        86,
         20
       ],
-      "uuid": "47d07092-3cf9-5ec6-909d-98168f62a20a"
+      "uuid": "c86d0920-87d1-55e0-90c7-2b2dcfb1976b"
+    },
+    {
+      "name": "lantern_bracket",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.8,
+        18.4,
+        5.8
+      ],
+      "to": [
+        -3.4,
+        19.4,
+        6.8
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        19.0,
+        3.6
+      ],
+      "uv_offset": [
+        98,
+        20
+      ],
+      "uuid": "c32e5d2a-e9e8-592b-b418-f0a3d1abbcd5"
+    },
+    {
+      "name": "lantern_hook",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.6,
+        17.6,
+        5.8
+      ],
+      "to": [
+        -3.6,
+        19.2,
+        6.6
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -4.2,
+        18.2,
+        6.2
+      ],
+      "uv_offset": [
+        104,
+        20
+      ],
+      "uuid": "77247198-c7fe-5220-8066-105bedc3a18c"
     },
     {
       "name": "lantern_cap",
@@ -195,27 +307,27 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -5.4,
-        16.8,
+        -5.5,
+        16.7,
         5.0
       ],
       "to": [
-        -2.6,
-        17.8,
+        -2.9,
+        17.7,
         7.4
       ],
       "autouv": 0,
       "color": 0,
       "origin": [
-        -4.0,
-        18.0,
+        -4.2,
+        18.2,
         6.2
       ],
       "uv_offset": [
-        40,
+        108,
         20
       ],
-      "uuid": "ec093626-3d67-5a49-96ed-7abb49075751"
+      "uuid": "170fe1fc-0152-5f83-a507-18dadf59c992"
     },
     {
       "name": "lantern_base",
@@ -223,27 +335,27 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -5.4,
-        13.2,
+        -5.5,
+        13.1,
         5.0
       ],
       "to": [
-        -2.6,
-        14.2,
+        -2.9,
+        14.1,
         7.4
       ],
       "autouv": 0,
       "color": 0,
       "origin": [
-        -4.0,
-        18.0,
+        -4.2,
+        18.2,
         6.2
       ],
       "uv_offset": [
-        52,
-        20
+        0,
+        36
       ],
-      "uuid": "b250e331-2f69-5c28-b8e8-1067b2384a80"
+      "uuid": "c865e710-2ecc-5ad6-904a-feebd7429291"
     },
     {
       "name": "lantern_core",
@@ -251,27 +363,27 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -5.0,
-        14.2,
+        -5.1,
+        14.1,
         5.4
       ],
       "to": [
-        -3.0,
-        16.8,
+        -3.3,
+        16.7,
         7.0
       ],
       "autouv": 0,
       "color": 0,
       "origin": [
-        -4.0,
-        15.5,
+        -4.2,
+        15.4,
         6.2
       ],
       "uv_offset": [
-        64,
-        20
+        12,
+        36
       ],
-      "uuid": "e6e7092b-8e3b-5f1f-a085-a897698a383c"
+      "uuid": "3e1ecefc-c3f9-5f12-94e4-8913de403788"
     },
     {
       "name": "head",
@@ -296,10 +408,10 @@
         0.0
       ],
       "uv_offset": [
-        72,
-        20
+        20,
+        36
       ],
-      "uuid": "6bf727e0-31fc-5ef6-9c82-9e5c1aae0aca"
+      "uuid": "7a54f74e-d067-5b3d-af33-22153b1ea5a6"
     },
     {
       "name": "hood_top",
@@ -307,12 +419,12 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -4.7,
-        30.2,
-        -4.7
+        -4.75,
+        31.0,
+        -4.4
       ],
       "to": [
-        4.7,
+        4.75,
         35.0,
         5.0
       ],
@@ -324,10 +436,10 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        38
+        52,
+        36
       ],
-      "uuid": "b94191be-9643-595f-b857-14844e2e87a4"
+      "uuid": "a5cd8f2e-6801-5b73-85bb-ce6324f1de47"
     },
     {
       "name": "hood_drape",
@@ -335,13 +447,13 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -4.7,
-        24.2,
-        3.2
+        -4.75,
+        24.4,
+        2.4
       ],
       "to": [
-        4.7,
-        30.6,
+        4.75,
+        31.2,
         5.1
       ],
       "autouv": 0,
@@ -352,10 +464,150 @@
         0.0
       ],
       "uv_offset": [
-        40,
-        38
+        92,
+        36
       ],
-      "uuid": "d0732efd-1836-5923-a415-6fff9dd57a14"
+      "uuid": "51220ebe-6d85-5397-9943-1c0e9672a693"
+    },
+    {
+      "name": "hood_side_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.85,
+        24.4,
+        -3.4
+      ],
+      "to": [
+        4.85,
+        31.2,
+        2.8
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        54
+      ],
+      "uuid": "0033f9c2-504b-5e4b-8a7c-3a328543aee1"
+    },
+    {
+      "name": "hood_side_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.85,
+        24.4,
+        -3.4
+      ],
+      "to": [
+        -3.85,
+        31.2,
+        2.8
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        16,
+        54
+      ],
+      "uuid": "9d34dcb4-16d7-5a55-8e86-d3f31c3df463"
+    },
+    {
+      "name": "hood_brow_trim",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.9,
+        30.8,
+        -4.9
+      ],
+      "to": [
+        4.9,
+        32.3,
+        -3.5
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        32,
+        54
+      ],
+      "uuid": "8253b722-947a-5f23-92bc-20e38122372a"
+    },
+    {
+      "name": "hood_cheek_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.85,
+        24.6,
+        -4.75
+      ],
+      "to": [
+        4.9,
+        31.0,
+        -3.35
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        56,
+        54
+      ],
+      "uuid": "dc3a3895-f8b3-5fca-a4aa-3fa50aa3d80d"
+    },
+    {
+      "name": "hood_cheek_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.9,
+        24.6,
+        -4.75
+      ],
+      "to": [
+        -3.85,
+        31.0,
+        -3.35
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        64,
+        54
+      ],
+      "uuid": "05fc5d2e-c1da-53a9-91e1-dd2536116ff7"
     },
     {
       "name": "nose",
@@ -380,10 +632,10 @@
         -4.0
       ],
       "uv_offset": [
-        64,
-        38
+        72,
+        54
       ],
-      "uuid": "e8e36103-d3a3-57cb-b486-14c57517f5be"
+      "uuid": "e36af18d-be6b-5e71-94a5-a48a815b2ea1"
     },
     {
       "name": "eyelid_r",
@@ -408,10 +660,10 @@
         -4.08
       ],
       "uv_offset": [
-        72,
-        38
+        80,
+        54
       ],
-      "uuid": "a31216b7-f0d8-5e7c-ae12-8196b1aa726d"
+      "uuid": "3a77eb1c-c343-57ae-b41b-d105160a75f1"
     },
     {
       "name": "eyelid_l",
@@ -436,10 +688,10 @@
         -4.08
       ],
       "uv_offset": [
-        78,
-        38
+        86,
+        54
       ],
-      "uuid": "5386a5ad-9ee6-5499-bc73-cc159243bfbd"
+      "uuid": "30029d62-1561-51c5-9724-fe62fb525ad4"
     },
     {
       "name": "pupil_r",
@@ -464,10 +716,10 @@
         -4.05
       ],
       "uv_offset": [
-        84,
-        38
+        92,
+        54
       ],
-      "uuid": "8b0e7807-d9b2-5b86-856f-4a26c97a3840"
+      "uuid": "634c205a-c498-51fe-80da-b3a6d3f6f0a2"
     },
     {
       "name": "pupil_l",
@@ -492,10 +744,10 @@
         -4.05
       ],
       "uv_offset": [
-        88,
-        38
+        96,
+        54
       ],
-      "uuid": "8e0d2517-d78b-5101-b943-1f46365c6b14"
+      "uuid": "771b4e38-495f-5d41-86ef-4412ed9148de"
     },
     {
       "name": "brow_r",
@@ -520,10 +772,10 @@
         -4.15
       ],
       "uv_offset": [
-        92,
-        38
+        100,
+        54
       ],
-      "uuid": "21d61739-104c-50be-a5b4-3dd9635de062"
+      "uuid": "93ee975a-3506-53e2-9960-21697dc42e1e"
     },
     {
       "name": "brow_l",
@@ -548,10 +800,10 @@
         -4.15
       ],
       "uv_offset": [
-        100,
-        38
+        108,
+        54
       ],
-      "uuid": "ca79dd24-ec71-5a4d-93e5-7b42cacd702c"
+      "uuid": "341af6e4-6632-5310-a5b7-880844c00d66"
     },
     {
       "name": "sleeve_r",
@@ -576,10 +828,10 @@
         -1.0
       ],
       "uv_offset": [
-        108,
-        38
+        0,
+        68
       ],
-      "uuid": "71e8be4a-a3ec-5ed4-aa5e-30274e34b299"
+      "uuid": "68413a89-72ce-58f6-8a1a-40c9c084d966"
     },
     {
       "name": "sleeve_l",
@@ -604,10 +856,10 @@
         -1.0
       ],
       "uv_offset": [
-        0,
-        53
+        16,
+        68
       ],
-      "uuid": "d6368619-0d9b-5e18-9eac-7143bd287b87"
+      "uuid": "23165e93-9a6e-554f-a0c1-84fa37381474"
     },
     {
       "name": "forearms",
@@ -632,10 +884,10 @@
         -1.0
       ],
       "uv_offset": [
-        16,
-        53
+        32,
+        68
       ],
-      "uuid": "2d055676-e0d4-5f2b-9e6f-6bb5e416341d"
+      "uuid": "0e360e7b-b973-502b-b7fb-4ae739163c79"
     },
     {
       "name": "leg_r",
@@ -660,10 +912,10 @@
         0.0
       ],
       "uv_offset": [
-        40,
-        53
+        56,
+        68
       ],
-      "uuid": "75ecd6ca-86ce-53ff-b1b7-953a86fe140e"
+      "uuid": "074b4ef5-56de-5462-9056-90fa20a067bb"
     },
     {
       "name": "leg_l",
@@ -688,10 +940,10 @@
         0.0
       ],
       "uv_offset": [
-        56,
-        53
+        72,
+        68
       ],
-      "uuid": "f907794b-7e1c-5ca1-acef-d4a5050ab58e"
+      "uuid": "611d1d12-531d-5a2b-ad30-846df92958ae"
     }
   ],
   "outliner": [
@@ -745,6 +997,7 @@
               "children": [
                 "f8c13b06-81ae-5ad5-b5fc-e91fc17198ba",
                 "062a89cf-8d5d-5859-8adb-945e012d3263",
+                "ac97a385-0ea4-565c-94c2-736f12589f63",
                 {
                   "name": "cloak",
                   "origin": [
@@ -761,7 +1014,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "f0dac929-ec1d-53a6-bae2-ee0221d0de8e"
+                    "8515f027-cbf1-5ec4-94e0-2bb2b102c70c"
                   ]
                 },
                 {
@@ -780,14 +1033,16 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "641caf31-eb48-5547-9504-37d827e725cd",
-                    "907fd262-7f1f-5ab0-8fd0-d12c9340f366",
-                    "47d07092-3cf9-5ec6-909d-98168f62a20a",
+                    "e64bc641-efd5-55c2-8661-ac256c516ff1",
+                    "ae08c8b9-30fc-5826-b410-86ab36038b77",
+                    "c0859cd2-98a2-5d26-93ce-12e6a3dc06cf",
+                    "c86d0920-87d1-55e0-90c7-2b2dcfb1976b",
+                    "c32e5d2a-e9e8-592b-b418-f0a3d1abbcd5",
                     {
                       "name": "lantern",
                       "origin": [
-                        -4.0,
-                        18.0,
+                        -4.2,
+                        18.2,
                         6.2
                       ],
                       "color": 0,
@@ -802,8 +1057,8 @@
                         {
                           "name": "lantern_frame",
                           "origin": [
-                            -4.0,
-                            18.0,
+                            -4.2,
+                            18.2,
                             6.2
                           ],
                           "color": 0,
@@ -815,15 +1070,16 @@
                           "visibility": true,
                           "autouv": 0,
                           "children": [
-                            "ec093626-3d67-5a49-96ed-7abb49075751",
-                            "b250e331-2f69-5c28-b8e8-1067b2384a80"
+                            "77247198-c7fe-5220-8066-105bedc3a18c",
+                            "170fe1fc-0152-5f83-a507-18dadf59c992",
+                            "c865e710-2ecc-5ad6-904a-feebd7429291"
                           ]
                         },
                         {
                           "name": "emissive_lantern",
                           "origin": [
-                            -4.0,
-                            15.5,
+                            -4.2,
+                            15.4,
                             6.2
                           ],
                           "color": 0,
@@ -835,7 +1091,7 @@
                           "visibility": true,
                           "autouv": 0,
                           "children": [
-                            "e6e7092b-8e3b-5f1f-a085-a897698a383c"
+                            "3e1ecefc-c3f9-5f12-94e4-8913de403788"
                           ],
                           "emissive": true
                         }
@@ -861,9 +1117,14 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "6bf727e0-31fc-5ef6-9c82-9e5c1aae0aca",
-                "b94191be-9643-595f-b857-14844e2e87a4",
-                "d0732efd-1836-5923-a415-6fff9dd57a14",
+                "7a54f74e-d067-5b3d-af33-22153b1ea5a6",
+                "a5cd8f2e-6801-5b73-85bb-ce6324f1de47",
+                "51220ebe-6d85-5397-9943-1c0e9672a693",
+                "0033f9c2-504b-5e4b-8a7c-3a328543aee1",
+                "9d34dcb4-16d7-5a55-8e86-d3f31c3df463",
+                "8253b722-947a-5f23-92bc-20e38122372a",
+                "dc3a3895-f8b3-5fca-a4aa-3fa50aa3d80d",
+                "05fc5d2e-c1da-53a9-91e1-dd2536116ff7",
                 {
                   "name": "nose",
                   "origin": [
@@ -880,7 +1141,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "e8e36103-d3a3-57cb-b486-14c57517f5be"
+                    "e36af18d-be6b-5e71-94a5-a48a815b2ea1"
                   ]
                 },
                 {
@@ -899,7 +1160,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "a31216b7-f0d8-5e7c-ae12-8196b1aa726d"
+                    "3a77eb1c-c343-57ae-b41b-d105160a75f1"
                   ]
                 },
                 {
@@ -918,7 +1179,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "5386a5ad-9ee6-5499-bc73-cc159243bfbd"
+                    "30029d62-1561-51c5-9724-fe62fb525ad4"
                   ]
                 },
                 {
@@ -937,7 +1198,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "8b0e7807-d9b2-5b86-856f-4a26c97a3840"
+                    "634c205a-c498-51fe-80da-b3a6d3f6f0a2"
                   ]
                 },
                 {
@@ -956,7 +1217,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "8e0d2517-d78b-5101-b943-1f46365c6b14"
+                    "771b4e38-495f-5d41-86ef-4412ed9148de"
                   ]
                 },
                 {
@@ -975,7 +1236,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "21d61739-104c-50be-a5b4-3dd9635de062"
+                    "93ee975a-3506-53e2-9960-21697dc42e1e"
                   ]
                 },
                 {
@@ -994,7 +1255,7 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "ca79dd24-ec71-5a4d-93e5-7b42cacd702c"
+                    "341af6e4-6632-5310-a5b7-880844c00d66"
                   ]
                 }
               ]
@@ -1015,9 +1276,9 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "71e8be4a-a3ec-5ed4-aa5e-30274e34b299",
-                "d6368619-0d9b-5e18-9eac-7143bd287b87",
-                "2d055676-e0d4-5f2b-9e6f-6bb5e416341d"
+                "68413a89-72ce-58f6-8a1a-40c9c084d966",
+                "23165e93-9a6e-554f-a0c1-84fa37381474",
+                "0e360e7b-b973-502b-b7fb-4ae739163c79"
               ],
               "rotation": [
                 43.0,
@@ -1043,7 +1304,7 @@
           "visibility": true,
           "autouv": 0,
           "children": [
-            "75ecd6ca-86ce-53ff-b1b7-953a86fe140e"
+            "074b4ef5-56de-5462-9056-90fa20a067bb"
           ]
         },
         {
@@ -1062,7 +1323,7 @@
           "visibility": true,
           "autouv": 0,
           "children": [
-            "f907794b-7e1c-5ca1-acef-d4a5050ab58e"
+            "611d1d12-531d-5a2b-ad30-846df92958ae"
           ]
         }
       ]

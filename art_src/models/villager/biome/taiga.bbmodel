@@ -47,6 +47,34 @@
         0
       ],
       "uuid": "452a0b09-e97b-5344-8aea-2ddc2d9b68f0"
+    },
+    {
+      "name": "taiga_clasp",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.1,
+        21.2,
+        -3.95
+      ],
+      "to": [
+        1.1,
+        23.0,
+        -3.45
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uv_offset": [
+        36,
+        0
+      ],
+      "uuid": "7cc701a1-a459-5f09-a59e-3791722b5326"
     }
   ],
   "outliner": [
@@ -98,7 +126,8 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "452a0b09-e97b-5344-8aea-2ddc2d9b68f0"
+                "452a0b09-e97b-5344-8aea-2ddc2d9b68f0",
+                "7cc701a1-a459-5f09-a59e-3791722b5326"
               ]
             }
           ]

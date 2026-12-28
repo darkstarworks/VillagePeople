@@ -16,7 +16,7 @@
   "timeline_setups": [],
   "unhandled_root_fields": {},
   "resolution": {
-    "width": 64,
+    "width": 128,
     "height": 64
   },
   "elements": [
@@ -49,6 +49,34 @@
       "uuid": "0350de41-0dd9-50aa-ba11-4fcb020e43bc"
     },
     {
+      "name": "shear_pouch",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.4,
+        9.6,
+        -1.4
+      ],
+      "to": [
+        -3.8,
+        13.4,
+        1.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -4.2,
+        13.0,
+        0.0
+      ],
+      "uv_offset": [
+        36,
+        0
+      ],
+      "uuid": "48eaa343-8302-518c-91f1-0ccca86f5b54"
+    },
+    {
       "name": "wool_cuff",
       "box_uv": true,
       "rescale": false,
@@ -71,10 +99,10 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        13
+        46,
+        0
       ],
-      "uuid": "0826b4fa-2df1-5ee3-abd1-5525ac88c28a"
+      "uuid": "9824f19a-195b-504f-a42d-83bbbe8eacdd"
     },
     {
       "name": "wool_crown",
@@ -99,10 +127,10 @@
         0.0
       ],
       "uv_offset": [
-        0,
-        25
+        86,
+        0
       ],
-      "uuid": "6d785848-c7af-5a9e-bd01-03ab76ba7b2a"
+      "uuid": "94f1b251-8f00-5a04-950e-703132159a9e"
     },
     {
       "name": "pom",
@@ -116,7 +144,7 @@
       ],
       "to": [
         1.1,
-        37.4,
+        37.5,
         1.1
       ],
       "autouv": 0,
@@ -127,10 +155,10 @@
         0.0
       ],
       "uv_offset": [
-        36,
-        25
+        0,
+        13
       ],
-      "uuid": "a58a7529-245d-5f22-bd32-aecdc735c6a2"
+      "uuid": "1720aa03-ae45-5a83-b4e5-33a126c0ed5d"
     }
   ],
   "outliner": [
@@ -182,7 +210,26 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "0350de41-0dd9-50aa-ba11-4fcb020e43bc"
+                "0350de41-0dd9-50aa-ba11-4fcb020e43bc",
+                {
+                  "name": "pouch",
+                  "origin": [
+                    -4.2,
+                    13.0,
+                    0.0
+                  ],
+                  "color": 0,
+                  "uuid": "318362f8-fd25-59e6-aec5-821d9743b867",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "48eaa343-8302-518c-91f1-0ccca86f5b54"
+                  ]
+                }
               ]
             },
             {
@@ -201,9 +248,9 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "0826b4fa-2df1-5ee3-abd1-5525ac88c28a",
-                "6d785848-c7af-5a9e-bd01-03ab76ba7b2a",
-                "a58a7529-245d-5f22-bd32-aecdc735c6a2"
+                "9824f19a-195b-504f-a42d-83bbbe8eacdd",
+                "94f1b251-8f00-5a04-950e-703132159a9e",
+                "1720aa03-ae45-5a83-b4e5-33a126c0ed5d"
               ]
             }
           ]

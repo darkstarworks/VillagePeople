@@ -27,12 +27,12 @@
       "locked": false,
       "from": [
         -3.8,
-        8.5,
+        8.2,
         -3.7
       ],
       "to": [
         3.8,
-        22.0,
+        22.2,
         -3.0
       ],
       "autouv": 0,
@@ -55,12 +55,12 @@
       "locked": false,
       "from": [
         4.0,
-        9.0,
+        8.8,
         -1.4
       ],
       "to": [
         5.2,
-        14.0,
+        13.6,
         1.4
       ],
       "autouv": 0,
@@ -77,47 +77,47 @@
       "uuid": "b8558072-7cf7-5a8d-8640-c9f6b6f0528c"
     },
     {
-      "name": "headband",
+      "name": "cleaver_handle",
       "box_uv": true,
       "rescale": false,
       "locked": false,
       "from": [
-        -4.3,
-        30.2,
-        -4.3
+        4.2,
+        13.4,
+        -0.6
       ],
       "to": [
-        4.3,
-        32.2,
-        4.3
+        5.0,
+        15.6,
+        0.6
       ],
       "autouv": 0,
       "color": 0,
       "origin": [
-        0.0,
-        24.0,
+        4.2,
+        13.0,
         0.0
       ],
       "uv_offset": [
         28,
         0
       ],
-      "uuid": "b4e413b4-8809-5039-b831-774643123da1"
+      "uuid": "77fe552a-928b-5b76-bbe0-a111204b3e9b"
     },
     {
-      "name": "knot",
+      "name": "headband",
       "box_uv": true,
       "rescale": false,
       "locked": false,
       "from": [
-        -1.0,
-        29.5,
-        4.0
+        -4.35,
+        30.2,
+        -4.35
       ],
       "to": [
-        1.0,
-        32.0,
-        5.2
+        4.35,
+        32.2,
+        4.35
       ],
       "autouv": 0,
       "color": 0,
@@ -130,7 +130,68 @@
         0,
         15
       ],
-      "uuid": "cea114ca-ba49-52cb-ad33-38780e85ffcd"
+      "uuid": "81276920-192a-5ecb-8938-8a381b4f0a04"
+    },
+    {
+      "name": "knot",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.1,
+        29.5,
+        4.0
+      ],
+      "to": [
+        1.1,
+        32.1,
+        5.2
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "uv_offset": [
+        36,
+        15
+      ],
+      "uuid": "cf9789a0-06c0-5535-96d0-d0fc1b4d9c3f"
+    },
+    {
+      "name": "ribbon_tail",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -0.8,
+        26.8,
+        4.1
+      ],
+      "to": [
+        0.8,
+        29.8,
+        4.8
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        29.8,
+        4.4
+      ],
+      "uv_offset": [
+        46,
+        15
+      ],
+      "uuid": "b529635b-02c0-54eb-908f-d4ba98336031",
+      "rotation": [
+        12.0,
+        0.0,
+        0.0
+      ]
     }
   ],
   "outliner": [
@@ -217,7 +278,8 @@
                   "visibility": true,
                   "autouv": 0,
                   "children": [
-                    "b8558072-7cf7-5a8d-8640-c9f6b6f0528c"
+                    "b8558072-7cf7-5a8d-8640-c9f6b6f0528c",
+                    "77fe552a-928b-5b76-bbe0-a111204b3e9b"
                   ]
                 }
               ]
@@ -238,8 +300,9 @@
               "visibility": true,
               "autouv": 0,
               "children": [
-                "b4e413b4-8809-5039-b831-774643123da1",
-                "cea114ca-ba49-52cb-ad33-38780e85ffcd"
+                "81276920-192a-5ecb-8938-8a381b4f0a04",
+                "cf9789a0-06c0-5535-96d0-d0fc1b4d9c3f",
+                "b529635b-02c0-54eb-908f-d4ba98336031"
               ]
             }
           ]
