@@ -9,10 +9,10 @@ A clean-room, standalone, client-side Minecraft mod adding articulated 3D mob mo
 
 All source code, Blockbench geometry, textures, and procedural animation math in this repository are authored 100% from scratch.
 
-## Features (v1)
+## Features
 
 - **Client-side only**: Works on any vanilla or modded multiplayer server.
-- **Shader & Renderer Compatible**: Renders purely via vanilla `ModelPart`, `RenderTypes` (`entityCutout`, `entityTranslucentCull`, `eyes`), and `SubmitNodeCollector`, maintaining full compatibility with Sodium, Iris shaders, Minecraft 26.4 Vulkan, and non-conflicting vanilla/modded render layers (`HumanoidArmorLayer`, `CustomHeadLayer`, `WingsLayer`/`ElytraLayer`, and third-party overlays).
+- **Shader & Renderer Compatible**: Renders purely via vanilla `ModelPart`, `RenderTypes` (`entityCutout`, `entityTranslucentCull`, `eyes`), and `SubmitNodeCollector`, maintaining full compatibility with Sodium, Iris shaders, Minecraft 26.4 Vulkan, and non-conflicting vanilla/modded render layers (`HumanoidArmorLayer`, `CustomHeadLayer` incl. Raid Captain Ominous Banners, `WingsLayer`/`ElytraLayer`, and third-party overlays).
 - **Hot-Reloadable Data-Driven Mob Models (`F3+T`)**: All models load from `assets/villagepeople/models/mob/**/*.json` via a client `SimplePreparableReloadListener` and can be edited or overridden by resource packs live in-game.
 - **Direct `EntityRenderState` Extraction & Clean-Room Procedural Animations**:
   - Per-entity desynchronized blinking & hurt wincing
@@ -22,12 +22,15 @@ All source code, Blockbench geometry, textures, and procedural animation math in
   - Seated boat & minecart leg folding
   - Swimming flutter-kicks & buoyant bob
   - Breathing & speed-scaled forward walk lean
-  - Optional emissive `RenderTypes.eyes` layers (Iron Golem eyes, Zombie Villager eyes, Cleric rune, Wandering Trader & Trader Llama lanterns, `ice_caves` frost crystal)
-- **v1 Mob Roster**:
+  - Optional emissive `RenderTypes.eyes` layers (Iron Golem eyes, Zombie Villager eyes, Cleric & Evoker arcane runes, Witch potion vials, Snow Golem carved pumpkin glow, Wandering Trader & Trader Llama lanterns, `ice_caves` frost crystals)
+- **Mob Roster (v1 + v2)**:
   1. **Adult & Baby Villagers** — articulated face/body + all **13 3D profession gear sets** (`armorer`, `butcher`, `cartographer`, `cleric`, `farmer`, `fisherman`, `fletcher`, `leatherworker`, `librarian`, `mason`, `shepherd`, `toolsmith`, `weaponsmith`), **Nitwit 3D green slouch coat**, **5-tier 3D profession level badges** (Stone → Iron → Gold → glowing Emerald → glowing Diamond), and 3D biome outfits across all 8 biomes (`plains`, `desert`, `jungle`, `savanna`, `snow`, `swamp`, `taiga`, `ice_caves`).
   2. **Adult & Baby Zombie Villagers** — shambling outstretched arm rig, curing shudder, optional emissive eyes, plus matching biome accents, 13 profession 3D gear sets + Nitwit coat, 5-tier level badges, held items, and full vanilla armor/head layer support.
-  3. **Wandering Traders & Adult/Baby Trader Llamas** — 3D hood, flowing cloak, backpack with bedroll & swinging emissive lantern, sculpted llama saddlebags/panniers, and full biome variants (`default`, `desert`, `snow`, `taiga`, `swamp`, `jungle`, `savanna`, `ice_caves`).
-  4. **Iron Golems** — 3D forged shoulder pauldrons, collar guard, stepped moss vine reliefs, biome-weathered finishes (including frosted `ice_caves` with cyan eyes), crackiness overlays, offered poppy positioning, animated face, and optional emissive eyes.
+  3. **Wandering Traders & Adult/Baby Trader Llamas** — sculpted open hood, flowing cloak, stitched backpack with bedroll & swinging emissive lantern, sculpted llama saddlebags/panniers + animated woven neck collar & halter, and full biome variants (`default`, `desert`, `snow`, `taiga`, `swamp`, `jungle`, `savanna`, `ice_caves`).
+  4. **Iron Golems** — 3D forged shoulder pauldrons, collar guard, riveted breastplate detail, stepped moss vine reliefs, biome-weathered finishes (including frosted `ice_caves` with cyan eyes), branching crackiness overlays, offered poppy positioning, animated face, and optional emissive eyes.
+  5. **Witches** — crooked animated peaked hat with golden buckle, wart-tipped twitching nose, trailing cauldron cape, and glowing emissive hip potion vials.
+  6. **Pillagers, Vindicators & Evokers** — dual-mode Illager rigs switching smoothly between calm crossed sleeves and open combat/casting arms (crossbow aiming & charging, axe chopping, Evoker spellcasting with glowing arcane cuffs, bolt quiver & woodland coat tails, and preserved Raid Captain Ominous Banners).
+  7. **Snow Golems** — sculpted snowballs with coal buttons, fluttering knitted scarf, forked twig arms, removable 3D carved glowing Jack-o'-Lantern (`hasPumpkin`), adorable animated carrot-nosed sheared snowman face, and frosted `ice_caves` variant.
 
 ## Project Layout
 

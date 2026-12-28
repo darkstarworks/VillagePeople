@@ -43,6 +43,8 @@ class ConfigAndRegistryTest {
         created.enableProfessionLevelBadges = false;
         created.enableIronGolemEmissiveEyes = false;
         created.enableZombieVillagerEmissiveEyes = false;
+        created.enableWitch = false;
+        created.enableSnowGolem = false;
         created.enableDebugLogging = true;
         created.saveQuietly(cfgFile);
 
@@ -51,6 +53,9 @@ class ConfigAndRegistryTest {
         assertFalse(reloaded.enableProfessionLevelBadges);
         assertFalse(reloaded.enableIronGolemEmissiveEyes);
         assertFalse(reloaded.enableZombieVillagerEmissiveEyes);
+        assertFalse(reloaded.enableWitch);
+        assertFalse(reloaded.enableSnowGolem);
+        assertTrue(reloaded.enablePillager);
         assertTrue(reloaded.enableDebugLogging);
         assertTrue(reloaded.enableIronGolem);
 
@@ -60,6 +65,8 @@ class ConfigAndRegistryTest {
         assertTrue(reloaded.enableProfessionLevelBadges);
         assertTrue(reloaded.enableIronGolemEmissiveEyes);
         assertTrue(reloaded.enableZombieVillagerEmissiveEyes);
+        assertTrue(reloaded.enableWitch);
+        assertTrue(reloaded.enableSnowGolem);
         assertFalse(reloaded.enableDebugLogging);
 
         // Corrupted JSON falls back cleanly to defaults without throwing
@@ -135,12 +142,19 @@ class ConfigAndRegistryTest {
             String[] requiredKeys = {
                     "screen.villagepeople.config.title",
                     "screen.villagepeople.config.subtitle",
+                    "tab.villagepeople.mobs",
+                    "tab.villagepeople.features",
                     "option.villagepeople.villagers",
                     "option.villagepeople.villagers.tooltip",
                     "option.villagepeople.zombie_villagers",
                     "option.villagepeople.wandering_trader",
                     "option.villagepeople.trader_llama",
                     "option.villagepeople.iron_golem",
+                    "option.villagepeople.witch",
+                    "option.villagepeople.pillager",
+                    "option.villagepeople.vindicator",
+                    "option.villagepeople.evoker",
+                    "option.villagepeople.snow_golem",
                     "option.villagepeople.profession_gear",
                     "option.villagepeople.level_badges",
                     "option.villagepeople.biome_variants",

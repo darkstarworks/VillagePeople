@@ -17,7 +17,9 @@ import net.minecraft.client.renderer.entity.layers.IronGolemCrackinessLayer;
 import net.minecraft.client.renderer.entity.layers.IronGolemFlowerLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.LlamaDecorLayer;
+import net.minecraft.client.renderer.entity.layers.SnowGolemHeadLayer;
 import net.minecraft.client.renderer.entity.layers.VillagerProfessionLayer;
+import net.minecraft.client.renderer.entity.layers.WitchItemLayer;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -66,12 +68,17 @@ class MobModelBakingTest {
             "trader_llama/gear_adult",
             "trader_llama/gear_baby",
             "trader_llama/gear_ice_caves",
-            "iron_golem/default"
+            "iron_golem/default",
+            "witch/default",
+            "pillager/default",
+            "vindicator/default",
+            "evoker/default",
+            "snow_golem/default"
     );
 
     @Test
-    void all38ModelsParseAndBakeIntoVanillaModelParts() throws Exception {
-        assertEquals(38, ALL_V1_MODELS.size(), "Expected 38 v1 models");
+    void all43ModelsParseAndBakeIntoVanillaModelParts() throws Exception {
+        assertEquals(43, ALL_V1_MODELS.size(), "Expected 43 mob models");
         int emissiveModels = 0;
         for (String key : ALL_V1_MODELS) {
             String resourcePath = "/assets/villagepeople/models/mob/" + key + ".json";
@@ -105,7 +112,7 @@ class MobModelBakingTest {
                 }
             }
         }
-        assertEquals(11, emissiveModels, "Expected 11 emissive-equipped v1 models");
+        assertEquals(14, emissiveModels, "Expected 14 emissive-equipped models");
     }
 
     @Test
@@ -128,9 +135,11 @@ class MobModelBakingTest {
     void renderLayerFilterReplacesOnlyConflictingVanillaLayers() {
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(VillagerProfessionLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(CrossedArmsItemLayer.class));
+        assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(WitchItemLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(LlamaDecorLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(IronGolemCrackinessLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(IronGolemFlowerLayer.class));
+        assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(SnowGolemHeadLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(ItemInHandLayer.class));
 
         assertFalse(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(HumanoidArmorLayer.class));

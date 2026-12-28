@@ -21,6 +21,11 @@ public final class VillagePeopleConfig {
     public boolean enableWanderingTrader = true;
     public boolean enableTraderLlama = true;
     public boolean enableIronGolem = true;
+    public boolean enableWitch = true;
+    public boolean enablePillager = true;
+    public boolean enableVindicator = true;
+    public boolean enableEvoker = true;
+    public boolean enableSnowGolem = true;
 
     public boolean enableProfessionGear = true;
     public boolean enableProfessionLevelBadges = true;
@@ -67,6 +72,11 @@ public final class VillagePeopleConfig {
         this.enableWanderingTrader = defaults.enableWanderingTrader;
         this.enableTraderLlama = defaults.enableTraderLlama;
         this.enableIronGolem = defaults.enableIronGolem;
+        this.enableWitch = defaults.enableWitch;
+        this.enablePillager = defaults.enablePillager;
+        this.enableVindicator = defaults.enableVindicator;
+        this.enableEvoker = defaults.enableEvoker;
+        this.enableSnowGolem = defaults.enableSnowGolem;
         this.enableProfessionGear = defaults.enableProfessionGear;
         this.enableProfessionLevelBadges = defaults.enableProfessionLevelBadges;
         this.enableBiomeVariants = defaults.enableBiomeVariants;

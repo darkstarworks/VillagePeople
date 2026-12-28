@@ -15,20 +15,28 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * Pure-vanilla, zero-dependency client configuration screen for VillagePeople.
+ * Pure-vanilla, zero-dependency tabbed client configuration screen for VillagePeople.
  * Accessible via NeoForge's Mods -> Config button or {@code /villagepeople config} on both loaders.
  */
 public final class VillagePeopleConfigScreen extends Screen {
     private static final int COL_WIDTH = 154;
     private static final int COL_GAP = 10;
     private static final int ROW_HEIGHT = 22;
+    private static final int TAB_MOBS = 0;
+    private static final int TAB_FEATURES = 1;
 
     @Nullable
     private final Screen parent;
+    private final int activeTab;
 
     public VillagePeopleConfigScreen(@Nullable Screen parent) {
+        this(parent, TAB_MOBS);
+    }
+
+    private VillagePeopleConfigScreen(@Nullable Screen parent, int activeTab) {
         super(Component.translatable("screen.villagepeople.config.title"));
         this.parent = parent;
+        this.activeTab = activeTab;
     }
 
     @Override
@@ -40,7 +48,7 @@ public final class VillagePeopleConfigScreen extends Screen {
 
         // Pixel-centered title & live reload status subtitle (compatible across 1.21.1 - 26.4.1)
         int titleW = this.font.width(this.title);
-        this.addRenderableWidget(new StringWidget((this.width - titleW) / 2, 10, titleW, 12, this.title, this.font));
+        this.addRenderableWidget(new StringWidget((this.width - titleW) / 2, 8, titleW, 12, this.title, this.font));
 
         Component subtitle = Component.translatable(
                 "screen.villagepeople.config.subtitle",
@@ -48,39 +56,59 @@ public final class VillagePeopleConfigScreen extends Screen {
                 MobModelRegistry.generation()
         ).withStyle(ChatFormatting.GRAY);
         int subW = this.font.width(subtitle);
-        this.addRenderableWidget(new StringWidget((this.width - subW) / 2, 24, subW, 12, subtitle, this.font));
+        this.addRenderableWidget(new StringWidget((this.width - subW) / 2, 22, subW, 12, subtitle, this.font));
 
-        int y = 42;
-        // Row 1
-        addToggle(leftX, y, "option.villagepeople.villagers", cfg.enableVillagers, v -> cfg.enableVillagers = v);
-        addToggle(rightX, y, "option.villagepeople.profession_gear", cfg.enableProfessionGear, v -> cfg.enableProfessionGear = v);
-        y += ROW_HEIGHT;
+        // 2-tab selector bar: Mobs (10 toggles) | Visuals & Effects (7 toggles)
+        int tabY = 38;
+        Button mobsTab = Button.builder(Component.translatable("tab.villagepeople.mobs"), btn -> switchTab(TAB_MOBS))
+                .bounds(leftX, tabY, COL_WIDTH, 18)
+                .build();
+        mobsTab.active = this.activeTab != TAB_MOBS;
+        this.addRenderableWidget(mobsTab);
 
-        // Row 2
-        addToggle(leftX, y, "option.villagepeople.zombie_villagers", cfg.enableZombieVillagers, v -> cfg.enableZombieVillagers = v);
-        addToggle(rightX, y, "option.villagepeople.level_badges", cfg.enableProfessionLevelBadges, v -> cfg.enableProfessionLevelBadges = v);
-        y += ROW_HEIGHT;
+        Button featuresTab = Button.builder(Component.translatable("tab.villagepeople.features"), btn -> switchTab(TAB_FEATURES))
+                .bounds(rightX, tabY, COL_WIDTH, 18)
+                .build();
+        featuresTab.active = this.activeTab != TAB_FEATURES;
+        this.addRenderableWidget(featuresTab);
 
-        // Row 3
-        addToggle(leftX, y, "option.villagepeople.wandering_trader", cfg.enableWanderingTrader, v -> cfg.enableWanderingTrader = v);
-        addToggle(rightX, y, "option.villagepeople.biome_variants", cfg.enableBiomeVariants, v -> cfg.enableBiomeVariants = v);
-        y += ROW_HEIGHT;
+        int y = 64;
+        if (this.activeTab == TAB_MOBS) {
+            addToggle(leftX, y, "option.villagepeople.villagers", cfg.enableVillagers, v -> cfg.enableVillagers = v);
+            addToggle(rightX, y, "option.villagepeople.witch", cfg.enableWitch, v -> cfg.enableWitch = v);
+            y += ROW_HEIGHT;
 
-        // Row 4
-        addToggle(leftX, y, "option.villagepeople.trader_llama", cfg.enableTraderLlama, v -> cfg.enableTraderLlama = v);
-        addToggle(rightX, y, "option.villagepeople.face_animations", cfg.enableFaceAnimations, v -> cfg.enableFaceAnimations = v);
-        y += ROW_HEIGHT;
+            addToggle(leftX, y, "option.villagepeople.zombie_villagers", cfg.enableZombieVillagers, v -> cfg.enableZombieVillagers = v);
+            addToggle(rightX, y, "option.villagepeople.pillager", cfg.enablePillager, v -> cfg.enablePillager = v);
+            y += ROW_HEIGHT;
 
-        // Row 5
-        addToggle(leftX, y, "option.villagepeople.iron_golem", cfg.enableIronGolem, v -> cfg.enableIronGolem = v);
-        addToggle(rightX, y, "option.villagepeople.emissive_layers", cfg.enableEmissiveLayers, v -> cfg.enableEmissiveLayers = v);
-        y += ROW_HEIGHT;
+            addToggle(leftX, y, "option.villagepeople.wandering_trader", cfg.enableWanderingTrader, v -> cfg.enableWanderingTrader = v);
+            addToggle(rightX, y, "option.villagepeople.vindicator", cfg.enableVindicator, v -> cfg.enableVindicator = v);
+            y += ROW_HEIGHT;
 
-        // Row 6
-        addToggle(leftX, y, "option.villagepeople.golem_emissive_eyes", cfg.enableIronGolemEmissiveEyes, v -> cfg.enableIronGolemEmissiveEyes = v);
-        addToggle(rightX, y, "option.villagepeople.zombie_emissive_eyes", cfg.enableZombieVillagerEmissiveEyes, v -> cfg.enableZombieVillagerEmissiveEyes = v);
+            addToggle(leftX, y, "option.villagepeople.trader_llama", cfg.enableTraderLlama, v -> cfg.enableTraderLlama = v);
+            addToggle(rightX, y, "option.villagepeople.evoker", cfg.enableEvoker, v -> cfg.enableEvoker = v);
+            y += ROW_HEIGHT;
 
-        int footerY = Math.min(this.height - 24, Math.max(y + 26, this.height - 28));
+            addToggle(leftX, y, "option.villagepeople.iron_golem", cfg.enableIronGolem, v -> cfg.enableIronGolem = v);
+            addToggle(rightX, y, "option.villagepeople.snow_golem", cfg.enableSnowGolem, v -> cfg.enableSnowGolem = v);
+        } else {
+            addToggle(leftX, y, "option.villagepeople.profession_gear", cfg.enableProfessionGear, v -> cfg.enableProfessionGear = v);
+            addToggle(rightX, y, "option.villagepeople.level_badges", cfg.enableProfessionLevelBadges, v -> cfg.enableProfessionLevelBadges = v);
+            y += ROW_HEIGHT;
+
+            addToggle(leftX, y, "option.villagepeople.biome_variants", cfg.enableBiomeVariants, v -> cfg.enableBiomeVariants = v);
+            addToggle(rightX, y, "option.villagepeople.face_animations", cfg.enableFaceAnimations, v -> cfg.enableFaceAnimations = v);
+            y += ROW_HEIGHT;
+
+            addToggle(leftX, y, "option.villagepeople.emissive_layers", cfg.enableEmissiveLayers, v -> cfg.enableEmissiveLayers = v);
+            addToggle(rightX, y, "option.villagepeople.golem_emissive_eyes", cfg.enableIronGolemEmissiveEyes, v -> cfg.enableIronGolemEmissiveEyes = v);
+            y += ROW_HEIGHT;
+
+            addToggle(leftX, y, "option.villagepeople.zombie_emissive_eyes", cfg.enableZombieVillagerEmissiveEyes, v -> cfg.enableZombieVillagerEmissiveEyes = v);
+        }
+
+        int footerY = Math.min(this.height - 24, Math.max(y + 28, this.height - 28));
         this.addRenderableWidget(
                 Button.builder(Component.translatable("button.villagepeople.reset"), btn -> resetDefaults())
                         .bounds(leftX, footerY, COL_WIDTH, 20)
@@ -100,11 +128,15 @@ public final class VillagePeopleConfigScreen extends Screen {
         this.addRenderableWidget(button);
     }
 
+    private void switchTab(int tab) {
+        setScreen(Minecraft.getInstance(), new VillagePeopleConfigScreen(this.parent, tab));
+    }
+
     private void resetDefaults() {
         VillagePeopleConfig cfg = VillagePeople.config();
         cfg.resetDefaults();
         cfg.save();
-        setScreen(Minecraft.getInstance(), new VillagePeopleConfigScreen(this.parent));
+        setScreen(Minecraft.getInstance(), new VillagePeopleConfigScreen(this.parent, this.activeTab));
     }
 
     @Override

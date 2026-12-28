@@ -271,7 +271,7 @@ def render_scene(
     return img
 
 
-def render_contact_sheet(out_dir: Path) -> tuple[Path, Path, Path, Path]:
+def render_contact_sheet(out_dir: Path) -> tuple[Path, Path, Path, Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     # Awake villagers hide eyelids (visible=false when blink=0)
     awake_hide = {"left_eyelid", "right_eyelid"}
@@ -478,15 +478,58 @@ def render_contact_sheet(out_dir: Path) -> tuple[Path, Path, Path, Path]:
         sheet4.paste(card, ((idx % 4) * 240, (idx // 4) * 280))
     p4 = out_dir / "preview_biomes_and_nitwit.png"
     sheet4.save(p4)
-    return p1, p2, p3, p4
+
+    # Sheet 5: v2 Mobs (Witch, Pillager, Vindicator, Evoker, Snow Golem pumpkin/sheared/ice_caves)
+    open_arms_hide = awake_hide | {"arms"}
+    crossed_arms_hide = awake_hide | {"right_arm", "left_arm"}
+    cards_5 = [
+        render_scene(
+            [("witch/default", "witch/default.png", False), ("witch/default", "witch/default_emissive.png", True)],
+            scale=4.7, center_y=21.5, hide_bones=awake_hide, title="v2: Witch (Hat + Potions)",
+        ),
+        render_scene(
+            [("pillager/default", "pillager/default.png", False)],
+            hide_bones=open_arms_hide, title="v2: Pillager (Front)",
+        ),
+        render_scene(
+            [("pillager/default", "pillager/default.png", False)],
+            yaw_deg=-145.0, hide_bones=open_arms_hide, title="v2: Pillager (Back Quiver)",
+        ),
+        render_scene(
+            [("vindicator/default", "vindicator/default.png", False)],
+            hide_bones=crossed_arms_hide, title="v2: Vindicator (Calm)",
+        ),
+        render_scene(
+            [("evoker/default", "evoker/default.png", False), ("evoker/default", "evoker/default_emissive.png", True)],
+            hide_bones=open_arms_hide, title="v2: Evoker (Arcane Runes)",
+        ),
+        render_scene(
+            [("snow_golem/default", "snow_golem/default.png", False), ("snow_golem/default", "snow_golem/default_emissive.png", True)],
+            scale=5.2, center_y=16.5, hide_bones=awake_hide | {"nose"}, title="v2: Snow Golem (Pumpkin)",
+        ),
+        render_scene(
+            [("snow_golem/default", "snow_golem/default.png", False)],
+            scale=5.2, center_y=16.0, hide_bones=awake_hide | {"pumpkin_head"}, title="v2: Snow Golem (Sheared)",
+        ),
+        render_scene(
+            [("snow_golem/default", "snow_golem/biome/ice_caves.png", False), ("snow_golem/default", "snow_golem/biome/ice_caves_emissive.png", True)],
+            scale=5.2, center_y=16.5, hide_bones=awake_hide | {"nose"}, title="v2: Snow Golem (Ice Caves)",
+        ),
+    ]
+    sheet5 = Image.new("RGBA", (240 * 4, 280 * 2), (20, 24, 32, 255))
+    for idx, card in enumerate(cards_5):
+        sheet5.paste(card, ((idx % 4) * 240, (idx // 4) * 280))
+    p5 = out_dir / "preview_v2_mobs.png"
+    sheet5.save(p5)
+    return p1, p2, p3, p4, p5
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render 3D software previews of exported VillagePeople mob models.")
     parser.add_argument("-o", "--output", type=Path, default=Path("build/previews"), help="Output directory for preview PNGs")
     args = parser.parse_args()
-    p1, p2, p3, p4 = render_contact_sheet(args.output)
-    print(f"Rendered previews: {p1}, {p2}, {p3}, and {p4}")
+    p1, p2, p3, p4, p5 = render_contact_sheet(args.output)
+    print(f"Rendered previews: {p1}, {p2}, {p3}, {p4}, and {p5}")
     return 0
 
 

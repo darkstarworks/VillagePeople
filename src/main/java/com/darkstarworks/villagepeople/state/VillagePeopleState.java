@@ -11,7 +11,23 @@ public final class VillagePeopleState {
         ZOMBIE_VILLAGER,
         WANDERING_TRADER,
         TRADER_LLAMA,
-        IRON_GOLEM
+        IRON_GOLEM,
+        WITCH,
+        PILLAGER,
+        VINDICATOR,
+        EVOKER,
+        SNOW_GOLEM
+    }
+
+    public enum IllagerArmPose {
+        CROSSED,
+        ATTACKING,
+        SPELLCASTING,
+        BOW_AND_ARROW,
+        CROSSBOW_HOLD,
+        CROSSBOW_CHARGE,
+        CELEBRATING,
+        NEUTRAL
     }
 
     public enum VehicleKind {
@@ -32,6 +48,14 @@ public final class VillagePeopleState {
     public float headPitch;
     public float attackTicksRemaining;
     public int offerFlowerTick;
+    public float attackAnim;
+    public float ticksUsingItem;
+    public boolean mainArmRight = true;
+    public IllagerArmPose illagerArmPose = IllagerArmPose.CROSSED;
+    public boolean drinkingPotion;
+    public boolean holdingItem;
+    public boolean castingSpell;
+    public boolean hasPumpkin = true;
 
     public boolean sleeping;
     public boolean passenger;
@@ -69,6 +93,14 @@ public final class VillagePeopleState {
         this.headPitch = 0.0F;
         this.attackTicksRemaining = 0.0F;
         this.offerFlowerTick = 0;
+        this.attackAnim = 0.0F;
+        this.ticksUsingItem = 0.0F;
+        this.mainArmRight = true;
+        this.illagerArmPose = IllagerArmPose.CROSSED;
+        this.drinkingPotion = false;
+        this.holdingItem = false;
+        this.castingSpell = false;
+        this.hasPumpkin = true;
         this.sleeping = false;
         this.passenger = false;
         this.vehicleKind = VehicleKind.NONE;

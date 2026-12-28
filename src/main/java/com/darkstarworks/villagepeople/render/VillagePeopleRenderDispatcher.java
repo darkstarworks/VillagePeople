@@ -2,7 +2,9 @@ package com.darkstarworks.villagepeople.render;
 
 import com.darkstarworks.villagepeople.VillagePeople;
 import com.darkstarworks.villagepeople.animation.HumanoidBodyAnimator;
+import com.darkstarworks.villagepeople.animation.IllagerAnimator;
 import com.darkstarworks.villagepeople.animation.IronGolemAnimator;
+import com.darkstarworks.villagepeople.animation.SnowGolemAnimator;
 import com.darkstarworks.villagepeople.animation.TraderLlamaAnimator;
 import com.darkstarworks.villagepeople.config.VillagePeopleConfig;
 import com.darkstarworks.villagepeople.model.MobModelRegistry;
@@ -11,11 +13,16 @@ import com.darkstarworks.villagepeople.state.VillagePeopleState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.EvokerRenderer;
 import net.minecraft.client.renderer.entity.IronGolemRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.LlamaRenderer;
+import net.minecraft.client.renderer.entity.PillagerRenderer;
+import net.minecraft.client.renderer.entity.SnowGolemRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
+import net.minecraft.client.renderer.entity.VindicatorRenderer;
 import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
+import net.minecraft.client.renderer.entity.WitchRenderer;
 import net.minecraft.client.renderer.entity.ZombieVillagerRenderer;
 import net.minecraft.client.renderer.entity.layers.CrossedArmsItemLayer;
 import net.minecraft.client.renderer.entity.layers.IronGolemCrackinessLayer;
@@ -23,7 +30,9 @@ import net.minecraft.client.renderer.entity.layers.IronGolemFlowerLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.LlamaDecorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.layers.SnowGolemHeadLayer;
 import net.minecraft.client.renderer.entity.layers.VillagerProfessionLayer;
+import net.minecraft.client.renderer.entity.layers.WitchItemLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.Crackiness;
 import org.jetbrains.annotations.Nullable;
@@ -34,11 +43,15 @@ import java.util.Locale;
 import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.entity.state.EvokerRenderState;
 import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.IllagerRenderState;
 import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.LlamaRenderState;
+import net.minecraft.client.renderer.entity.state.SnowGolemRenderState;
 import net.minecraft.client.renderer.entity.state.VillagerRenderState;
+import net.minecraft.client.renderer.entity.state.WitchRenderState;
 import net.minecraft.client.renderer.entity.state.ZombieVillagerRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -59,8 +72,14 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
+import net.minecraft.world.entity.monster.AbstractIllager;
+import net.minecraft.world.entity.monster.Evoker;
+import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.entity.monster.Vindicator;
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.WanderingTrader;
@@ -109,6 +128,21 @@ public final class VillagePeopleRenderDispatcher {
         }
         if (renderer instanceof IronGolemRenderer && state instanceof IronGolemRenderState golemState) {
             return cfg.enableIronGolem && submitIronGolem(golemState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+        }
+        if (renderer instanceof WitchRenderer && state instanceof WitchRenderState witchState) {
+            return cfg.enableWitch && submitWitch(witchState, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+        }
+        if (renderer instanceof PillagerRenderer && state instanceof IllagerRenderState illagerState) {
+            return cfg.enablePillager && submitIllager("pillager", false, true, illagerState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+        }
+        if (renderer instanceof VindicatorRenderer && state instanceof IllagerRenderState illagerState) {
+            return cfg.enableVindicator && submitIllager("vindicator", false, vp.aggressive, illagerState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+        }
+        if (renderer instanceof EvokerRenderer && state instanceof EvokerRenderState evokerState) {
+            return cfg.enableEvoker && submitIllager("evoker", true, vp.castingSpell, evokerState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+        }
+        if (renderer instanceof SnowGolemRenderer && state instanceof SnowGolemRenderState snowState) {
+            return cfg.enableSnowGolem && submitSnowGolem(snowState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
         }
         return false;
     }
@@ -469,6 +503,126 @@ public final class VillagePeopleRenderDispatcher {
         return true;
     }
 
+    private static boolean submitWitch(
+            WitchRenderState state,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            boolean bodyVisible,
+            boolean translucent,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String modelKey = "witch/default";
+        VillagePeopleModel<LivingEntityRenderState> baseModel = MobModelRegistry.getOrCreateModel(
+                modelKey, "witch", VillagePeopleModel.PassMode.SOLID_ONLY, HumanoidBodyAnimator.WITCH
+        );
+        if (baseModel == null) {
+            return false;
+        }
+        Identifier baseTex = resolveFirstTexture("textures/entity/witch/default.png");
+        if (baseTex == null) {
+            return false;
+        }
+        submitSolid(baseModel, state, poseStack, collector, baseTex, bodyVisible, translucent, overlayCoords, tintColor);
+
+        if (cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+            VillagePeopleModel<LivingEntityRenderState> emissive = MobModelRegistry.getOrCreateModel(
+                    modelKey, "witch", VillagePeopleModel.PassMode.EMISSIVE_ONLY, HumanoidBodyAnimator.WITCH
+            );
+            Identifier emTex = resolveFirstTexture("textures/entity/witch/default_emissive.png");
+            if (emissive != null && emTex != null) {
+                submitEmissive(emissive, state, poseStack, collector, emTex);
+            }
+        }
+        submitCrossedArmsHeldItem(baseModel, state, poseStack, collector);
+        return true;
+    }
+
+    private static boolean submitIllager(
+            String illagerId,
+            boolean hasEmissive,
+            boolean showHeldItems,
+            IllagerRenderState state,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            boolean bodyVisible,
+            boolean translucent,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String modelKey = illagerId + "/default";
+        VillagePeopleModel<LivingEntityRenderState> baseModel = MobModelRegistry.getOrCreateModel(
+                modelKey, illagerId, VillagePeopleModel.PassMode.SOLID_ONLY, IllagerAnimator.INSTANCE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+        Identifier baseTex = resolveFirstTexture("textures/entity/" + illagerId + "/default.png");
+        if (baseTex == null) {
+            return false;
+        }
+        submitSolid(baseModel, state, poseStack, collector, baseTex, bodyVisible, translucent, overlayCoords, tintColor);
+
+        if (hasEmissive && cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+            VillagePeopleModel<LivingEntityRenderState> emissive = MobModelRegistry.getOrCreateModel(
+                    modelKey, illagerId, VillagePeopleModel.PassMode.EMISSIVE_ONLY, IllagerAnimator.INSTANCE
+            );
+            Identifier emTex = resolveFirstTexture("textures/entity/" + illagerId + "/default_emissive.png");
+            if (emissive != null && emTex != null) {
+                submitEmissive(emissive, state, poseStack, collector, emTex);
+            }
+        }
+        if (showHeldItems && vp.illagerArmPose != VillagePeopleState.IllagerArmPose.CROSSED) {
+            submitZombieHeldItems(baseModel, state, vp, poseStack, collector);
+        }
+        return true;
+    }
+
+    private static boolean submitSnowGolem(
+            SnowGolemRenderState state,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            boolean bodyVisible,
+            boolean translucent,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String modelKey = "snow_golem/default";
+        VillagePeopleModel<SnowGolemRenderState> baseModel = MobModelRegistry.getOrCreateModel(
+                modelKey, "snow_golem", VillagePeopleModel.PassMode.SOLID_ONLY, SnowGolemAnimator.INSTANCE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+        Identifier baseTex = resolveFirstTexture(
+                cfg.enableBiomeVariants && vp.isIceCaves() ? "textures/entity/snow_golem/biome/ice_caves.png" : null,
+                "textures/entity/snow_golem/default.png"
+        );
+        if (baseTex == null) {
+            return false;
+        }
+        submitSolid(baseModel, state, poseStack, collector, baseTex, bodyVisible, translucent, overlayCoords, tintColor);
+
+        if (vp.hasPumpkin && cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+            VillagePeopleModel<SnowGolemRenderState> emissive = MobModelRegistry.getOrCreateModel(
+                    modelKey, "snow_golem", VillagePeopleModel.PassMode.EMISSIVE_ONLY, SnowGolemAnimator.INSTANCE
+            );
+            Identifier emTex = resolveFirstTexture(
+                    cfg.enableBiomeVariants && vp.isIceCaves() ? "textures/entity/snow_golem/biome/ice_caves_emissive.png" : null,
+                    "textures/entity/snow_golem/default_emissive.png"
+            );
+            if (emissive != null && emTex != null) {
+                submitEmissive(emissive, state, poseStack, collector, emTex);
+            }
+        }
+        return true;
+    }
+
     private static void submitIronGolemFlower(
             VillagePeopleModel<IronGolemRenderState> baseModel,
             IronGolemRenderState state,
@@ -825,6 +979,21 @@ public final class VillagePeopleRenderDispatcher {
         if (renderer instanceof IronGolemRenderer && entity instanceof IronGolem golem) {
             return cfg.enableIronGolem && renderIronGolemLegacy(golem, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
         }
+        if (renderer instanceof WitchRenderer && entity instanceof Witch witch) {
+            return cfg.enableWitch && renderWitchLegacy(witch, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+        }
+        if (renderer instanceof PillagerRenderer && entity instanceof Pillager pillager) {
+            return cfg.enablePillager && renderIllagerLegacy("pillager", false, true, pillager, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+        }
+        if (renderer instanceof VindicatorRenderer && entity instanceof Vindicator vindicator) {
+            return cfg.enableVindicator && renderIllagerLegacy("vindicator", false, vp.aggressive, vindicator, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+        }
+        if (renderer instanceof EvokerRenderer && entity instanceof Evoker evoker) {
+            return cfg.enableEvoker && renderIllagerLegacy("evoker", true, vp.castingSpell, evoker, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+        }
+        if (renderer instanceof SnowGolemRenderer && entity instanceof SnowGolem snowGolem) {
+            return cfg.enableSnowGolem && renderSnowGolemLegacy(snowGolem, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+        }
         return false;
     }
 
@@ -1023,7 +1192,7 @@ public final class VillagePeopleRenderDispatcher {
             }
         }
 
-        renderZombieHeldItemsLegacy(baseModel, zombie, vp, poseStack, bufferSource, packedLight);
+        renderArmedHeldItemsLegacy(baseModel, zombie, vp, poseStack, bufferSource, packedLight);
         return true;
     }
 
@@ -1228,6 +1397,133 @@ public final class VillagePeopleRenderDispatcher {
         return true;
     }
 
+    private static boolean renderWitchLegacy(
+            Witch witch,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight,
+            boolean bodyVisible,
+            boolean translucent,
+            boolean glowing,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String modelKey = "witch/default";
+        VillagePeopleModel<VillagePeopleState> baseModel = MobModelRegistry.getOrCreateModel(
+                modelKey, "witch", VillagePeopleModel.PassMode.SOLID_ONLY, HumanoidBodyAnimator.WITCH_STATE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+        ResourceLocation baseTex = resolveFirstTextureLegacy("textures/entity/witch/default.png");
+        if (baseTex == null) {
+            return false;
+        }
+        renderSolidLegacy(baseModel, vp, poseStack, bufferSource, baseTex, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+
+        if (cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+            VillagePeopleModel<VillagePeopleState> emissive = MobModelRegistry.getOrCreateModel(
+                    modelKey, "witch", VillagePeopleModel.PassMode.EMISSIVE_ONLY, HumanoidBodyAnimator.WITCH_STATE
+            );
+            ResourceLocation emTex = resolveFirstTextureLegacy("textures/entity/witch/default_emissive.png");
+            if (emissive != null && emTex != null) {
+                renderEmissiveLegacy(emissive, vp, poseStack, bufferSource, emTex);
+            }
+        }
+        renderHeldItemLegacy(baseModel, witch, vp, poseStack, bufferSource, packedLight);
+        return true;
+    }
+
+    private static boolean renderIllagerLegacy(
+            String illagerId,
+            boolean hasEmissive,
+            boolean showHeldItems,
+            AbstractIllager illager,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight,
+            boolean bodyVisible,
+            boolean translucent,
+            boolean glowing,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String modelKey = illagerId + "/default";
+        VillagePeopleModel<VillagePeopleState> baseModel = MobModelRegistry.getOrCreateModel(
+                modelKey, illagerId, VillagePeopleModel.PassMode.SOLID_ONLY, IllagerAnimator.STATE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+        ResourceLocation baseTex = resolveFirstTextureLegacy("textures/entity/" + illagerId + "/default.png");
+        if (baseTex == null) {
+            return false;
+        }
+        renderSolidLegacy(baseModel, vp, poseStack, bufferSource, baseTex, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+
+        if (hasEmissive && cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+            VillagePeopleModel<VillagePeopleState> emissive = MobModelRegistry.getOrCreateModel(
+                    modelKey, illagerId, VillagePeopleModel.PassMode.EMISSIVE_ONLY, IllagerAnimator.STATE
+            );
+            ResourceLocation emTex = resolveFirstTextureLegacy("textures/entity/" + illagerId + "/default_emissive.png");
+            if (emissive != null && emTex != null) {
+                renderEmissiveLegacy(emissive, vp, poseStack, bufferSource, emTex);
+            }
+        }
+        if (showHeldItems && vp.illagerArmPose != VillagePeopleState.IllagerArmPose.CROSSED) {
+            renderArmedHeldItemsLegacy(baseModel, illager, vp, poseStack, bufferSource, packedLight);
+        }
+        return true;
+    }
+
+    private static boolean renderSnowGolemLegacy(
+            SnowGolem snowGolem,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight,
+            boolean bodyVisible,
+            boolean translucent,
+            boolean glowing,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String modelKey = "snow_golem/default";
+        VillagePeopleModel<VillagePeopleState> baseModel = MobModelRegistry.getOrCreateModel(
+                modelKey, "snow_golem", VillagePeopleModel.PassMode.SOLID_ONLY, SnowGolemAnimator.STATE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+        ResourceLocation baseTex = resolveFirstTextureLegacy(
+                cfg.enableBiomeVariants && vp.isIceCaves() ? "textures/entity/snow_golem/biome/ice_caves.png" : null,
+                "textures/entity/snow_golem/default.png"
+        );
+        if (baseTex == null) {
+            return false;
+        }
+        renderSolidLegacy(baseModel, vp, poseStack, bufferSource, baseTex, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+
+        if (vp.hasPumpkin && cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+            VillagePeopleModel<VillagePeopleState> emissive = MobModelRegistry.getOrCreateModel(
+                    modelKey, "snow_golem", VillagePeopleModel.PassMode.EMISSIVE_ONLY, SnowGolemAnimator.STATE
+            );
+            ResourceLocation emTex = resolveFirstTextureLegacy(
+                    cfg.enableBiomeVariants && vp.isIceCaves() ? "textures/entity/snow_golem/biome/ice_caves_emissive.png" : null,
+                    "textures/entity/snow_golem/default_emissive.png"
+            );
+            if (emissive != null && emTex != null) {
+                renderEmissiveLegacy(emissive, vp, poseStack, bufferSource, emTex);
+            }
+        }
+        return true;
+    }
+
     private static void renderAttachmentLegacy(
             String modelKey,
             String animatorKey,
@@ -1328,25 +1624,25 @@ public final class VillagePeopleRenderDispatcher {
         poseStack.popPose();
     }
 
-    private static void renderZombieHeldItemsLegacy(
+    private static void renderArmedHeldItemsLegacy(
             VillagePeopleModel<VillagePeopleState> baseModel,
-            ZombieVillager zombie,
+            LivingEntity entity,
             VillagePeopleState vp,
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight
     ) {
-        ItemStack main = zombie.getMainHandItem();
-        ItemStack off = zombie.getOffhandItem();
+        ItemStack main = entity.getMainHandItem();
+        ItemStack off = entity.getOffhandItem();
         if (main.isEmpty() && off.isEmpty()) {
             return;
         }
         baseModel.setupAnim(vp);
         if (!main.isEmpty()) {
-            renderZombieHandItemLegacy(baseModel, zombie, main, "right_arm", false, vp.baby, poseStack, bufferSource, packedLight);
+            renderZombieHandItemLegacy(baseModel, entity, main, vp.mainArmRight ? "right_arm" : "left_arm", !vp.mainArmRight, vp.baby, poseStack, bufferSource, packedLight);
         }
         if (!off.isEmpty()) {
-            renderZombieHandItemLegacy(baseModel, zombie, off, "left_arm", true, vp.baby, poseStack, bufferSource, packedLight);
+            renderZombieHandItemLegacy(baseModel, entity, off, vp.mainArmRight ? "left_arm" : "right_arm", vp.mainArmRight, vp.baby, poseStack, bufferSource, packedLight);
         }
     }
 
@@ -1464,9 +1760,11 @@ public final class VillagePeopleRenderDispatcher {
         }
         return VillagerProfessionLayer.class.isAssignableFrom(layerClass)
                 || CrossedArmsItemLayer.class.isAssignableFrom(layerClass)
+                || WitchItemLayer.class.isAssignableFrom(layerClass)
                 || LlamaDecorLayer.class.isAssignableFrom(layerClass)
                 || IronGolemCrackinessLayer.class.isAssignableFrom(layerClass)
                 || IronGolemFlowerLayer.class.isAssignableFrom(layerClass)
+                || SnowGolemHeadLayer.class.isAssignableFrom(layerClass)
                 || ItemInHandLayer.class.isAssignableFrom(layerClass);
     }
 

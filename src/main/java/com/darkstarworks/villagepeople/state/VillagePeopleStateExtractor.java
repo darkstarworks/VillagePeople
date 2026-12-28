@@ -5,14 +5,23 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 //? if >=1.21.11 {
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.animal.equine.TraderLlama;
 import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
+import net.minecraft.world.entity.monster.illager.Evoker;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
+import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -26,7 +35,13 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 /*import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
+import net.minecraft.world.entity.monster.AbstractIllager;
+import net.minecraft.world.entity.monster.Evoker;
+import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.entity.monster.SpellcasterIllager;
+import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.npc.Villager;
@@ -47,6 +62,14 @@ public final class VillagePeopleStateExtractor {
     //? if >=1.21.11 {
     public static void extract(LivingEntity entity, LivingEntityRenderState renderState, float partialTick) {
         VillagePeopleState vp = VillagePeopleStateHolder.of(renderState);
+        float attackAnim = 0.0F;
+        if (renderState instanceof ArmedEntityRenderState armed) {
+            //? if >=26.4 {
+            attackAnim = armed.swingAnimation;
+            //?} else {
+            /*attackAnim = armed.attackTime;
+            *///?}
+        }
         extractCommon(
                 entity, vp, partialTick,
                 renderState.ageInTicks,
@@ -54,7 +77,8 @@ public final class VillagePeopleStateExtractor {
                 renderState.walkAnimationSpeed,
                 renderState.bodyRot,
                 renderState.yRot,
-                renderState.xRot
+                renderState.xRot,
+                attackAnim
         );
     }
     //?} else {
@@ -69,7 +93,10 @@ public final class VillagePeopleStateExtractor {
             float headYaw,
             float headPitch
     ) {
-        extractCommon(entity, vp, partialTick, ageInTicks, walkPos, walkSpeed, bodyRot, headYaw, headPitch);
+        extractCommon(
+                entity, vp, partialTick, ageInTicks, walkPos, walkSpeed,
+                bodyRot, headYaw, headPitch, entity.getAttackAnim(partialTick)
+        );
     }
     *///?}
 
@@ -82,7 +109,8 @@ public final class VillagePeopleStateExtractor {
             float walkSpeed,
             float bodyRot,
             float headYaw,
-            float headPitch
+            float headPitch,
+            float attackAnim
     ) {
         vp.reset();
 
@@ -98,6 +126,10 @@ public final class VillagePeopleStateExtractor {
         vp.walkAnimationSpeed = walkSpeed;
         vp.headYaw = headYaw;
         vp.headPitch = headPitch;
+        vp.attackAnim = attackAnim;
+        vp.mainArmRight = entity.getMainArm() != HumanoidArm.LEFT;
+        vp.ticksUsingItem = entity.isUsingItem() ? entity.getTicksUsingItem() + partialTick : 0.0F;
+        vp.holdingItem = !entity.getMainHandItem().isEmpty();
 
         vp.sleeping = entity.isSleeping();
         vp.passenger = entity.isPassenger();
@@ -123,6 +155,18 @@ public final class VillagePeopleStateExtractor {
             vp.attackTicksRemaining = atk > 0 ? Math.max(0.0F, atk - partialTick) : 0.0F;
             vp.offerFlowerTick = golem.getOfferFlowerTick();
         }
+        if (entity instanceof Witch witch) {
+            vp.drinkingPotion = witch.isDrinkingPotion();
+        }
+        if (entity instanceof AbstractIllager illager) {
+            vp.illagerArmPose = mapIllagerArmPose(illager.getArmPose());
+        }
+        if (entity instanceof SpellcasterIllager spellcaster) {
+            vp.castingSpell = spellcaster.isCastingSpell();
+        }
+        if (entity instanceof SnowGolem snowGolem) {
+            vp.hasPumpkin = snowGolem.hasPumpkin();
+        }
 
         extractBiome(entity, vp);
         extractVillagerFields(entity, vp);
@@ -145,7 +189,38 @@ public final class VillagePeopleStateExtractor {
         if (entity instanceof IronGolem) {
             return VillagePeopleState.MobKind.IRON_GOLEM;
         }
+        if (entity instanceof Witch) {
+            return VillagePeopleState.MobKind.WITCH;
+        }
+        if (entity instanceof Pillager) {
+            return VillagePeopleState.MobKind.PILLAGER;
+        }
+        if (entity instanceof Vindicator) {
+            return VillagePeopleState.MobKind.VINDICATOR;
+        }
+        if (entity instanceof Evoker) {
+            return VillagePeopleState.MobKind.EVOKER;
+        }
+        if (entity instanceof SnowGolem) {
+            return VillagePeopleState.MobKind.SNOW_GOLEM;
+        }
         return VillagePeopleState.MobKind.NONE;
+    }
+
+    private static VillagePeopleState.IllagerArmPose mapIllagerArmPose(AbstractIllager.IllagerArmPose pose) {
+        if (pose == null) {
+            return VillagePeopleState.IllagerArmPose.CROSSED;
+        }
+        return switch (pose) {
+            case CROSSED -> VillagePeopleState.IllagerArmPose.CROSSED;
+            case ATTACKING -> VillagePeopleState.IllagerArmPose.ATTACKING;
+            case SPELLCASTING -> VillagePeopleState.IllagerArmPose.SPELLCASTING;
+            case BOW_AND_ARROW -> VillagePeopleState.IllagerArmPose.BOW_AND_ARROW;
+            case CROSSBOW_HOLD -> VillagePeopleState.IllagerArmPose.CROSSBOW_HOLD;
+            case CROSSBOW_CHARGE -> VillagePeopleState.IllagerArmPose.CROSSBOW_CHARGE;
+            case CELEBRATING -> VillagePeopleState.IllagerArmPose.CELEBRATING;
+            case NEUTRAL -> VillagePeopleState.IllagerArmPose.NEUTRAL;
+        };
     }
 
     private static VillagePeopleState.VehicleKind classifyVehicle(Entity vehicle) {

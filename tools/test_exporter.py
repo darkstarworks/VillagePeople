@@ -108,11 +108,11 @@ class BbmodelExportTest(unittest.TestCase):
         self.assertTrue(bone["emissive"])
         self.assertEqual(bone["pivot"], [-2.0, 10.0, 6.0])
 
-    def test_all_38_exported_json_models_match_bbmodel_sources(self) -> None:
+    def test_all_43_exported_json_models_match_bbmodel_sources(self) -> None:
         art_dir = ROOT / "art_src" / "models"
         res_dir = ROOT / "src" / "main" / "resources" / "assets" / "villagepeople" / "models" / "mob"
         bb_files = sorted(art_dir.rglob("*.bbmodel"))
-        self.assertEqual(len(bb_files), 38)
+        self.assertEqual(len(bb_files), 43)
         for bb_path in bb_files:
             rel = bb_path.relative_to(art_dir).with_suffix(".json")
             res_path = res_dir / rel

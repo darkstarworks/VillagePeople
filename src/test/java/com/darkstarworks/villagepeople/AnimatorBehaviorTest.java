@@ -2,7 +2,9 @@ package com.darkstarworks.villagepeople;
 
 import com.darkstarworks.villagepeople.animation.FaceAnimationHelper;
 import com.darkstarworks.villagepeople.animation.HumanoidBodyAnimator;
+import com.darkstarworks.villagepeople.animation.IllagerAnimator;
 import com.darkstarworks.villagepeople.animation.IronGolemAnimator;
+import com.darkstarworks.villagepeople.animation.SnowGolemAnimator;
 import com.darkstarworks.villagepeople.animation.TraderLlamaAnimator;
 import com.darkstarworks.villagepeople.model.BakedMobModel;
 import com.darkstarworks.villagepeople.model.MobModelDefinition;
@@ -215,6 +217,102 @@ class AnimatorBehaviorTest {
         } finally {
             VillagePeople.config().enableFaceAnimations = prev;
         }
+    }
+
+    @Test
+    void witchHatSwaysAndNoseTwitchesWhileDrinkingPotion() throws Exception {
+        VillagePeopleModel<VillagePeopleState> witch = loadModel("witch/default", HumanoidBodyAnimator.WITCH_STATE);
+        VillagePeopleState state = new VillagePeopleState();
+        state.mobKind = VillagePeopleState.MobKind.WITCH;
+        state.drinkingPotion = true;
+        state.holdingItem = true;
+        state.ageInTicks = 18.0F;
+        state.walkAnimationPos = 3.0F;
+        state.walkAnimationSpeed = 0.7F;
+
+        witch.setupAnim(state);
+        ModelPart nose = witch.bone("nose");
+        ModelPart hat = witch.bone("hat");
+        assertNotNull(nose);
+        assertNotNull(hat);
+        assertTrue(nose.xRot < -0.15F, "Drinking witch nose should lift/twitch upward, got " + nose.xRot);
+        assertNotEquals(0.0F, hat.xRot, "Witch crooked hat should animate dynamically");
+        assertNotNull(witch.bone("emissive_potions"), "Witch model must expose emissive_potions bone");
+    }
+
+    @Test
+    void illagerDualArmModesAndEvokerSpellcastingWorkCleanly() throws Exception {
+        // Vindicator calm crossed vs hostile axe raise
+        VillagePeopleModel<VillagePeopleState> vindicator = loadModel("vindicator/default", IllagerAnimator.STATE);
+        VillagePeopleState calm = new VillagePeopleState();
+        calm.mobKind = VillagePeopleState.MobKind.VINDICATOR;
+        calm.illagerArmPose = VillagePeopleState.IllagerArmPose.CROSSED;
+        vindicator.setupAnim(calm);
+        assertTrue(vindicator.bone("arms").visible, "Calm vindicator should show crossed arms");
+        assertFalse(vindicator.bone("right_arm").visible, "Calm vindicator should hide open right_arm");
+
+        VillagePeopleState attacking = new VillagePeopleState();
+        attacking.mobKind = VillagePeopleState.MobKind.VINDICATOR;
+        attacking.illagerArmPose = VillagePeopleState.IllagerArmPose.ATTACKING;
+        attacking.aggressive = true;
+        attacking.attackAnim = 0.0F;
+        vindicator.setupAnim(attacking);
+        assertFalse(vindicator.bone("arms").visible, "Attacking vindicator should hide crossed arms");
+        assertTrue(vindicator.bone("right_arm").visible, "Attacking vindicator should show open right_arm");
+        assertTrue(vindicator.bone("right_arm").xRot < -1.5F, "Attacking vindicator should raise axe arm high");
+
+        // Pillager crossbow charging
+        VillagePeopleModel<VillagePeopleState> pillager = loadModel("pillager/default", IllagerAnimator.STATE);
+        VillagePeopleState charging = new VillagePeopleState();
+        charging.mobKind = VillagePeopleState.MobKind.PILLAGER;
+        charging.illagerArmPose = VillagePeopleState.IllagerArmPose.CROSSBOW_CHARGE;
+        charging.ticksUsingItem = 15.0F;
+        pillager.setupAnim(charging);
+        assertFalse(pillager.bone("arms").visible);
+        assertTrue(pillager.bone("right_arm").visible && pillager.bone("left_arm").visible);
+        assertTrue(pillager.bone("right_arm").xRot < -0.5F);
+
+        // Evoker arcane spellcasting flares emissive cuffs & raises both arms
+        VillagePeopleModel<VillagePeopleState> evoker = loadModel("evoker/default", IllagerAnimator.STATE);
+        VillagePeopleState idleEvoker = new VillagePeopleState();
+        idleEvoker.mobKind = VillagePeopleState.MobKind.EVOKER;
+        idleEvoker.illagerArmPose = VillagePeopleState.IllagerArmPose.CROSSED;
+        evoker.setupAnim(idleEvoker);
+        assertFalse(evoker.bone("emissive_cuff_r").visible, "Calm evoker cuffs should stay tucked");
+
+        VillagePeopleState casting = new VillagePeopleState();
+        casting.mobKind = VillagePeopleState.MobKind.EVOKER;
+        casting.illagerArmPose = VillagePeopleState.IllagerArmPose.SPELLCASTING;
+        casting.castingSpell = true;
+        casting.ageInTicks = 24.0F;
+        evoker.setupAnim(casting);
+        assertTrue(evoker.bone("right_arm").xRot < -2.0F && evoker.bone("left_arm").xRot < -2.0F, "Casting evoker must raise both arms overhead");
+        assertTrue(evoker.bone("emissive_cuff_r").visible && evoker.bone("emissive_cuff_l").visible, "Casting evoker must illuminate arcane cuff runes");
+    }
+
+    @Test
+    void snowGolemTogglesPumpkinHeadAndAnimatesShearedFace() throws Exception {
+        VillagePeopleModel<VillagePeopleState> golem = loadModel("snow_golem/default", SnowGolemAnimator.STATE);
+
+        // With carved pumpkin on: pumpkin visible, carrot nose hidden so it never clips through
+        VillagePeopleState withPumpkin = new VillagePeopleState();
+        withPumpkin.mobKind = VillagePeopleState.MobKind.SNOW_GOLEM;
+        withPumpkin.hasPumpkin = true;
+        withPumpkin.walkAnimationSpeed = 0.8F;
+        withPumpkin.ageInTicks = 14.0F;
+        golem.setupAnim(withPumpkin);
+        assertTrue(golem.bone("pumpkin_head").visible, "Pumpkin head must be visible when hasPumpkin is true");
+        assertFalse(golem.bone("nose").visible, "Carrot nose must be hidden under carved pumpkin");
+
+        // Sheared snow golem: pumpkin hidden, carrot nose & eyes visible and animated
+        VillagePeopleState sheared = new VillagePeopleState();
+        sheared.mobKind = VillagePeopleState.MobKind.SNOW_GOLEM;
+        sheared.hasPumpkin = false;
+        sheared.ageInTicks = 14.0F;
+        golem.setupAnim(sheared);
+        assertFalse(golem.bone("pumpkin_head").visible, "Sheared snow golem must hide pumpkin_head");
+        assertTrue(golem.bone("nose").visible, "Sheared snow golem must show 3D carrot nose");
+        assertTrue(golem.bone("left_pupil").visible || golem.bone("left_eyelid").visible, "Sheared snow golem must show animated eyes");
     }
 
     @Test

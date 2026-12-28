@@ -20,6 +20,8 @@ public final class HumanoidBodyAnimator {
             (model, vp) -> animate(model, vp, Style.ZOMBIE_VILLAGER);
     public static final VillagePeopleModel.Animator<VillagePeopleState> WANDERING_TRADER_STATE =
             (model, vp) -> animate(model, vp, Style.WANDERING_TRADER);
+    public static final VillagePeopleModel.Animator<VillagePeopleState> WITCH_STATE =
+            (model, vp) -> animate(model, vp, Style.WITCH);
 
     //? if >=1.21.11 {
     public static final VillagePeopleModel.Animator<LivingEntityRenderState> VILLAGER =
@@ -28,12 +30,15 @@ public final class HumanoidBodyAnimator {
             (model, state) -> animate(model, VillagePeopleStateHolder.of(state), Style.ZOMBIE_VILLAGER);
     public static final VillagePeopleModel.Animator<LivingEntityRenderState> WANDERING_TRADER =
             (model, state) -> animate(model, VillagePeopleStateHolder.of(state), Style.WANDERING_TRADER);
+    public static final VillagePeopleModel.Animator<LivingEntityRenderState> WITCH =
+            (model, state) -> animate(model, VillagePeopleStateHolder.of(state), Style.WITCH);
     //?}
 
     public enum Style {
         VILLAGER,
         ZOMBIE_VILLAGER,
-        WANDERING_TRADER
+        WANDERING_TRADER,
+        WITCH
     }
 
     private HumanoidBodyAnimator() {}
@@ -119,15 +124,30 @@ public final class HumanoidBodyAnimator {
         model.addRot("head", headPitch, headYaw, headRoll);
 
         if (model.hasBone("nose")) {
-            float noseWiggle = vp.unhappy ? AnimationMath.sin(age * 1.1F) * 0.08F : breath * 0.015F;
-            model.addRot("nose", noseWiggle, 0.0F, 0.0F);
+            float noseX;
+            float noseZ = 0.0F;
+            if (style == Style.WITCH && (vp.drinkingPotion || vp.holdingItem)) {
+                noseX = -0.32F + AnimationMath.sin(age * 0.55F) * 0.08F;
+                noseZ = AnimationMath.cos(age * 0.65F) * 0.14F;
+            } else {
+                noseX = vp.unhappy ? AnimationMath.sin(age * 1.1F) * 0.08F : breath * 0.015F;
+            }
+            model.addRot("nose", noseX, 0.0F, noseZ);
+        }
+
+        ModelPart hat = model.bone("hat");
+        if (hat != null && !vp.sleeping) {
+            float hatBounce = AnimationMath.sin(walkPos * 0.6662F * babyFreq) * walkSpeed * 0.06F
+                    + AnimationMath.sin(age * 0.12F + AnimationMath.seedPhase(vp.entitySeed)) * 0.025F;
+            hat.xRot += (vp.drinkingPotion ? -0.10F : 0.0F) + hatBounce;
+            hat.zRot += AnimationMath.cos(walkPos * 0.6662F * babyFreq) * walkSpeed * 0.05F;
         }
 
         // 4. Facial animation (blinking, closed sleeping eyes, eye tracking, clamped baby eyebrows)
         FaceAnimationHelper.BrowLimits browLimits = vp.baby
                 ? FaceAnimationHelper.BrowLimits.BABY
                 : FaceAnimationHelper.BrowLimits.ADULT;
-        boolean stern = style == Style.ZOMBIE_VILLAGER || vp.unhappy;
+        boolean stern = style == Style.ZOMBIE_VILLAGER || style == Style.WITCH || vp.unhappy;
         FaceAnimationHelper.animateFace(model, vp, age, browLimits, vp.trading, stern);
 
         // 5. Arms
@@ -178,6 +198,8 @@ public final class HumanoidBodyAnimator {
             float armRoll = 0.0F;
             if (vp.sleeping) {
                 armPitch = 0.14F + breath * 0.02F;
+            } else if (style == Style.WITCH && vp.drinkingPotion) {
+                armPitch = -0.38F + AnimationMath.sin(age * 0.35F) * 0.06F;
             } else if (swimming) {
                 armPitch = -0.32F + AnimationMath.sin(age * 0.45F) * 0.16F;
                 armRoll = AnimationMath.cos(age * 0.45F) * 0.08F;
