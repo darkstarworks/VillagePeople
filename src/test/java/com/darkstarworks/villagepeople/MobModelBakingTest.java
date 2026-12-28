@@ -73,12 +73,16 @@ class MobModelBakingTest {
             "pillager/default",
             "vindicator/default",
             "evoker/default",
-            "snow_golem/default"
+            "illusioner/default",
+            "snow_golem/default",
+            "ravager/default",
+            "vex/default",
+            "allay/default"
     );
 
     @Test
-    void all43ModelsParseAndBakeIntoVanillaModelParts() throws Exception {
-        assertEquals(43, ALL_V1_MODELS.size(), "Expected 43 mob models");
+    void all47ModelsParseAndBakeIntoVanillaModelParts() throws Exception {
+        assertEquals(47, ALL_V1_MODELS.size(), "Expected 47 mob models");
         int emissiveModels = 0;
         for (String key : ALL_V1_MODELS) {
             String resourcePath = "/assets/villagepeople/models/mob/" + key + ".json";
@@ -112,7 +116,7 @@ class MobModelBakingTest {
                 }
             }
         }
-        assertEquals(14, emissiveModels, "Expected 14 emissive-equipped models");
+        assertEquals(18, emissiveModels, "Expected 18 emissive-equipped models");
     }
 
     @Test

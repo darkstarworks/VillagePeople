@@ -15,22 +15,23 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * Pure-vanilla, zero-dependency tabbed client configuration screen for VillagePeople.
+ * Pure-vanilla, zero-dependency 3-tab client configuration screen for VillagePeople.
  * Accessible via NeoForge's Mods -> Config button or {@code /villagepeople config} on both loaders.
  */
 public final class VillagePeopleConfigScreen extends Screen {
     private static final int COL_WIDTH = 154;
     private static final int COL_GAP = 10;
     private static final int ROW_HEIGHT = 22;
-    private static final int TAB_MOBS = 0;
-    private static final int TAB_FEATURES = 1;
+    private static final int TAB_FRIENDLY = 0;
+    private static final int TAB_RAIDERS = 1;
+    private static final int TAB_FEATURES = 2;
 
     @Nullable
     private final Screen parent;
     private final int activeTab;
 
     public VillagePeopleConfigScreen(@Nullable Screen parent) {
-        this(parent, TAB_MOBS);
+        this(parent, TAB_FRIENDLY);
     }
 
     private VillagePeopleConfigScreen(@Nullable Screen parent, int activeTab) {
@@ -58,40 +59,60 @@ public final class VillagePeopleConfigScreen extends Screen {
         int subW = this.font.width(subtitle);
         this.addRenderableWidget(new StringWidget((this.width - subW) / 2, 22, subW, 12, subtitle, this.font));
 
-        // 2-tab selector bar: Mobs (10 toggles) | Visuals & Effects (7 toggles)
+        // 3-tab selector bar aligned cleanly to the 318px two-column grid (103 + 4 + 104 + 4 + 103)
         int tabY = 38;
-        Button mobsTab = Button.builder(Component.translatable("tab.villagepeople.mobs"), btn -> switchTab(TAB_MOBS))
-                .bounds(leftX, tabY, COL_WIDTH, 18)
+        int tabGap = 4;
+        int tabW1 = 103;
+        int tabW2 = 104;
+        int tabW3 = 103;
+
+        Button friendlyTab = Button.builder(Component.translatable("tab.villagepeople.friendly"), btn -> switchTab(TAB_FRIENDLY))
+                .bounds(leftX, tabY, tabW1, 18)
                 .build();
-        mobsTab.active = this.activeTab != TAB_MOBS;
-        this.addRenderableWidget(mobsTab);
+        friendlyTab.active = this.activeTab != TAB_FRIENDLY;
+        this.addRenderableWidget(friendlyTab);
+
+        Button raidersTab = Button.builder(Component.translatable("tab.villagepeople.raiders"), btn -> switchTab(TAB_RAIDERS))
+                .bounds(leftX + tabW1 + tabGap, tabY, tabW2, 18)
+                .build();
+        raidersTab.active = this.activeTab != TAB_RAIDERS;
+        this.addRenderableWidget(raidersTab);
 
         Button featuresTab = Button.builder(Component.translatable("tab.villagepeople.features"), btn -> switchTab(TAB_FEATURES))
-                .bounds(rightX, tabY, COL_WIDTH, 18)
+                .bounds(leftX + tabW1 + tabGap + tabW2 + tabGap, tabY, tabW3, 18)
                 .build();
         featuresTab.active = this.activeTab != TAB_FEATURES;
         this.addRenderableWidget(featuresTab);
 
         int y = 64;
-        if (this.activeTab == TAB_MOBS) {
+        if (this.activeTab == TAB_FRIENDLY) {
             addToggle(leftX, y, "option.villagepeople.villagers", cfg.enableVillagers, v -> cfg.enableVillagers = v);
-            addToggle(rightX, y, "option.villagepeople.witch", cfg.enableWitch, v -> cfg.enableWitch = v);
-            y += ROW_HEIGHT;
-
-            addToggle(leftX, y, "option.villagepeople.zombie_villagers", cfg.enableZombieVillagers, v -> cfg.enableZombieVillagers = v);
-            addToggle(rightX, y, "option.villagepeople.pillager", cfg.enablePillager, v -> cfg.enablePillager = v);
+            addToggle(rightX, y, "option.villagepeople.zombie_villagers", cfg.enableZombieVillagers, v -> cfg.enableZombieVillagers = v);
             y += ROW_HEIGHT;
 
             addToggle(leftX, y, "option.villagepeople.wandering_trader", cfg.enableWanderingTrader, v -> cfg.enableWanderingTrader = v);
-            addToggle(rightX, y, "option.villagepeople.vindicator", cfg.enableVindicator, v -> cfg.enableVindicator = v);
-            y += ROW_HEIGHT;
-
-            addToggle(leftX, y, "option.villagepeople.trader_llama", cfg.enableTraderLlama, v -> cfg.enableTraderLlama = v);
-            addToggle(rightX, y, "option.villagepeople.evoker", cfg.enableEvoker, v -> cfg.enableEvoker = v);
+            addToggle(rightX, y, "option.villagepeople.trader_llama", cfg.enableTraderLlama, v -> cfg.enableTraderLlama = v);
             y += ROW_HEIGHT;
 
             addToggle(leftX, y, "option.villagepeople.iron_golem", cfg.enableIronGolem, v -> cfg.enableIronGolem = v);
             addToggle(rightX, y, "option.villagepeople.snow_golem", cfg.enableSnowGolem, v -> cfg.enableSnowGolem = v);
+            y += ROW_HEIGHT;
+
+            addToggle(leftX, y, "option.villagepeople.allay", cfg.enableAllay, v -> cfg.enableAllay = v);
+        } else if (this.activeTab == TAB_RAIDERS) {
+            addToggle(leftX, y, "option.villagepeople.witch", cfg.enableWitch, v -> cfg.enableWitch = v);
+            addToggle(rightX, y, "option.villagepeople.pillager", cfg.enablePillager, v -> cfg.enablePillager = v);
+            y += ROW_HEIGHT;
+
+            addToggle(leftX, y, "option.villagepeople.vindicator", cfg.enableVindicator, v -> cfg.enableVindicator = v);
+            addToggle(rightX, y, "option.villagepeople.evoker", cfg.enableEvoker, v -> cfg.enableEvoker = v);
+            y += ROW_HEIGHT;
+
+            addToggle(leftX, y, "option.villagepeople.illusioner", cfg.enableIllusioner, v -> cfg.enableIllusioner = v);
+            addToggle(rightX, y, "option.villagepeople.ravager", cfg.enableRavager, v -> cfg.enableRavager = v);
+            y += ROW_HEIGHT;
+
+            addToggle(leftX, y, "option.villagepeople.vex", cfg.enableVex, v -> cfg.enableVex = v);
         } else {
             addToggle(leftX, y, "option.villagepeople.profession_gear", cfg.enableProfessionGear, v -> cfg.enableProfessionGear = v);
             addToggle(rightX, y, "option.villagepeople.level_badges", cfg.enableProfessionLevelBadges, v -> cfg.enableProfessionLevelBadges = v);

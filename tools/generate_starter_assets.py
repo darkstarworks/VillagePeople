@@ -885,6 +885,74 @@ def paint_cube_uv(
                 if gx in (3, dx - 4):
                     put(fx0 + gx, fy0 + 7, carved)
 
+    elif pat == "face_ravager":
+        if dx >= 12 and dy >= 10:
+            # Heavy scarred illager-beast brow ridge, deep orbital sockets & scarred snout hide
+            fill_rect(fx0, fy0, dx, 2, shade(base, 0.80), grain=0.04)
+            fill_rect(fx0, fy0 + dy - 2, dx, 2, shade(base, 0.74), grain=0.04)
+            # Recessed dark eye sockets on wide 16px skull
+            socket = (34, 30, 34, 255)
+            eye_y = fy0 + 5
+            fill_rect(fx0 + 2, eye_y, 3, 2, socket, grain=0.0)
+            fill_rect(fx0 + dx - 5, eye_y, 3, 2, socket, grain=0.0)
+            # War-scar crosshatch on cheek
+            scar = shade(base, 1.18)
+            put(fx0 + 2, eye_y + 3, scar)
+            put(fx0 + 3, eye_y + 4, scar)
+            put(fx0 + 4, eye_y + 3, scar)
+
+    elif pat in ("face_vex", "face_allay"):
+        is_allay = pat == "face_allay"
+        if dx >= 5 and dy >= 5:
+            # Soft ethereal forehead glow + crisp eye sockets on 6px spirit head
+            fill_rect(fx0 + 1, fy0, max(1, dx - 2), 1, shade(base, 1.12), grain=0.02)
+            fill_rect(fx0, fy0 + dy - 1, dx, 1, shade(base, 0.86), grain=0.02)
+            socket = (224, 248, 255, 255) if is_allay else (48, 56, 72, 255)
+            eye_y = fy0 + 2
+            put(fx0 + 1, eye_y, socket)
+            put(fx0 + dx - 2, eye_y, socket)
+            if dy >= 6:
+                put(fx0 + 1, eye_y + 1, shade(socket, 0.92))
+                put(fx0 + dx - 2, eye_y + 1, shade(socket, 0.92))
+            if is_allay:
+                # Cute gentle aqua blush specks
+                cheek = blend(base, (186, 248, 255, 255), 0.55)
+                put(fx0, min(fy0 + dy - 1, eye_y + 2), cheek)
+                put(fx0 + dx - 1, min(fy0 + dy - 1, eye_y + 2), cheek)
+            else:
+                # Mischievous spectral grimace
+                put(fx0 + 2, min(fy0 + dy - 1, eye_y + 2), shade(base, 0.68))
+                put(fx0 + 3, min(fy0 + dy - 1, eye_y + 2), shade(base, 0.68))
+
+    elif pat == "wing":
+        # Silky feathered spirit wing with bright leading top edge & smooth diagonal energy veins
+        for face_x, face_w in ((fx0, dx), (bx0, dx), (rx0, dz), (lx0, dz)):
+            for yy in range(dy):
+                t_y = yy / max(1, dy - 1)
+                row_base = shade(base, 1.08 - t_y * 0.20)
+                for xx in range(face_w):
+                    if yy == 0:
+                        put(face_x + xx, fy0 + yy, shade(accent, 1.10))
+                    elif xx == face_w - 1:
+                        put(face_x + xx, fy0 + yy, blend(row_base, accent, 0.55))
+                    elif (xx - yy) % 3 == 0:
+                        put(face_x + xx, fy0 + yy, shade(row_base, 1.10))
+                    else:
+                        put(face_x + xx, fy0 + yy, row_base)
+
+    elif pat == "horn":
+        # Ringed ivory/bone war horn with weathered grooves and iron base collar
+        for face_x, face_w in ((fx0, dx), (bx0, dx), (rx0, dz), (lx0, dz)):
+            for yy in range(dy):
+                ring = (yy % 2 == 0)
+                t = yy / max(1, dy - 1)
+                col = shade(base, 1.12 - t * 0.24)
+                if ring:
+                    col = shade(col, 0.88)
+                fill_rect(face_x, fy0 + yy, face_w, 1, col, grain=0.03)
+            if dy >= 3:
+                fill_rect(face_x, fy0 + dy - 1, face_w, 1, accent, grain=0.02)
+
 
 def render_texture(
     tex_w: int,
@@ -2168,7 +2236,7 @@ def make_witch_bones() -> list[BoneSpec]:
 
 
 def make_illager_bones(variant: str) -> list[BoneSpec]:
-    """Builds clean-room Pillager, Vindicator, or Evoker with BOTH crossed arms and dual open arms."""
+    """Builds clean-room Pillager, Vindicator, Evoker, or Illusioner with BOTH crossed arms and dual open arms."""
     skin: RGBA = (146, 152, 150, 255)
     brow: RGBA = (44, 48, 52, 255)
 
@@ -2180,6 +2248,10 @@ def make_illager_bones(variant: str) -> list[BoneSpec]:
         robe = (54, 68, 80, 255)
         trim = (112, 138, 150, 255)
         eye = (68, 128, 156, 255)
+    elif variant == "illusioner":
+        robe = (38, 68, 132, 255)
+        trim = (232, 192, 74, 255)
+        eye = (82, 186, 236, 255)
     else:  # evoker
         robe = (36, 36, 44, 255)
         trim = (228, 186, 68, 255)
@@ -2190,6 +2262,16 @@ def make_illager_bones(variant: str) -> list[BoneSpec]:
         head_cubes.extend([
             CubeSpec("circlet", (-4.3, 30.8, -4.3), (4.3, 32.3, 4.3), (0, 0), trim, accent=(74, 196, 114, 255), pattern="metal"),
             CubeSpec("circlet_gem", (-0.9, 30.6, -4.65), (0.9, 32.5, -4.15), (0, 0), (54, 188, 102, 255), pattern="metal"),
+        ])
+    elif variant == "illusioner":
+        # Sculpted open arcane sorcerer hood framing the stern Illusioner face
+        head_cubes.extend([
+            CubeSpec("hood_top", (-4.75, 31.0, -4.3), (4.75, 35.0, 5.0), (0, 0), shade(robe, 0.92), accent=trim, pattern="shaded"),
+            CubeSpec("hood_back", (-4.75, 24.4, 2.3), (4.75, 31.2, 5.1), (0, 0), shade(robe, 0.86), accent=trim, pattern="woven"),
+            CubeSpec("hood_side_r", (3.85, 24.4, -3.4), (4.85, 31.2, 2.7), (0, 0), shade(robe, 0.90), accent=trim, pattern="shaded"),
+            CubeSpec("hood_side_l", (-4.85, 24.4, -3.4), (-3.85, 31.2, 2.7), (0, 0), shade(robe, 0.90), accent=trim, pattern="shaded"),
+            CubeSpec("hood_brow", (-4.9, 30.8, -4.85), (4.9, 32.3, -3.5), (0, 0), shade(robe, 0.94), accent=trim, pattern="stripe"),
+            CubeSpec("hood_peak", (-2.6, 33.4, 4.4), (2.6, 36.2, 7.6), (0, 0), shade(robe, 0.84), accent=trim, rotation=(-22.0, 0.0, 0.0), origin=(0.0, 34.4, 4.6), pattern="woven"),
         ])
 
     head = BoneSpec(
@@ -2242,6 +2324,32 @@ def make_illager_bones(variant: str) -> list[BoneSpec]:
             BoneSpec("cloak", origin=(0.0, 22.8, 3.1), cubes=[CubeSpec("coat_tails", (-4.5, 5.4, 2.9), (4.5, 23.0, 3.9), (0, 0), (46, 58, 70, 255), accent=(118, 144, 156, 255), pattern="woven")]),
             BoneSpec("pouch", origin=(-4.2, 13.0, 0.0), cubes=[CubeSpec("hip_satchel", (-5.4, 9.6, -1.5), (-3.8, 13.4, 1.5), (0, 0), (86, 58, 40, 255), accent=(178, 184, 192, 255), pattern="leather")]),
         ])
+    elif variant == "illusioner":
+        body_cubes.extend([
+            CubeSpec("arcane_cowl", (-5.0, 21.6, -3.5), (5.0, 24.4, 3.8), (0, 0), shade(robe, 0.88), accent=trim, pattern="woven"),
+            CubeSpec("sapphire_stole", (-2.5, 8.8, -3.45), (2.5, 23.6, -2.95), (0, 0), (52, 92, 164, 255), accent=trim, pattern="woven"),
+        ])
+        body_children.extend([
+            BoneSpec("cloak", origin=(0.0, 23.0, 3.2), cubes=[CubeSpec("illusioner_cloak", (-4.7, 5.2, 3.0), (4.7, 23.2, 4.1), (0, 0), shade(robe, 0.84), accent=trim, pattern="woven")]),
+            BoneSpec(
+                "backpack",
+                origin=(0.0, 18.0, 4.5),
+                cubes=[
+                    CubeSpec("bow_quiver", (-2.0, 12.6, 3.6), (2.0, 22.0, 6.2), (0, 0), (88, 60, 44, 255), accent=trim, rotation=(0.0, 0.0, -22.0), origin=(0.0, 17.5, 4.9), pattern="leather"),
+                    CubeSpec("fletch_1", (-1.1, 21.8, 4.1), (-0.2, 24.8, 5.0), (0, 0), (218, 242, 255, 255), accent=(72, 172, 244, 255), rotation=(0.0, 0.0, -22.0), origin=(0.0, 17.5, 4.9), pattern="stripe"),
+                    CubeSpec("fletch_2", (0.2, 21.8, 4.6), (1.1, 25.0, 5.5), (0, 0), (218, 242, 255, 255), accent=(232, 192, 74, 255), rotation=(0.0, 0.0, -22.0), origin=(0.0, 17.5, 4.9), pattern="stripe"),
+                ],
+            ),
+            BoneSpec(
+                "emissive_runes",
+                origin=(0.0, 21.8, -3.65),
+                emissive=True,
+                cubes=[
+                    CubeSpec("rune_chest", (-1.1, 20.8, -4.0), (1.1, 22.8, -3.35), (0, 0), (0, 0, 0, 0), emissive_color=(110, 228, 255, 255)),
+                    CubeSpec("rune_hem", (-1.0, 10.2, -3.85), (1.0, 11.8, -3.3), (0, 0), (0, 0, 0, 0), emissive_color=(110, 228, 255, 255)),
+                ],
+            ),
+        ])
     else:  # evoker
         body_cubes.extend([
             CubeSpec("sorcerer_collar_back", (-5.0, 22.4, 2.0), (5.0, 28.4, 4.2), (0, 0), (34, 34, 44, 255), accent=trim, pattern="woven"),
@@ -2276,12 +2384,13 @@ def make_illager_bones(variant: str) -> list[BoneSpec]:
     )
     right_arm_children: list[BoneSpec] = []
     left_arm_children: list[BoneSpec] = []
-    if variant == "evoker":
+    if variant in ("evoker", "illusioner"):
+        cuff_col = (110, 228, 255, 255) if variant == "illusioner" else (102, 252, 168, 255)
         right_arm_children.append(
-            BoneSpec("emissive_cuff_r", origin=(6.0, 13.5, 0.0), emissive=True, cubes=[CubeSpec("cuff_glow_r", (3.85, 13.0, -2.15), (8.15, 14.6, 2.15), (0, 0), (0, 0, 0, 0), emissive_color=(102, 252, 168, 255))])
+            BoneSpec("emissive_cuff_r", origin=(6.0, 13.5, 0.0), emissive=True, cubes=[CubeSpec("cuff_glow_r", (3.85, 13.0, -2.15), (8.15, 14.6, 2.15), (0, 0), (0, 0, 0, 0), emissive_color=cuff_col)])
         )
         left_arm_children.append(
-            BoneSpec("emissive_cuff_l", origin=(-6.0, 13.5, 0.0), emissive=True, cubes=[CubeSpec("cuff_glow_l", (-8.15, 13.0, -2.15), (-3.85, 14.6, 2.15), (0, 0), (0, 0, 0, 0), emissive_color=(102, 252, 168, 255))])
+            BoneSpec("emissive_cuff_l", origin=(-6.0, 13.5, 0.0), emissive=True, cubes=[CubeSpec("cuff_glow_l", (-8.15, 13.0, -2.15), (-3.85, 14.6, 2.15), (0, 0), (0, 0, 0, 0), emissive_color=cuff_col)])
         )
 
     right_arm = BoneSpec(
@@ -2402,6 +2511,278 @@ def make_snow_golem_bones(
         children=[upper_body],
     )
     return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[lower_body])]
+
+
+# ---------------------------------------------------------------------------
+# 8. V3 MOBS: RAVAGER, VEX, ALLAY (+ ILLUSIONER ABOVE)
+# ---------------------------------------------------------------------------
+
+def make_ravager_bones(
+    hide: RGBA = (98, 98, 102, 255),
+    armor: RGBA = (68, 72, 78, 255),
+    saddle_col: RGBA = (128, 42, 46, 255),
+    brass: RGBA = (214, 174, 72, 255),
+    horn_col: RGBA = (212, 202, 178, 255),
+    eye_glow: RGBA = (255, 132, 54, 255),
+) -> list[BoneSpec]:
+    mouth = BoneSpec(
+        "mouth",
+        origin=(0.0, 19.5, -20.0),
+        cubes=[
+            CubeSpec("jaw", (-7.6, 15.2, -31.2), (7.6, 19.8, -18.0), (0, 0), shade(hide, 0.84), pattern="metal"),
+            CubeSpec("tusk_r", (4.6, 19.2, -31.8), (6.8, 23.0, -29.6), (0, 0), horn_col, accent=armor, rotation=(-14.0, 0.0, -8.0), origin=(5.7, 19.4, -30.7), pattern="horn"),
+            CubeSpec("tusk_l", (-6.8, 19.2, -31.8), (-4.6, 23.0, -29.6), (0, 0), horn_col, accent=armor, rotation=(-14.0, 0.0, 8.0), origin=(-5.7, 19.4, -30.7), pattern="horn"),
+        ],
+    )
+
+    head = BoneSpec(
+        "head",
+        origin=(0.0, 24.0, -19.0),
+        cubes=[
+            CubeSpec("skull", (-8.0, 19.4, -31.0), (8.0, 33.4, -17.0), (0, 0), hide, pattern="face_ravager"),
+            CubeSpec("helm_crown", (-8.4, 29.2, -31.5), (8.4, 34.0, -16.6), (0, 0), armor, pattern="metal"),
+            CubeSpec("helm_brow", (-8.6, 27.6, -32.0), (8.6, 29.6, -29.4), (0, 0), shade(armor, 0.90), pattern="metal"),
+            CubeSpec("nose", (-2.2, 18.2, -34.4), (2.2, 24.2, -30.6), (0, 0), shade(hide, 0.92), pattern="nose"),
+            CubeSpec("nose_ring", (-2.7, 16.4, -34.8), (2.7, 18.4, -33.2), (0, 0), brass, pattern="metal"),
+        ],
+        children=[
+            mouth,
+            BoneSpec(
+                "horn_right",
+                origin=(8.2, 28.4, -23.5),
+                rotation=(46.0, 0.0, -14.0),
+                cubes=[
+                    CubeSpec("horn_r_base", (7.6, 27.2, -25.4), (11.2, 35.4, -21.6), (0, 0), horn_col, accent=armor, pattern="horn"),
+                    CubeSpec("horn_r_tip", (8.1, 34.8, -24.8), (10.7, 39.8, -22.2), (0, 0), shade(horn_col, 0.86), accent=armor, rotation=(-26.0, 0.0, 8.0), origin=(9.4, 35.0, -23.5), pattern="horn"),
+                ],
+            ),
+            BoneSpec(
+                "horn_left",
+                origin=(-8.2, 28.4, -23.5),
+                rotation=(46.0, 0.0, 14.0),
+                cubes=[
+                    CubeSpec("horn_l_base", (-11.2, 27.2, -25.4), (-7.6, 35.4, -21.6), (0, 0), horn_col, accent=armor, pattern="horn"),
+                    CubeSpec("horn_l_tip", (-10.7, 34.8, -24.8), (-8.1, 39.8, -22.2), (0, 0), shade(horn_col, 0.86), accent=armor, rotation=(-26.0, 0.0, -8.0), origin=(-9.4, 35.0, -23.5), pattern="horn"),
+                ],
+            ),
+            BoneSpec("right_eyelid", origin=(4.6, 27.4, -31.10), cubes=[CubeSpec("eyelid_r", (3.0, 25.4, -31.28), (6.2, 27.4, -31.02), (0, 0), armor, pattern="eyelid")]),
+            BoneSpec("left_eyelid", origin=(-4.6, 27.4, -31.10), cubes=[CubeSpec("eyelid_l", (-6.2, 25.4, -31.28), (-3.0, 27.4, -31.02), (0, 0), armor, pattern="eyelid")]),
+            BoneSpec("right_pupil", origin=(4.6, 26.4, -31.06), cubes=[CubeSpec("pupil_r", (3.8, 25.7, -31.20), (5.4, 27.1, -31.01), (0, 0), (196, 58, 38, 255), pattern="pupil")]),
+            BoneSpec("left_pupil", origin=(-4.6, 26.4, -31.06), cubes=[CubeSpec("pupil_l", (-5.4, 25.7, -31.20), (-3.8, 27.1, -31.01), (0, 0), (196, 58, 38, 255), pattern="pupil")]),
+            BoneSpec("right_eyebrow", origin=(4.6, 28.0, -31.28), cubes=[CubeSpec("brow_r", (2.6, 27.4, -32.2), (6.8, 29.0, -30.9), (0, 0), armor, pattern="metal")]),
+            BoneSpec("left_eyebrow", origin=(-4.6, 28.0, -31.28), cubes=[CubeSpec("brow_l", (-6.8, 27.4, -32.2), (-2.6, 29.0, -30.9), (0, 0), armor, pattern="metal")]),
+            BoneSpec(
+                "emissive_eyes",
+                origin=(0.0, 26.4, -31.12),
+                emissive=True,
+                cubes=[
+                    CubeSpec("emissive_eye_r", (3.6, 25.7, -31.24), (5.6, 27.1, -31.05), (0, 0), (0, 0, 0, 0), emissive_color=eye_glow),
+                    CubeSpec("emissive_eye_l", (-5.6, 25.7, -31.24), (-3.6, 27.1, -31.05), (0, 0), (0, 0, 0, 0), emissive_color=eye_glow),
+                ],
+            ),
+        ],
+    )
+
+    neck = BoneSpec(
+        "neck",
+        origin=(0.0, 24.0, -12.0),
+        cubes=[
+            CubeSpec("neck_col", (-5.5, 20.0, -21.0), (5.5, 29.2, -11.0), (0, 0), shade(hide, 0.90), pattern="golem_plate"),
+            CubeSpec("neck_collar", (-6.2, 20.8, -16.4), (6.2, 29.8, -12.2), (0, 0), armor, accent=brass, pattern="metal"),
+        ],
+        children=[head],
+    )
+
+    tail = BoneSpec("tail", origin=(0.0, 22.0, 14.0), cubes=[CubeSpec("tail_stub", (-1.8, 17.0, 13.5), (1.8, 23.0, 17.5), (0, 0), shade(hide, 0.84), pattern="fur")])
+
+    body = BoneSpec(
+        "body",
+        origin=(0.0, 18.0, 0.0),
+        cubes=[
+            CubeSpec("torso_front", (-9.0, 17.0, -14.0), (9.0, 32.0, 2.0), (0, 0), hide, pattern="golem_plate"),
+            CubeSpec("torso_back", (-7.5, 16.0, 2.0), (7.5, 29.0, 14.0), (0, 0), shade(hide, 0.92), accent=armor, pattern="leather"),
+            CubeSpec("saddle", (-9.4, 29.6, -11.0), (9.4, 33.4, 3.0), (0, 0), saddle_col, accent=brass, pattern="woven"),
+            CubeSpec("pauldron_r", (8.2, 22.4, -12.6), (11.2, 31.4, -1.6), (0, 0), armor, pattern="metal"),
+            CubeSpec("pauldron_l", (-11.2, 22.4, -12.6), (-8.2, 31.4, -1.6), (0, 0), armor, pattern="metal"),
+        ],
+        children=[neck, tail],
+    )
+
+    legs = [
+        BoneSpec(
+            "right_front_leg",
+            origin=(6.5, 18.0, -8.5),
+            cubes=[
+                CubeSpec("leg_rf", (3.5, 0.0, -11.5), (9.5, 18.5, -5.5), (0, 0), hide, pattern="hoof"),
+                CubeSpec("greave_rf", (3.1, 4.0, -11.9), (9.9, 12.2, -5.1), (0, 0), armor, pattern="metal"),
+            ],
+        ),
+        BoneSpec(
+            "left_front_leg",
+            origin=(-6.5, 18.0, -8.5),
+            cubes=[
+                CubeSpec("leg_lf", (-9.5, 0.0, -11.5), (-3.5, 18.5, -5.5), (0, 0), hide, pattern="hoof"),
+                CubeSpec("greave_lf", (-9.9, 4.0, -11.9), (-3.1, 12.2, -5.1), (0, 0), armor, pattern="metal"),
+            ],
+        ),
+        BoneSpec(
+            "right_hind_leg",
+            origin=(5.5, 17.0, 8.5),
+            cubes=[
+                CubeSpec("leg_rh", (2.5, 0.0, 5.5), (8.5, 17.5, 11.5), (0, 0), shade(hide, 0.94), pattern="hoof"),
+                CubeSpec("greave_rh", (2.1, 3.8, 5.1), (8.9, 11.0, 11.9), (0, 0), armor, pattern="metal"),
+            ],
+        ),
+        BoneSpec(
+            "left_hind_leg",
+            origin=(-5.5, 17.0, 8.5),
+            cubes=[
+                CubeSpec("leg_lh", (-8.5, 0.0, 5.5), (-2.5, 17.5, 11.5), (0, 0), shade(hide, 0.94), pattern="hoof"),
+                CubeSpec("greave_lh", (-8.9, 3.8, 5.1), (-2.1, 11.0, 11.9), (0, 0), armor, pattern="metal"),
+            ],
+        ),
+    ]
+    return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[body, *legs])]
+
+
+def make_vex_bones(
+    skin: RGBA = (124, 138, 152, 255),
+    tunic: RGBA = (66, 78, 96, 255),
+    wing_col: RGBA = (138, 158, 178, 255),
+    eye_col: RGBA = (118, 224, 248, 255),
+) -> list[BoneSpec]:
+    head = BoneSpec(
+        "head",
+        origin=(0.0, 9.5, 0.0),
+        cubes=[CubeSpec("head", (-2.8, 9.5, -2.8), (2.8, 15.1, 2.8), (0, 0), skin, pattern="face_vex")],
+        children=[
+            BoneSpec("right_eyelid", origin=(1.4, 13.0, -2.88), cubes=[CubeSpec("eyelid_r", (0.6, 11.4, -3.02), (2.2, 13.0, -2.82), (0, 0), shade(skin, 0.86), pattern="eyelid")]),
+            BoneSpec("left_eyelid", origin=(-1.4, 13.0, -2.88), cubes=[CubeSpec("eyelid_l", (-2.2, 11.4, -3.02), (-0.6, 13.0, -2.82), (0, 0), shade(skin, 0.86), pattern="eyelid")]),
+            BoneSpec("right_pupil", origin=(1.4, 12.2, -2.85), cubes=[CubeSpec("pupil_r", (0.9, 11.6, -2.96), (1.9, 12.8, -2.81), (0, 0), eye_col, pattern="pupil")]),
+            BoneSpec("left_pupil", origin=(-1.4, 12.2, -2.85), cubes=[CubeSpec("pupil_l", (-1.9, 11.6, -2.96), (-0.9, 12.8, -2.81), (0, 0), eye_col, pattern="pupil")]),
+            BoneSpec("right_eyebrow", origin=(1.4, 13.5, -2.94), cubes=[CubeSpec("brow_r", (0.4, 13.2, -3.18), (2.5, 13.9, -2.82), (0, 0), (42, 48, 58, 255), pattern="brow")]),
+            BoneSpec("left_eyebrow", origin=(-1.4, 13.5, -2.94), cubes=[CubeSpec("brow_l", (-2.5, 13.2, -3.18), (-0.4, 13.9, -2.82), (0, 0), (42, 48, 58, 255), pattern="brow")]),
+            BoneSpec(
+                "emissive_eyes",
+                origin=(0.0, 12.2, -2.90),
+                emissive=True,
+                cubes=[
+                    CubeSpec("emissive_eye_r", (0.8, 11.6, -3.00), (2.0, 12.8, -2.84), (0, 0), (0, 0, 0, 0), emissive_color=eye_col),
+                    CubeSpec("emissive_eye_l", (-2.0, 11.6, -3.00), (-0.8, 12.8, -2.84), (0, 0), (0, 0, 0, 0), emissive_color=eye_col),
+                ],
+            ),
+        ],
+    )
+
+    right_wing = BoneSpec(
+        "right_wing",
+        origin=(1.0, 8.8, 1.5),
+        rotation=(0.0, -28.0, 10.0),
+        cubes=[
+            CubeSpec("wing_r", (1.0, 6.8, 1.4), (8.6, 10.6, 2.0), (0, 0), wing_col, accent=eye_col, pattern="wing"),
+            CubeSpec("wing_r_low", (1.0, 4.4, 1.45), (6.0, 7.0, 1.95), (0, 0), shade(wing_col, 0.86), accent=eye_col, pattern="wing"),
+        ],
+    )
+    left_wing = BoneSpec(
+        "left_wing",
+        origin=(-1.0, 8.8, 1.5),
+        rotation=(0.0, 28.0, -10.0),
+        cubes=[
+            CubeSpec("wing_l", (-8.6, 6.8, 1.4), (-1.0, 10.6, 2.0), (0, 0), wing_col, accent=eye_col, pattern="wing"),
+            CubeSpec("wing_l_low", (-6.0, 4.4, 1.45), (-1.0, 7.0, 1.95), (0, 0), shade(wing_col, 0.86), accent=eye_col, pattern="wing"),
+        ],
+    )
+    right_arm = BoneSpec("right_arm", origin=(2.4, 9.0, 0.0), cubes=[CubeSpec("arm_r", (2.0, 4.6, -0.8), (3.6, 9.4, 0.8), (0, 0), skin, accent=tunic, pattern="sleeve")])
+    left_arm = BoneSpec("left_arm", origin=(-2.4, 9.0, 0.0), cubes=[CubeSpec("arm_l", (-3.6, 4.6, -0.8), (-2.0, 9.4, 0.8), (0, 0), skin, accent=tunic, pattern="sleeve")])
+
+    body = BoneSpec(
+        "body",
+        origin=(0.0, 6.0, 0.0),
+        cubes=[
+            CubeSpec("torso", (-2.2, 4.6, -1.5), (2.2, 9.6, 1.5), (0, 0), tunic, accent=wing_col, pattern="woven"),
+            CubeSpec("spirit_tail", (-1.8, 2.0, -1.15), (1.8, 5.0, 1.15), (0, 0), shade(tunic, 0.84), accent=shade(tunic, 0.64), rotation=(14.0, 0.0, 0.0), origin=(0.0, 4.8, 0.0), pattern="stripe"),
+        ],
+        children=[head, right_arm, left_arm, right_wing, left_wing],
+    )
+    return [BoneSpec("root", origin=(0.0, 4.0, 0.0), children=[body])]
+
+
+def make_allay_bones(
+    aqua: RGBA = (94, 214, 242, 255),
+    deep_aqua: RGBA = (52, 162, 214, 255),
+    glow: RGBA = (176, 248, 255, 255),
+) -> list[BoneSpec]:
+    head = BoneSpec(
+        "head",
+        origin=(0.0, 9.2, 0.0),
+        cubes=[
+            CubeSpec("head", (-2.8, 9.2, -2.8), (2.8, 14.8, 2.8), (0, 0), aqua, pattern="face_allay"),
+            CubeSpec("hair_crest", (-3.0, 14.2, -2.6), (3.0, 15.6, 3.0), (0, 0), shade(aqua, 1.08), accent=glow, pattern="woven"),
+            CubeSpec("hair_wisp", (-1.5, 11.4, 2.6), (1.5, 15.0, 4.4), (0, 0), deep_aqua, accent=glow, rotation=(-18.0, 0.0, 0.0), origin=(0.0, 14.4, 2.8), pattern="wing"),
+        ],
+        children=[
+            BoneSpec("right_eyelid", origin=(1.4, 12.7, -2.88), cubes=[CubeSpec("eyelid_r", (0.6, 11.1, -3.02), (2.2, 12.7, -2.82), (0, 0), shade(aqua, 0.90), pattern="eyelid")]),
+            BoneSpec("left_eyelid", origin=(-1.4, 12.7, -2.88), cubes=[CubeSpec("eyelid_l", (-2.2, 11.1, -3.02), (-0.6, 12.7, -2.82), (0, 0), shade(aqua, 0.90), pattern="eyelid")]),
+            BoneSpec("right_pupil", origin=(1.4, 11.9, -2.85), cubes=[CubeSpec("pupil_r", (0.9, 11.2, -2.96), (1.9, 12.6, -2.81), (0, 0), (24, 96, 148, 255), pattern="pupil")]),
+            BoneSpec("left_pupil", origin=(-1.4, 11.9, -2.85), cubes=[CubeSpec("pupil_l", (-1.9, 11.2, -2.96), (-0.9, 12.6, -2.81), (0, 0), (24, 96, 148, 255), pattern="pupil")]),
+            BoneSpec("right_eyebrow", origin=(1.4, 13.2, -2.92), cubes=[CubeSpec("brow_r", (0.6, 13.0, -3.10), (2.2, 13.5, -2.82), (0, 0), deep_aqua, pattern="brow")]),
+            BoneSpec("left_eyebrow", origin=(-1.4, 13.2, -2.92), cubes=[CubeSpec("brow_l", (-2.2, 13.0, -3.10), (-0.6, 13.5, -2.82), (0, 0), deep_aqua, pattern="brow")]),
+            BoneSpec(
+                "emissive_eyes",
+                origin=(0.0, 11.9, -2.90),
+                emissive=True,
+                cubes=[
+                    CubeSpec("emissive_eye_r", (0.9, 11.4, -3.00), (1.9, 12.5, -2.84), (0, 0), (0, 0, 0, 0), emissive_color=glow),
+                    CubeSpec("emissive_eye_l", (-1.9, 11.4, -3.00), (-0.9, 12.5, -2.84), (0, 0), (0, 0, 0, 0), emissive_color=glow),
+                ],
+            ),
+        ],
+    )
+
+    right_wing = BoneSpec(
+        "right_wing",
+        origin=(1.0, 8.6, 1.4),
+        rotation=(0.0, -26.0, 12.0),
+        cubes=[
+            CubeSpec("wing_r", (1.0, 6.8, 1.3), (8.8, 10.6, 1.9), (0, 0), aqua, accent=glow, pattern="wing"),
+            CubeSpec("wing_r_low", (1.0, 4.4, 1.35), (6.2, 7.0, 1.85), (0, 0), deep_aqua, accent=glow, pattern="wing"),
+        ],
+        children=[
+            BoneSpec("emissive_wing_r", origin=(4.8, 9.8, 1.6), emissive=True, cubes=[CubeSpec("wing_glow_r", (2.0, 9.6, 1.25), (8.6, 10.5, 1.95), (0, 0), (0, 0, 0, 0), emissive_color=glow)]),
+        ],
+    )
+    left_wing = BoneSpec(
+        "left_wing",
+        origin=(-1.0, 8.6, 1.4),
+        rotation=(0.0, 26.0, -12.0),
+        cubes=[
+            CubeSpec("wing_l", (-8.8, 6.8, 1.3), (-1.0, 10.6, 1.9), (0, 0), aqua, accent=glow, pattern="wing"),
+            CubeSpec("wing_l_low", (-6.2, 4.4, 1.35), (-1.0, 7.0, 1.85), (0, 0), deep_aqua, accent=glow, pattern="wing"),
+        ],
+        children=[
+            BoneSpec("emissive_wing_l", origin=(-4.8, 9.8, 1.6), emissive=True, cubes=[CubeSpec("wing_glow_l", (-8.6, 9.6, 1.25), (-2.0, 10.5, 1.95), (0, 0), (0, 0, 0, 0), emissive_color=glow)]),
+        ],
+    )
+    right_arm = BoneSpec("right_arm", origin=(2.2, 8.8, 0.0), cubes=[CubeSpec("arm_r", (1.8, 4.8, -0.7), (3.3, 9.1, 0.7), (0, 0), aqua, accent=glow, pattern="sleeve")])
+    left_arm = BoneSpec("left_arm", origin=(-2.2, 8.8, 0.0), cubes=[CubeSpec("arm_l", (-3.3, 4.8, -0.7), (-1.8, 9.1, 0.7), (0, 0), aqua, accent=glow, pattern="sleeve")])
+
+    body = BoneSpec(
+        "body",
+        origin=(0.0, 6.0, 0.0),
+        cubes=[
+            CubeSpec("torso", (-2.0, 4.6, -1.4), (2.0, 9.3, 1.4), (0, 0), deep_aqua, accent=glow, pattern="woven"),
+            CubeSpec("spirit_tail", (-1.6, 2.2, -1.1), (1.6, 4.9, 1.1), (0, 0), shade(deep_aqua, 0.88), accent=glow, rotation=(12.0, 0.0, 0.0), origin=(0.0, 4.7, 0.0), pattern="stripe"),
+        ],
+        children=[
+            head,
+            right_arm,
+            left_arm,
+            right_wing,
+            left_wing,
+            BoneSpec("emissive_core", origin=(0.0, 7.0, -1.45), emissive=True, cubes=[CubeSpec("heart_gem", (-0.8, 6.2, -1.65), (0.8, 7.8, -1.25), (0, 0), (0, 0, 0, 0), emissive_color=glow)]),
+        ],
+    )
+    return [BoneSpec("root", origin=(0.0, 4.0, 0.0), children=[body])]
 
 
 def generate_mod_icon() -> None:
@@ -2814,7 +3195,7 @@ def generate_all() -> tuple[int, int]:
     save_png("witch/default_emissive.png", render_texture(128, 128, witch_cubes, emissive_only=True))
     tex_count += 2
 
-    for illager_id, has_em in [("pillager", False), ("vindicator", False), ("evoker", True)]:
+    for illager_id, has_em in [("pillager", False), ("vindicator", False), ("evoker", True), ("illusioner", True)]:
         il_bones = make_illager_bones(illager_id)
         il_cubes = auto_pack_uvs(il_bones, 128, 128)
         save_bbmodel(f"{illager_id}/default.bbmodel", build_bbmodel_dict(f"{illager_id}_default", 128, 128, il_bones, {"mob": illager_id}))
@@ -2852,6 +3233,80 @@ def generate_all() -> tuple[int, int]:
         if c.emissive_color is not None:
             c.emissive_color = (122, 246, 255, 255)
     save_png("snow_golem/biome/ice_caves_emissive.png", render_texture(128, 128, sg_cubes, emissive_only=True))
+    tex_count += 2
+
+    # --- 8b. V3 Raid & Spirit Mobs: Ravager, Vex, Allay (+ Illusioner above) ---
+    rav_bones = make_ravager_bones()
+    rav_cubes = auto_pack_uvs(rav_bones, 256, 128)
+    save_bbmodel("ravager/default.bbmodel", build_bbmodel_dict("ravager_default", 256, 128, rav_bones, {"mob": "ravager"}))
+    bb_count += 1
+    save_png("ravager/default.png", render_texture(256, 128, rav_cubes))
+    save_png("ravager/default_emissive.png", render_texture(256, 128, rav_cubes, emissive_only=True))
+    tex_count += 2
+
+    rav_ice_ov = {
+        "torso_front": (122, 146, 166, 255),
+        "torso_back": (112, 136, 156, 255),
+        "skull": (124, 148, 168, 255),
+        "neck_col": (114, 138, 158, 255),
+        "jaw": (106, 128, 148, 255),
+        "saddle": (54, 114, 162, 255),
+        "helm_crown": (88, 118, 142, 255),
+        "helm_brow": (80, 108, 134, 255),
+        "pauldron_r": (88, 118, 142, 255),
+        "pauldron_l": (88, 118, 142, 255),
+        "leg_rf": (116, 140, 160, 255),
+        "leg_lf": (116, 140, 160, 255),
+        "leg_rh": (112, 136, 156, 255),
+        "leg_lh": (112, 136, 156, 255),
+    }
+    rav_ice_ac = {"saddle": (204, 240, 254, 255)}
+    save_png("ravager/biome/ice_caves.png", render_texture(256, 128, rav_cubes, rav_ice_ov, rav_ice_ac))
+    for c in rav_cubes:
+        if c.emissive_color is not None:
+            c.emissive_color = (122, 246, 255, 255)
+    save_png("ravager/biome/ice_caves_emissive.png", render_texture(256, 128, rav_cubes, emissive_only=True))
+    tex_count += 2
+
+    vex_bones = make_vex_bones()
+    vex_cubes = auto_pack_uvs(vex_bones, 64, 64)
+    save_bbmodel("vex/default.bbmodel", build_bbmodel_dict("vex_default", 64, 64, vex_bones, {"mob": "vex"}))
+    bb_count += 1
+    save_png("vex/default.png", render_texture(64, 64, vex_cubes))
+    save_png("vex/default_emissive.png", render_texture(64, 64, vex_cubes, emissive_only=True))
+    tex_count += 2
+
+    vex_chg_ov = {
+        "head": (152, 118, 122, 255),
+        "torso": (108, 44, 52, 255),
+        "spirit_tail": (92, 36, 44, 255),
+        "wing_r": (176, 86, 92, 255),
+        "wing_r_low": (148, 66, 74, 255),
+        "wing_l": (176, 86, 92, 255),
+        "wing_l_low": (148, 66, 74, 255),
+        "pupil_r": (246, 62, 54, 255),
+        "pupil_l": (246, 62, 54, 255),
+    }
+    vex_chg_ac = {
+        "wing_r": (255, 92, 76, 255),
+        "wing_r_low": (232, 74, 64, 255),
+        "wing_l": (255, 92, 76, 255),
+        "wing_l_low": (232, 74, 64, 255),
+        "spirit_tail": (68, 26, 32, 255),
+    }
+    save_png("vex/charging.png", render_texture(64, 64, vex_cubes, vex_chg_ov, vex_chg_ac))
+    for c in vex_cubes:
+        if c.emissive_color is not None:
+            c.emissive_color = (255, 76, 62, 255)
+    save_png("vex/charging_emissive.png", render_texture(64, 64, vex_cubes, emissive_only=True))
+    tex_count += 2
+
+    allay_bones = make_allay_bones()
+    allay_cubes = auto_pack_uvs(allay_bones, 64, 64)
+    save_bbmodel("allay/default.bbmodel", build_bbmodel_dict("allay_default", 64, 64, allay_bones, {"mob": "allay"}))
+    bb_count += 1
+    save_png("allay/default.png", render_texture(64, 64, allay_cubes))
+    save_png("allay/default_emissive.png", render_texture(64, 64, allay_cubes, emissive_only=True))
     tex_count += 2
 
     # --- 9. Clean-room Mod Icon ---

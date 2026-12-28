@@ -8,6 +8,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.monster.Ravager;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +22,7 @@ import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.monster.illager.Evoker;
+import net.minecraft.world.entity.monster.illager.Illusioner;
 import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
 import net.minecraft.world.entity.monster.illager.Vindicator;
@@ -39,6 +43,7 @@ import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.monster.Evoker;
+import net.minecraft.world.entity.monster.Illusioner;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.SpellcasterIllager;
 import net.minecraft.world.entity.monster.Vindicator;
@@ -167,6 +172,24 @@ public final class VillagePeopleStateExtractor {
         if (entity instanceof SnowGolem snowGolem) {
             vp.hasPumpkin = snowGolem.hasPumpkin();
         }
+        if (entity instanceof Ravager ravager) {
+            int atk = ravager.getAttackTick();
+            int stun = ravager.getStunnedTick();
+            int roar = ravager.getRoarTick();
+            vp.ravagerAttackTick = atk > 0 ? Math.max(0.0F, atk - partialTick) : 0.0F;
+            vp.ravagerStunnedTick = stun > 0 ? Math.max(0.0F, stun - partialTick) : 0.0F;
+            vp.ravagerRoarTick = roar > 0 ? Math.max(0.0F, roar - partialTick) : 0.0F;
+        }
+        if (entity instanceof Vex vex) {
+            vp.vexCharging = vex.isCharging();
+        }
+        if (entity instanceof Allay allay) {
+            vp.allayDancing = allay.isDancing();
+            vp.allaySpinning = allay.isSpinning();
+            vp.allaySpinningProgress = allay.getSpinningProgress(partialTick);
+            vp.allayHoldingProgress = allay.getHoldingItemAnimationProgress(partialTick);
+            vp.holdingItem = allay.hasItemInHand();
+        }
 
         extractBiome(entity, vp);
         extractVillagerFields(entity, vp);
@@ -201,8 +224,20 @@ public final class VillagePeopleStateExtractor {
         if (entity instanceof Evoker) {
             return VillagePeopleState.MobKind.EVOKER;
         }
+        if (entity instanceof Illusioner) {
+            return VillagePeopleState.MobKind.ILLUSIONER;
+        }
         if (entity instanceof SnowGolem) {
             return VillagePeopleState.MobKind.SNOW_GOLEM;
+        }
+        if (entity instanceof Ravager) {
+            return VillagePeopleState.MobKind.RAVAGER;
+        }
+        if (entity instanceof Vex) {
+            return VillagePeopleState.MobKind.VEX;
+        }
+        if (entity instanceof Allay) {
+            return VillagePeopleState.MobKind.ALLAY;
         }
         return VillagePeopleState.MobKind.NONE;
     }

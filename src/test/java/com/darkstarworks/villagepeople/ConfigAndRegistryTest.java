@@ -45,6 +45,10 @@ class ConfigAndRegistryTest {
         created.enableZombieVillagerEmissiveEyes = false;
         created.enableWitch = false;
         created.enableSnowGolem = false;
+        created.enableRavager = false;
+        created.enableVex = false;
+        created.enableAllay = false;
+        created.enableIllusioner = false;
         created.enableDebugLogging = true;
         created.saveQuietly(cfgFile);
 
@@ -55,6 +59,10 @@ class ConfigAndRegistryTest {
         assertFalse(reloaded.enableZombieVillagerEmissiveEyes);
         assertFalse(reloaded.enableWitch);
         assertFalse(reloaded.enableSnowGolem);
+        assertFalse(reloaded.enableRavager);
+        assertFalse(reloaded.enableVex);
+        assertFalse(reloaded.enableAllay);
+        assertFalse(reloaded.enableIllusioner);
         assertTrue(reloaded.enablePillager);
         assertTrue(reloaded.enableDebugLogging);
         assertTrue(reloaded.enableIronGolem);
@@ -67,6 +75,10 @@ class ConfigAndRegistryTest {
         assertTrue(reloaded.enableZombieVillagerEmissiveEyes);
         assertTrue(reloaded.enableWitch);
         assertTrue(reloaded.enableSnowGolem);
+        assertTrue(reloaded.enableRavager);
+        assertTrue(reloaded.enableVex);
+        assertTrue(reloaded.enableAllay);
+        assertTrue(reloaded.enableIllusioner);
         assertFalse(reloaded.enableDebugLogging);
 
         // Corrupted JSON falls back cleanly to defaults without throwing
@@ -143,6 +155,8 @@ class ConfigAndRegistryTest {
                     "screen.villagepeople.config.title",
                     "screen.villagepeople.config.subtitle",
                     "tab.villagepeople.mobs",
+                    "tab.villagepeople.friendly",
+                    "tab.villagepeople.raiders",
                     "tab.villagepeople.features",
                     "option.villagepeople.villagers",
                     "option.villagepeople.villagers.tooltip",
@@ -154,7 +168,15 @@ class ConfigAndRegistryTest {
                     "option.villagepeople.pillager",
                     "option.villagepeople.vindicator",
                     "option.villagepeople.evoker",
+                    "option.villagepeople.illusioner",
+                    "option.villagepeople.illusioner.tooltip",
                     "option.villagepeople.snow_golem",
+                    "option.villagepeople.ravager",
+                    "option.villagepeople.ravager.tooltip",
+                    "option.villagepeople.vex",
+                    "option.villagepeople.vex.tooltip",
+                    "option.villagepeople.allay",
+                    "option.villagepeople.allay.tooltip",
                     "option.villagepeople.profession_gear",
                     "option.villagepeople.level_badges",
                     "option.villagepeople.biome_variants",

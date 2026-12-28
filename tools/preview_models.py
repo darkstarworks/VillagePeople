@@ -271,7 +271,7 @@ def render_scene(
     return img
 
 
-def render_contact_sheet(out_dir: Path) -> tuple[Path, Path, Path, Path, Path]:
+def render_contact_sheet(out_dir: Path) -> tuple[Path, Path, Path, Path, Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     # Awake villagers hide eyelids (visible=false when blink=0)
     awake_hide = {"left_eyelid", "right_eyelid"}
@@ -521,15 +521,56 @@ def render_contact_sheet(out_dir: Path) -> tuple[Path, Path, Path, Path, Path]:
         sheet5.paste(card, ((idx % 4) * 240, (idx // 4) * 280))
     p5 = out_dir / "preview_v2_mobs.png"
     sheet5.save(p5)
-    return p1, p2, p3, p4, p5
+
+    # Sheet 6: v3 Raid & Spirit Mobs (Ravager, Ravager Ice Caves, Illusioner, Vex Calm/Charging, Allay)
+    cards_6 = [
+        render_scene(
+            [("ravager/default", "ravager/default.png", False), ("ravager/default", "ravager/default_emissive.png", True)],
+            scale=3.4, center_y=18.0, yaw_deg=-34.0, hide_bones=awake_hide, title="v3: Ravager (Armored)",
+        ),
+        render_scene(
+            [("ravager/default", "ravager/biome/ice_caves.png", False), ("ravager/default", "ravager/biome/ice_caves_emissive.png", True)],
+            scale=3.4, center_y=18.0, yaw_deg=-34.0, hide_bones=awake_hide, title="v3: Ravager (Ice Caves)",
+        ),
+        render_scene(
+            [("illusioner/default", "illusioner/default.png", False), ("illusioner/default", "illusioner/default_emissive.png", True)],
+            hide_bones=open_arms_hide, title="v3: Illusioner (Front)",
+        ),
+        render_scene(
+            [("illusioner/default", "illusioner/default.png", False), ("illusioner/default", "illusioner/default_emissive.png", True)],
+            yaw_deg=-145.0, hide_bones=open_arms_hide, title="v3: Illusioner (Back Quiver)",
+        ),
+        render_scene(
+            [("vex/default", "vex/default.png", False), ("vex/default", "vex/default_emissive.png", True)],
+            scale=9.8, center_y=9.0, yaw_deg=-28.0, hide_bones=awake_hide, title="v3: Vex (Calm)",
+        ),
+        render_scene(
+            [("vex/default", "vex/charging.png", False), ("vex/default", "vex/charging_emissive.png", True)],
+            scale=9.8, center_y=9.0, yaw_deg=-28.0, hide_bones=awake_hide, title="v3: Vex (Charging)",
+        ),
+        render_scene(
+            [("allay/default", "allay/default.png", False), ("allay/default", "allay/default_emissive.png", True)],
+            scale=9.8, center_y=9.0, yaw_deg=-28.0, hide_bones=awake_hide, title="v3: Allay (Front 3/4)",
+        ),
+        render_scene(
+            [("allay/default", "allay/default.png", False), ("allay/default", "allay/default_emissive.png", True)],
+            scale=9.8, center_y=9.0, yaw_deg=-152.0, hide_bones=awake_hide, title="v3: Allay (Wings Back)",
+        ),
+    ]
+    sheet6 = Image.new("RGBA", (240 * 4, 280 * 2), (20, 24, 32, 255))
+    for idx, card in enumerate(cards_6):
+        sheet6.paste(card, ((idx % 4) * 240, (idx // 4) * 280))
+    p6 = out_dir / "preview_v3_mobs.png"
+    sheet6.save(p6)
+    return p1, p2, p3, p4, p5, p6
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render 3D software previews of exported VillagePeople mob models.")
     parser.add_argument("-o", "--output", type=Path, default=Path("build/previews"), help="Output directory for preview PNGs")
     args = parser.parse_args()
-    p1, p2, p3, p4, p5 = render_contact_sheet(args.output)
-    print(f"Rendered previews: {p1}, {p2}, {p3}, {p4}, and {p5}")
+    p1, p2, p3, p4, p5, p6 = render_contact_sheet(args.output)
+    print(f"Rendered previews: {p1}, {p2}, {p3}, {p4}, {p5}, and {p6}")
     return 0
 
 

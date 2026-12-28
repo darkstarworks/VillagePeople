@@ -16,7 +16,11 @@ public final class VillagePeopleState {
         PILLAGER,
         VINDICATOR,
         EVOKER,
-        SNOW_GOLEM
+        SNOW_GOLEM,
+        RAVAGER,
+        VEX,
+        ALLAY,
+        ILLUSIONER
     }
 
     public enum IllagerArmPose {
@@ -56,6 +60,14 @@ public final class VillagePeopleState {
     public boolean holdingItem;
     public boolean castingSpell;
     public boolean hasPumpkin = true;
+    public float ravagerAttackTick;
+    public float ravagerStunnedTick;
+    public float ravagerRoarTick;
+    public boolean vexCharging;
+    public boolean allayDancing;
+    public boolean allaySpinning;
+    public float allaySpinningProgress;
+    public float allayHoldingProgress;
 
     public boolean sleeping;
     public boolean passenger;
@@ -101,6 +113,14 @@ public final class VillagePeopleState {
         this.holdingItem = false;
         this.castingSpell = false;
         this.hasPumpkin = true;
+        this.ravagerAttackTick = 0.0F;
+        this.ravagerStunnedTick = 0.0F;
+        this.ravagerRoarTick = 0.0F;
+        this.vexCharging = false;
+        this.allayDancing = false;
+        this.allaySpinning = false;
+        this.allaySpinningProgress = 0.0F;
+        this.allayHoldingProgress = 0.0F;
         this.sleeping = false;
         this.passenger = false;
         this.vehicleKind = VehicleKind.NONE;

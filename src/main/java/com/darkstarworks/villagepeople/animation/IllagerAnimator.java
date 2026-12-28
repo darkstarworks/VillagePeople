@@ -9,9 +9,9 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //?}
 
 /**
- * Clean-room procedural animator for v2 Illagers (Pillager, Vindicator, Evoker):
+ * Clean-room procedural animator for Illagers (Pillager, Vindicator, Evoker, Illusioner):
  * seamless switching between crossed calm arms and open dual combat/spellcasting arms,
- * crossbow charging/aiming, axe chopping, arcane channeling tremor, cloak/quiver physics,
+ * crossbow & bow aiming/charging, axe chopping, arcane channeling tremor, cloak/quiver physics,
  * seated boat/minecart folding, swimming kicks, and stern expressive faces.
  */
 public final class IllagerAnimator {
@@ -229,10 +229,18 @@ public final class IllagerAnimator {
             }
             case BOW_AND_ARROW -> {
                 float aimX = -1.55F + AnimationMath.clamp(headPitch, -0.75F, 0.75F);
-                rightArm.xRot += aimX;
-                rightArm.yRot += -0.15F + headYaw * 0.6F;
-                leftArm.xRot += aimX + 0.12F;
-                leftArm.yRot += 0.45F + headYaw * 0.6F;
+                float aimY = AnimationMath.clamp(headYaw, -0.85F, 0.85F) * 0.6F;
+                if (vp.mainArmRight) {
+                    rightArm.xRot += aimX;
+                    rightArm.yRot += -0.15F + aimY;
+                    leftArm.xRot += aimX + 0.12F;
+                    leftArm.yRot += 0.45F + aimY;
+                } else {
+                    leftArm.xRot += aimX;
+                    leftArm.yRot += 0.15F + aimY;
+                    rightArm.xRot += aimX + 0.12F;
+                    rightArm.yRot += -0.45F + aimY;
+                }
             }
             case CELEBRATING -> {
                 float cheer = AnimationMath.sin(age * 0.55F) * 0.35F;

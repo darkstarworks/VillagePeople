@@ -22,15 +22,18 @@ All source code, Blockbench geometry, textures, and procedural animation math in
   - Seated boat & minecart leg folding
   - Swimming flutter-kicks & buoyant bob
   - Breathing & speed-scaled forward walk lean
-  - Optional emissive `RenderTypes.eyes` layers (Iron Golem eyes, Zombie Villager eyes, Cleric & Evoker arcane runes, Witch potion vials, Snow Golem carved pumpkin glow, Wandering Trader & Trader Llama lanterns, `ice_caves` frost crystals)
-- **Mob Roster (v1 + v2)**:
+  - Optional emissive `RenderTypes.eyes` layers (Iron Golem eyes, Zombie Villager eyes, Ravager eyes, Vex normal/charging eyes, Allay eyes/wings/core, Cleric/Evoker/Illusioner arcane runes, Witch potion vials, Snow Golem carved pumpkin glow, Wandering Trader & Trader Llama lanterns, `ice_caves` frost crystals)
+- **Mob Roster (v1 + v2 + v3 — 14 Mob Types)**:
   1. **Adult & Baby Villagers** — articulated face/body + all **13 3D profession gear sets** (`armorer`, `butcher`, `cartographer`, `cleric`, `farmer`, `fisherman`, `fletcher`, `leatherworker`, `librarian`, `mason`, `shepherd`, `toolsmith`, `weaponsmith`), **Nitwit 3D green slouch coat**, **5-tier 3D profession level badges** (Stone → Iron → Gold → glowing Emerald → glowing Diamond), and 3D biome outfits across all 8 biomes (`plains`, `desert`, `jungle`, `savanna`, `snow`, `swamp`, `taiga`, `ice_caves`).
   2. **Adult & Baby Zombie Villagers** — shambling outstretched arm rig, curing shudder, optional emissive eyes, plus matching biome accents, 13 profession 3D gear sets + Nitwit coat, 5-tier level badges, held items, and full vanilla armor/head layer support.
   3. **Wandering Traders & Adult/Baby Trader Llamas** — sculpted open hood, flowing cloak, stitched backpack with bedroll & swinging emissive lantern, sculpted llama saddlebags/panniers + animated woven neck collar & halter, and full biome variants (`default`, `desert`, `snow`, `taiga`, `swamp`, `jungle`, `savanna`, `ice_caves`).
   4. **Iron Golems** — 3D forged shoulder pauldrons, collar guard, riveted breastplate detail, stepped moss vine reliefs, biome-weathered finishes (including frosted `ice_caves` with cyan eyes), branching crackiness overlays, offered poppy positioning, animated face, and optional emissive eyes.
-  5. **Witches** — crooked animated peaked hat with golden buckle, wart-tipped twitching nose, trailing cauldron cape, and glowing emissive hip potion vials.
-  6. **Pillagers, Vindicators & Evokers** — dual-mode Illager rigs switching smoothly between calm crossed sleeves and open combat/casting arms (crossbow aiming & charging, axe chopping, Evoker spellcasting with glowing arcane cuffs, bolt quiver & woodland coat tails, and preserved Raid Captain Ominous Banners).
-  7. **Snow Golems** — sculpted snowballs with coal buttons, fluttering knitted scarf, forked twig arms, removable 3D carved glowing Jack-o'-Lantern (`hasPumpkin`), adorable animated carrot-nosed sheared snowman face, and frosted `ice_caves` variant.
+  5. **Snow Golems** — sculpted snowballs with coal buttons, fluttering knitted scarf, forked twig arms, removable 3D carved glowing Jack-o'-Lantern (`hasPumpkin`), adorable animated carrot-nosed sheared snowman face, and frosted `ice_caves` variant.
+  6. **Allays** — glowing azure spirit rig with emissive leading-edge twin-tier wings, pulsing heart core, joyful dancing sway, celebratory 360° spin, centered dual-arm item cradling, and compact clamped facial expressions.
+  7. **Witches** — crooked animated peaked hat with golden buckle, wart-tipped twitching nose, trailing cauldron cape, and glowing emissive hip potion vials.
+  8. **Pillagers, Vindicators, Evokers & Illusioners** — dual-mode Illager rigs switching smoothly between calm crossed sleeves and open combat/casting arms (crossbow & bow aiming/charging, axe chopping, Evoker & Illusioner spellcasting with glowing arcane cuffs, bolt/arrow quivers, midnight Illusioner sorcerer hood with mirror-clone support, and preserved Raid Captain Ominous Banners).
+  9. **Ravagers** — heavy armored war-beast rig with forged iron saddle & greaves, 2-segment curved horns, neck-lunging chomp attack, wide-jaw roar recoil, shield-stunned head droop & dizzy sway, glowing eyes, and frosted `ice_caves` variant.
+  10. **Vexes** — agile flying spirit rig with swept feathered wings, normal steel-blue & crimson charging textures/emissives, combat lunge posture, animated stern face, and scaled wrist-attached weapons.
 
 ## Project Layout
 

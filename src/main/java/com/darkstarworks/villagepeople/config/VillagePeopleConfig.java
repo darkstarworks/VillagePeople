@@ -26,6 +26,10 @@ public final class VillagePeopleConfig {
     public boolean enableVindicator = true;
     public boolean enableEvoker = true;
     public boolean enableSnowGolem = true;
+    public boolean enableRavager = true;
+    public boolean enableVex = true;
+    public boolean enableAllay = true;
+    public boolean enableIllusioner = true;
 
     public boolean enableProfessionGear = true;
     public boolean enableProfessionLevelBadges = true;
@@ -77,6 +81,10 @@ public final class VillagePeopleConfig {
         this.enableVindicator = defaults.enableVindicator;
         this.enableEvoker = defaults.enableEvoker;
         this.enableSnowGolem = defaults.enableSnowGolem;
+        this.enableRavager = defaults.enableRavager;
+        this.enableVex = defaults.enableVex;
+        this.enableAllay = defaults.enableAllay;
+        this.enableIllusioner = defaults.enableIllusioner;
         this.enableProfessionGear = defaults.enableProfessionGear;
         this.enableProfessionLevelBadges = defaults.enableProfessionLevelBadges;
         this.enableBiomeVariants = defaults.enableBiomeVariants;

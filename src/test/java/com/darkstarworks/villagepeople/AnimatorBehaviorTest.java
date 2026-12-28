@@ -4,7 +4,9 @@ import com.darkstarworks.villagepeople.animation.FaceAnimationHelper;
 import com.darkstarworks.villagepeople.animation.HumanoidBodyAnimator;
 import com.darkstarworks.villagepeople.animation.IllagerAnimator;
 import com.darkstarworks.villagepeople.animation.IronGolemAnimator;
+import com.darkstarworks.villagepeople.animation.RavagerAnimator;
 import com.darkstarworks.villagepeople.animation.SnowGolemAnimator;
+import com.darkstarworks.villagepeople.animation.SpiritAnimator;
 import com.darkstarworks.villagepeople.animation.TraderLlamaAnimator;
 import com.darkstarworks.villagepeople.model.BakedMobModel;
 import com.darkstarworks.villagepeople.model.MobModelDefinition;
@@ -316,10 +318,146 @@ class AnimatorBehaviorTest {
     }
 
     @Test
+    void ravagerAttackLungeRoarJawAndStunDroop() throws Exception {
+        VillagePeopleModel<VillagePeopleState> ravager = loadModel("ravager/default", RavagerAnimator.STATE);
+        ModelPart neck = ravager.bone("neck");
+        ModelPart head = ravager.bone("head");
+        ModelPart mouth = ravager.bone("mouth");
+        assertNotNull(neck);
+        assertNotNull(head);
+        assertNotNull(mouth);
+        ravager.resetAllBones();
+        float restNeckZ = neck.z;
+
+        // Quadruped diagonal leg gait
+        VillagePeopleState walk = new VillagePeopleState();
+        walk.mobKind = VillagePeopleState.MobKind.RAVAGER;
+        walk.walkAnimationPos = 0.0F;
+        walk.walkAnimationSpeed = 0.9F;
+        walk.ageInTicks = 10.0F;
+        ravager.setupAnim(walk);
+        assertEquals(ravager.bone("right_front_leg").xRot, ravager.bone("left_hind_leg").xRot, 1e-4F);
+        assertTrue(ravager.bone("right_front_leg").xRot * ravager.bone("left_front_leg").xRot < 0.0F);
+
+        // Bite attack lunges neck forward (-Z) and opens jaw (+xRot)
+        VillagePeopleState bite = new VillagePeopleState();
+        bite.mobKind = VillagePeopleState.MobKind.RAVAGER;
+        bite.ravagerAttackTick = 6.5F;
+        bite.ageInTicks = 12.0F;
+        ravager.setupAnim(bite);
+        assertTrue(neck.z < restNeckZ - 2.0F, "Attacking ravager neck must extend forward, got z=" + neck.z);
+        assertTrue(mouth.xRot > 0.35F, "Attacking ravager jaw must open wide, got " + mouth.xRot);
+
+        // Roar rears head upward (-xRot) and opens mouth wide
+        VillagePeopleState roar = new VillagePeopleState();
+        roar.mobKind = VillagePeopleState.MobKind.RAVAGER;
+        roar.ravagerRoarTick = 10.0F;
+        roar.ageInTicks = 14.0F;
+        ravager.setupAnim(roar);
+        assertTrue(head.xRot < -0.20F, "Roaring ravager head must rear upward, got " + head.xRot);
+        assertTrue(mouth.xRot > 0.50F, "Roaring ravager mouth must open wide, got " + mouth.xRot);
+
+        // Shield stun droops neck & head downward
+        VillagePeopleState stunned = new VillagePeopleState();
+        stunned.mobKind = VillagePeopleState.MobKind.RAVAGER;
+        stunned.ravagerStunnedTick = 24.0F;
+        stunned.ageInTicks = 16.0F;
+        ravager.setupAnim(stunned);
+        assertTrue(neck.xRot > 0.25F, "Stunned ravager neck must droop downward, got " + neck.xRot);
+        assertTrue(head.xRot > 0.15F, "Stunned ravager head must droop downward, got " + head.xRot);
+
+        // Closed eyes hide emissive_eyes cleanly
+        VillagePeopleState closed = new VillagePeopleState();
+        closed.mobKind = VillagePeopleState.MobKind.RAVAGER;
+        closed.sleeping = true;
+        ravager.setupAnim(closed);
+        assertFalse(ravager.bone("emissive_eyes").visible, "Closed eyelids must hide ravager emissive eyes");
+    }
+
+    @Test
+    void spiritAnimatorDrivesVexChargingAndAllayDanceSpinHold() throws Exception {
+        // Vex charging raises sword arm, pitches body forward, and flutters twin wings symmetrically
+        VillagePeopleModel<VillagePeopleState> vex = loadModel("vex/default", SpiritAnimator.VEX_STATE);
+        VillagePeopleState charge = new VillagePeopleState();
+        charge.mobKind = VillagePeopleState.MobKind.VEX;
+        charge.vexCharging = true;
+        charge.walkAnimationSpeed = 0.85F;
+        charge.ageInTicks = 10.0F;
+        vex.setupAnim(charge);
+        assertTrue(vex.bone("body").xRot > 0.55F, "Charging vex must pitch forward");
+        assertTrue(vex.bone("right_arm").xRot < -1.5F, "Charging vex must raise sword arm");
+        assertEquals(vex.bone("right_wing").yRot, -vex.bone("left_wing").yRot, 1e-4F, "Spirit wings must mirror symmetrically");
+
+        // Allay holding item cradles both arms forward; spinning rotates body 360 degrees
+        VillagePeopleModel<VillagePeopleState> allay = loadModel("allay/default", SpiritAnimator.ALLAY_STATE);
+        ModelPart allayBrow = allay.bone("left_eyebrow");
+        assertNotNull(allayBrow);
+        allay.resetAllBones();
+        float restBrowY = allayBrow.y;
+
+        VillagePeopleState spinHold = new VillagePeopleState();
+        spinHold.mobKind = VillagePeopleState.MobKind.ALLAY;
+        spinHold.allayHoldingProgress = 1.0F;
+        spinHold.holdingItem = true;
+        spinHold.allaySpinning = true;
+        spinHold.allaySpinningProgress = 0.5F;
+        spinHold.panicking = true;
+        spinHold.ageInTicks = 18.0F;
+        allay.setupAnim(spinHold);
+        assertTrue(allay.bone("right_arm").xRot < -0.85F && allay.bone("left_arm").xRot < -0.85F, "Item-carrying allay must lift both arms forward");
+        assertEquals((float) Math.PI, allay.bone("body").yRot, 1e-3F, "Half-spin allay must rotate body by PI radians");
+        float browDy = allayBrow.y - restBrowY;
+        assertTrue(browDy >= FaceAnimationHelper.BrowLimits.BABY.minY() - 1e-4F && browDy <= FaceAnimationHelper.BrowLimits.BABY.maxY() + 1e-4F,
+                "Allay brow must stay strictly within BABY limits, got " + browDy);
+
+        // Allay dancing sways body and waves arms
+        VillagePeopleState dance = new VillagePeopleState();
+        dance.mobKind = VillagePeopleState.MobKind.ALLAY;
+        dance.allayDancing = true;
+        dance.ageInTicks = 5.0F;
+        allay.setupAnim(dance);
+        assertTrue(Math.abs(allay.bone("body").zRot) > 0.05F, "Dancing allay must sway rhythmically");
+    }
+
+    @Test
+    void illusionerBowAimingAndSpellcastingCuffs() throws Exception {
+        VillagePeopleModel<VillagePeopleState> illusioner = loadModel("illusioner/default", IllagerAnimator.STATE);
+
+        VillagePeopleState calm = new VillagePeopleState();
+        calm.mobKind = VillagePeopleState.MobKind.ILLUSIONER;
+        calm.illagerArmPose = VillagePeopleState.IllagerArmPose.CROSSED;
+        illusioner.setupAnim(calm);
+        assertTrue(illusioner.bone("arms").visible);
+        assertFalse(illusioner.bone("emissive_cuff_r").visible);
+
+        VillagePeopleState bow = new VillagePeopleState();
+        bow.mobKind = VillagePeopleState.MobKind.ILLUSIONER;
+        bow.illagerArmPose = VillagePeopleState.IllagerArmPose.BOW_AND_ARROW;
+        bow.mainArmRight = false;
+        illusioner.setupAnim(bow);
+        assertFalse(illusioner.bone("arms").visible);
+        assertTrue(illusioner.bone("left_arm").xRot < -1.2F, "Left-handed illusioner must raise left bow arm");
+        assertTrue(illusioner.bone("right_arm").yRot < -0.2F, "Left-handed illusioner must pull string with right arm");
+
+        VillagePeopleState cast = new VillagePeopleState();
+        cast.mobKind = VillagePeopleState.MobKind.ILLUSIONER;
+        cast.illagerArmPose = VillagePeopleState.IllagerArmPose.SPELLCASTING;
+        cast.castingSpell = true;
+        cast.ageInTicks = 22.0F;
+        illusioner.setupAnim(cast);
+        assertTrue(illusioner.bone("emissive_cuff_r").visible && illusioner.bone("emissive_cuff_l").visible);
+        assertNotNull(illusioner.bone("emissive_runes"));
+    }
+
+    @Test
     void zeroNaNsAcrossRandomizedStateSweep() throws Exception {
         VillagePeopleModel<VillagePeopleState> v = loadModel("villager/adult", HumanoidBodyAnimator.VILLAGER_STATE);
         VillagePeopleModel<VillagePeopleState> l = loadModel("trader_llama/adult", TraderLlamaAnimator.STATE);
         VillagePeopleModel<VillagePeopleState> g = loadModel("iron_golem/default", IronGolemAnimator.STATE);
+        VillagePeopleModel<VillagePeopleState> r = loadModel("ravager/default", RavagerAnimator.STATE);
+        VillagePeopleModel<VillagePeopleState> vx = loadModel("vex/default", SpiritAnimator.VEX_STATE);
+        VillagePeopleModel<VillagePeopleState> al = loadModel("allay/default", SpiritAnimator.ALLAY_STATE);
+        VillagePeopleModel<VillagePeopleState> il = loadModel("illusioner/default", IllagerAnimator.STATE);
 
         for (int i = 0; i < 60; i++) {
             VillagePeopleState s = new VillagePeopleState();
@@ -337,14 +475,30 @@ class AnimatorBehaviorTest {
             s.hurtProgress = (i % 9 == 0) ? 0.7F : 0.0F;
             s.attackTicksRemaining = (i % 4 == 0) ? 4.5F : 0.0F;
             s.offerFlowerTick = (i % 13 == 0) ? 60 : 0;
+            s.ravagerAttackTick = (i % 5 == 0) ? 5.5F : 0.0F;
+            s.ravagerStunnedTick = (i % 7 == 0) ? 18.0F : 0.0F;
+            s.ravagerRoarTick = (i % 9 == 0) ? 12.0F : 0.0F;
+            s.vexCharging = (i % 3 == 0);
+            s.allayDancing = (i % 4 == 0);
+            s.allaySpinning = (i % 6 == 0);
+            s.allaySpinningProgress = (i % 10) * 0.1F;
+            s.allayHoldingProgress = (i % 5) * 0.25F;
 
             v.setupAnim(s);
             l.setupAnim(s);
             g.setupAnim(s);
+            r.setupAnim(s);
+            vx.setupAnim(s);
+            al.setupAnim(s);
+            il.setupAnim(s);
             assertFinite(v.bone("head"));
             assertFinite(v.bone("right_leg"));
             assertFinite(l.bone("neck"));
             assertFinite(g.bone("right_arm"));
+            assertFinite(r.bone("mouth"));
+            assertFinite(vx.bone("right_wing"));
+            assertFinite(al.bone("body"));
+            assertFinite(il.bone("head"));
         }
     }
 
