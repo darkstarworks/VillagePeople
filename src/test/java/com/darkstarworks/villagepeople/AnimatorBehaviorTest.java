@@ -11,6 +11,7 @@ import com.darkstarworks.villagepeople.animation.TraderLlamaAnimator;
 import com.darkstarworks.villagepeople.model.BakedMobModel;
 import com.darkstarworks.villagepeople.model.MobModelDefinition;
 import com.darkstarworks.villagepeople.model.VillagePeopleModel;
+import com.darkstarworks.villagepeople.state.ClientReactionTracker;
 import com.darkstarworks.villagepeople.state.VillagePeopleState;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -57,6 +58,7 @@ class AnimatorBehaviorTest {
         model.setupAnim(cartState);
         assertTrue(rightLeg.xRot < -1.10F, "Minecart right leg should fold forward");
         assertTrue(Math.abs(rightLeg.yRot) < 0.22F, "Minecart leg splay should be narrower than boat");
+        assertTrue(rightLeg.yScale < 0.85F && leftLeg.yScale < 0.85F, "Minecart seated legs should tuck cleanly inside cart walls");
     }
 
     @Test
@@ -289,6 +291,7 @@ class AnimatorBehaviorTest {
         casting.ageInTicks = 24.0F;
         evoker.setupAnim(casting);
         assertTrue(evoker.bone("right_arm").xRot < -2.0F && evoker.bone("left_arm").xRot < -2.0F, "Casting evoker must raise both arms overhead");
+        assertTrue(evoker.bone("right_arm").zRot < -0.25F && evoker.bone("left_arm").zRot > 0.25F, "Casting evoker raised arms must splay outward, not cross the face");
         assertTrue(evoker.bone("emissive_cuff_r").visible && evoker.bone("emissive_cuff_l").visible, "Casting evoker must illuminate arcane cuff runes");
     }
 
@@ -386,6 +389,7 @@ class AnimatorBehaviorTest {
         vex.setupAnim(charge);
         assertTrue(vex.bone("body").xRot > 0.55F, "Charging vex must pitch forward");
         assertTrue(vex.bone("right_arm").xRot < -1.5F, "Charging vex must raise sword arm");
+        assertTrue(vex.bone("right_arm").zRot < -0.10F, "Charging vex raised sword arm must angle outward, not across the forehead");
         assertEquals(vex.bone("right_wing").yRot, -vex.bone("left_wing").yRot, 1e-4F, "Spirit wings must mirror symmetrically");
 
         // Allay holding item cradles both arms forward; spinning rotates body 360 degrees
@@ -447,6 +451,93 @@ class AnimatorBehaviorTest {
         illusioner.setupAnim(cast);
         assertTrue(illusioner.bone("emissive_cuff_r").visible && illusioner.bone("emissive_cuff_l").visible);
         assertNotNull(illusioner.bone("emissive_runes"));
+    }
+
+    @Test
+    void soundAndEntityEventReactionsDriveDistinctVillagerExpressions() throws Exception {
+        // Sound path and vanilla entity event classification
+        assertEquals(VillagePeopleState.ReactionKind.HAPPY, ClientReactionTracker.classifySoundPath("entity.villager.yes"));
+        assertEquals(VillagePeopleState.ReactionKind.HAPPY, ClientReactionTracker.classifySoundPath("entity.villager.celebrate"));
+        assertEquals(VillagePeopleState.ReactionKind.ANNOYED, ClientReactionTracker.classifySoundPath("entity.villager.no"));
+        assertEquals(VillagePeopleState.ReactionKind.CURIOUS, ClientReactionTracker.classifySoundPath("entity.villager.trade"));
+        assertEquals(VillagePeopleState.ReactionKind.TALKING, ClientReactionTracker.classifySoundPath("entity.villager.ambient"));
+        assertEquals(VillagePeopleState.ReactionKind.WORKING, ClientReactionTracker.classifySoundPath("entity.villager.work_librarian"));
+        assertEquals(VillagePeopleState.ReactionKind.STARTLED, ClientReactionTracker.classifySoundPath("entity.villager.hurt"));
+        assertEquals(VillagePeopleState.ReactionKind.CURIOUS, ClientReactionTracker.classifySoundPath("entity.wandering_trader.trade"));
+
+        assertEquals(VillagePeopleState.ReactionKind.HAPPY, ClientReactionTracker.classifyEntityEvent((byte) 12));
+        assertEquals(VillagePeopleState.ReactionKind.ANNOYED, ClientReactionTracker.classifyEntityEvent((byte) 13));
+        assertEquals(VillagePeopleState.ReactionKind.HAPPY, ClientReactionTracker.classifyEntityEvent((byte) 14));
+        assertEquals(VillagePeopleState.ReactionKind.STARTLED, ClientReactionTracker.classifyEntityEvent((byte) 42));
+
+        // Priority & timed decay sampling
+        ClientReactionTracker.clear();
+        try {
+            ClientReactionTracker.record(77, VillagePeopleState.ReactionKind.TALKING, 100L);
+            ClientReactionTracker.record(77, VillagePeopleState.ReactionKind.HAPPY, 102L);
+            // Lower priority talking must not overwrite active HAPPY
+            ClientReactionTracker.record(77, VillagePeopleState.ReactionKind.TALKING, 104L);
+
+            VillagePeopleState sampled = new VillagePeopleState();
+            ClientReactionTracker.sample(77, 112L, 0.0F, sampled);
+            assertEquals(VillagePeopleState.ReactionKind.HAPPY, sampled.reaction);
+            assertTrue(sampled.reactionIntensity > 0.9F, "Mid-reaction intensity should be near 1.0");
+
+            // After expiration, reaction clears to NONE
+            ClientReactionTracker.sample(77, 200L, 0.0F, sampled);
+            assertEquals(VillagePeopleState.ReactionKind.NONE, sampled.reaction);
+            assertEquals(0.0F, sampled.reactionIntensity, 1e-4F);
+        } finally {
+            ClientReactionTracker.clear();
+        }
+
+        // Verify distinct facial outputs: CURIOUS cocks one brow higher than the other; HAPPY squints softly; STARTLED lifts brows high
+        VillagePeopleModel<VillagePeopleState> villager = loadModel("villager/adult", HumanoidBodyAnimator.VILLAGER_STATE);
+        ModelPart leftBrow = villager.bone("left_eyebrow");
+        ModelPart rightBrow = villager.bone("right_eyebrow");
+        ModelPart leftLid = villager.bone("left_eyelid");
+        assertNotNull(leftBrow);
+        assertNotNull(rightBrow);
+        assertNotNull(leftLid);
+
+        VillagePeopleState curious = new VillagePeopleState();
+        curious.mobKind = VillagePeopleState.MobKind.VILLAGER;
+        curious.entitySeed = 42;
+        curious.ageInTicks = 10.0F;
+        curious.reaction = VillagePeopleState.ReactionKind.CURIOUS;
+        curious.reactionProgress = 0.4F;
+        curious.reactionIntensity = 1.0F;
+        villager.setupAnim(curious);
+        assertTrue(Math.abs(leftBrow.y - rightBrow.y) > 0.35F, "Curious trade reaction must cock one eyebrow higher than the other");
+
+        VillagePeopleState happy = new VillagePeopleState();
+        happy.mobKind = VillagePeopleState.MobKind.VILLAGER;
+        happy.entitySeed = 42;
+        happy.ageInTicks = 10.0F;
+        happy.reaction = VillagePeopleState.ReactionKind.HAPPY;
+        happy.reactionProgress = 0.4F;
+        happy.reactionIntensity = 1.0F;
+        villager.setupAnim(happy);
+        assertTrue(leftLid.visible && leftLid.yScale >= 0.30F && leftLid.yScale <= 0.50F,
+                "Happy reaction should produce a warm gentle eye squint, got yScale=" + leftLid.yScale);
+
+        // Baby villager startled reaction must remain strictly inside BABY brow clamp limits
+        VillagePeopleModel<VillagePeopleState> baby = loadModel("villager/baby", HumanoidBodyAnimator.VILLAGER_STATE);
+        ModelPart babyBrow = baby.bone("left_eyebrow");
+        assertNotNull(babyBrow);
+        baby.resetAllBones();
+        float babyRestY = babyBrow.y;
+        VillagePeopleState startledBaby = new VillagePeopleState();
+        startledBaby.mobKind = VillagePeopleState.MobKind.VILLAGER;
+        startledBaby.baby = true;
+        startledBaby.reaction = VillagePeopleState.ReactionKind.STARTLED;
+        startledBaby.reactionProgress = 0.4F;
+        startledBaby.reactionIntensity = 1.0F;
+        baby.setupAnim(startledBaby);
+        float babyDy = babyBrow.y - babyRestY;
+        assertTrue(babyDy >= FaceAnimationHelper.BrowLimits.BABY.minY() - 1e-4F
+                && babyDy <= FaceAnimationHelper.BrowLimits.BABY.maxY() + 1e-4F,
+                "Startled baby brow must stay clamped within BABY limits, got " + babyDy);
     }
 
     @Test

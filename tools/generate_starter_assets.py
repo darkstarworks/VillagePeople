@@ -656,15 +656,15 @@ def paint_cube_uv(
                         put(face_x + xx, face_y + max(0, face_h - 2), shade(accent, 0.90))
 
     elif pat == "pupil":
-        # Rich, crisp iris shading (avoids washing out 1px-wide villager pupils)
-        dark_top = shade(base, 0.78)
-        bright_low = shade(base, 1.18)
+        # Rich, soulful iris shading: upper-lid cast shadow on top, warm sunlit lower iris
+        dark_top = shade(base, 0.72)
+        bright_low = shade(base, 1.16)
         fill_rect(fx0, fy0, dx, dy, base, grain=0.0)
         if dy >= 2:
             fill_rect(fx0, fy0, dx, 1, dark_top, grain=0.0)
             fill_rect(fx0, fy0 + dy - 1, dx, 1, bright_low, grain=0.0)
-        if dx >= 2:
-            put(fx0, fy0, blend(base, (255, 255, 255, 255), 0.45))
+        if dx >= 2 and dy >= 2:
+            put(fx0 + dx - 1, fy0 + dy - 1, blend(base, (255, 255, 255, 255), 0.28))
 
     elif pat == "eyelid":
         # Soft upper lid + crisp darker lash-line along bottom edge so blinks & sleeping eyes pop!
@@ -715,8 +715,10 @@ def paint_cube_uv(
 
     elif pat in ("face_villager", "face_baby", "face_zombie"):
         is_zombie = pat == "face_zombie"
-        sclera = (246, 244, 238, 255) if not is_zombie else (194, 212, 174, 255)
-        eye_y = fy0 + (4 if pat == "face_baby" else 5)
+        is_baby = pat == "face_baby"
+        # Soft warm sclera (never blinding stark white); zombie keeps undead sockets
+        sclera = (236, 231, 221, 255) if not is_zombie else (194, 212, 174, 255)
+        eye_y = fy0 + (5 if is_baby else 6)
         if dx >= 8 and dy >= 8:
             # Subtle crown forehead highlight + soft jaw shadow + ear indentations on head sides
             fill_rect(fx0 + 1, fy0 + 1, 6, 2, shade(base, 1.05), grain=0.03)
@@ -725,43 +727,54 @@ def paint_cube_uv(
             for side_x in (rx0, lx0):
                 if dz >= 6:
                     ear_x = side_x + dz // 2
-                    put(ear_x, fy0 + (5 if pat != "face_baby" else 4), shade(base, 0.84))
-                    put(ear_x, fy0 + (6 if pat != "face_baby" else 5), shade(base, 0.88))
+                    put(ear_x, fy0 + (5 if not is_baby else 4), shade(base, 0.84))
+                    put(ear_x, fy0 + (6 if not is_baby else 5), shade(base, 0.88))
 
-            # Zombie decayed skin mottling & sunken dark eye sockets
+            # Zombie decayed skin mottling & sunken dark 2px-tall eye sockets
             if is_zombie:
+                z_eye_y = fy0 + (4 if dy <= 8 else 5)
                 rot_dark = shade(base, 0.74)
                 rot_moss = blend(base, (72, 114, 62, 255), 0.45)
                 for mx, my in ((1, 2), (2, 1), (6, 2), (5, 3), (0, 7), (7, 6), (2, 8)):
                     if my < dy:
                         put(fx0 + mx, fy0 + my, rot_moss if (mx + my) % 2 == 0 else rot_dark)
-                # Sunken orbital shadow around eye sockets
-                fill_rect(fx0 + 1, max(fy0, eye_y - 1), 2, 1, rot_dark, grain=0.0)
-                fill_rect(fx0 + 5, max(fy0, eye_y - 1), 2, 1, rot_dark, grain=0.0)
-                fill_rect(fx0 + 1, min(fy0 + dy - 1, eye_y + 2), 2, 1, rot_dark, grain=0.0)
-                fill_rect(fx0 + 5, min(fy0 + dy - 1, eye_y + 2), 2, 1, rot_dark, grain=0.0)
+                fill_rect(fx0 + 1, max(fy0, z_eye_y - 1), 2, 1, rot_dark, grain=0.0)
+                fill_rect(fx0 + 5, max(fy0, z_eye_y - 1), 2, 1, rot_dark, grain=0.0)
+                fill_rect(fx0 + 1, min(fy0 + dy - 1, z_eye_y + 2), 2, 1, rot_dark, grain=0.0)
+                fill_rect(fx0 + 5, min(fy0 + dy - 1, z_eye_y + 2), 2, 1, rot_dark, grain=0.0)
+                fill_rect(fx0 + 1, z_eye_y, 2, 2, sclera, grain=0.0)
+                fill_rect(fx0 + 5, z_eye_y, 2, 2, sclera, grain=0.0)
+                put(fx0 + 1, z_eye_y, shade(sclera, 0.93))
+                put(fx0 + 2, z_eye_y, shade(sclera, 0.93))
+                put(fx0 + 5, z_eye_y, shade(sclera, 0.93))
+                put(fx0 + 6, z_eye_y, shade(sclera, 0.93))
+            else:
+                # Natural relaxed 1px-tall villager eye sockets with soft warm upper-lid crease above
+                lid_crease = shade(base, 0.87)
+                fill_rect(fx0 + 1, eye_y - 1, 2, 1, lid_crease, grain=0.01)
+                fill_rect(fx0 + 5, eye_y - 1, 2, 1, lid_crease, grain=0.01)
+                put(fx0 + 3, eye_y - 1, shade(base, 0.93))
+                put(fx0 + 4, eye_y - 1, shade(base, 0.93))
 
-            # Crisp eye sclera sockets directly behind animated pupils & eyelids
-            fill_rect(fx0 + 1, eye_y, 2, 2, sclera, grain=0.0)
-            fill_rect(fx0 + 5, eye_y, 2, 2, sclera, grain=0.0)
-            # Upper socket subtle shading so eyes have real depth
-            put(fx0 + 1, eye_y, shade(sclera, 0.93))
-            put(fx0 + 2, eye_y, shade(sclera, 0.93))
-            put(fx0 + 5, eye_y, shade(sclera, 0.93))
-            put(fx0 + 6, eye_y, shade(sclera, 0.93))
+                # 2x1 sclera sockets (exact vanilla villager proportion, shaded softly at outer corners)
+                fill_rect(fx0 + 1, eye_y, 2, 1, sclera, grain=0.0)
+                fill_rect(fx0 + 5, eye_y, 2, 1, sclera, grain=0.0)
+                put(fx0 + 1, eye_y, shade(sclera, 0.93))
+                put(fx0 + 6, eye_y, shade(sclera, 0.93))
 
             # Warm cheek blush (extra rosy on babies) & friendly mouth crease below nose
             cheek = (
-                blend(base, (226, 122, 110, 255), 0.28 if pat == "face_baby" else 0.18)
+                blend(base, (226, 122, 110, 255), 0.28 if is_baby else 0.18)
                 if not is_zombie
                 else shade(base, 0.80)
             )
-            put(fx0 + 1, min(fy0 + dy - 1, eye_y + 2), cheek)
-            put(fx0 + 6, min(fy0 + dy - 1, eye_y + 2), cheek)
-            if pat == "face_baby":
-                put(fx0 + 0, min(fy0 + dy - 1, eye_y + 2), shade(cheek, 0.96))
-                put(fx0 + 7, min(fy0 + dy - 1, eye_y + 2), shade(cheek, 0.96))
-            mouth_y = min(fy0 + dy - 1, eye_y + 3)
+            cheek_y = min(fy0 + dy - 1, eye_y + 1)
+            put(fx0 + 1, cheek_y, cheek)
+            put(fx0 + 6, cheek_y, cheek)
+            if is_baby:
+                put(fx0 + 0, cheek_y, shade(cheek, 0.96))
+                put(fx0 + 7, cheek_y, shade(cheek, 0.96))
+            mouth_y = min(fy0 + dy - 1, eye_y + 2)
             put(fx0 + 3, mouth_y, shade(base, 0.72))
             put(fx0 + 4, mouth_y, shade(base, 0.72))
 
@@ -1000,48 +1013,86 @@ def make_villager_adult_bones(
     skin: RGBA = (204, 152, 118, 255),
     robe: RGBA = (138, 92, 58, 255),
     trim: RGBA = (188, 144, 92, 255),
-    eye_color: RGBA = (46, 136, 78, 255),
-    brow_color: RGBA = (94, 60, 40, 255),
+    eye_color: RGBA = (42, 134, 78, 255),
+    brow_color: RGBA = (92, 60, 40, 255),
     zombie: bool = False,
 ) -> list[BoneSpec]:
     face_pat = "face_zombie" if zombie else "face_villager"
+    if zombie:
+        eye_bones: list[BoneSpec] = [
+            BoneSpec(
+                "right_eyelid",
+                origin=(2.0, 29.0, -4.08),
+                cubes=[CubeSpec("eyelid_r", (1.0, 27.0, -4.22), (3.0, 29.0, -4.02), (0, 0), shade(skin, 0.90), pattern="eyelid")],
+            ),
+            BoneSpec(
+                "left_eyelid",
+                origin=(-2.0, 29.0, -4.08),
+                cubes=[CubeSpec("eyelid_l", (-3.0, 27.0, -4.22), (-1.0, 29.0, -4.02), (0, 0), shade(skin, 0.90), pattern="eyelid")],
+            ),
+            BoneSpec(
+                "right_pupil",
+                origin=(2.0, 28.0, -4.05),
+                cubes=[CubeSpec("pupil_r", (1.5, 27.3, -4.16), (2.5, 28.7, -4.01), (0, 0), eye_color, pattern="pupil")],
+            ),
+            BoneSpec(
+                "left_pupil",
+                origin=(-2.0, 28.0, -4.05),
+                cubes=[CubeSpec("pupil_l", (-2.5, 27.3, -4.16), (-1.5, 28.7, -4.01), (0, 0), eye_color, pattern="pupil")],
+            ),
+            BoneSpec(
+                "right_eyebrow",
+                origin=(2.0, 29.5, -4.15),
+                cubes=[CubeSpec("brow_r", (0.8, 29.1, -4.45), (3.4, 30.1, -4.0), (0, 0), brow_color, pattern="brow")],
+            ),
+            BoneSpec(
+                "left_eyebrow",
+                origin=(-2.0, 29.5, -4.15),
+                cubes=[CubeSpec("brow_l", (-3.4, 29.1, -4.45), (-0.8, 30.1, -4.0), (0, 0), brow_color, pattern="brow")],
+            ),
+        ]
+    else:
+        # Relaxed, grounded 1px-tall villager eyes with full-height irises and expressive eyebrows
+        eye_bones = [
+            BoneSpec(
+                "right_eyelid",
+                origin=(2.0, 28.12, -4.08),
+                cubes=[CubeSpec("eyelid_r", (1.0, 26.92, -4.22), (3.0, 28.12, -4.02), (0, 0), shade(skin, 0.90), pattern="eyelid")],
+            ),
+            BoneSpec(
+                "left_eyelid",
+                origin=(-2.0, 28.12, -4.08),
+                cubes=[CubeSpec("eyelid_l", (-3.0, 26.92, -4.22), (-1.0, 28.12, -4.02), (0, 0), shade(skin, 0.90), pattern="eyelid")],
+            ),
+            BoneSpec(
+                "right_pupil",
+                origin=(2.0, 27.50, -4.05),
+                cubes=[CubeSpec("pupil_r", (1.42, 26.96, -4.16), (2.58, 28.04, -4.01), (0, 0), eye_color, pattern="pupil")],
+            ),
+            BoneSpec(
+                "left_pupil",
+                origin=(-2.0, 27.50, -4.05),
+                cubes=[CubeSpec("pupil_l", (-2.58, 26.96, -4.16), (-1.42, 28.04, -4.01), (0, 0), eye_color, pattern="pupil")],
+            ),
+            BoneSpec(
+                "right_eyebrow",
+                origin=(2.0, 28.75, -4.15),
+                cubes=[CubeSpec("brow_r", (0.65, 28.20, -4.46), (3.40, 29.35, -4.0), (0, 0), brow_color, pattern="brow")],
+            ),
+            BoneSpec(
+                "left_eyebrow",
+                origin=(-2.0, 28.75, -4.15),
+                cubes=[CubeSpec("brow_l", (-3.40, 28.20, -4.46), (-0.65, 29.35, -4.0), (0, 0), brow_color, pattern="brow")],
+            ),
+        ]
+
     head_children: list[BoneSpec] = [
         BoneSpec(
             "nose",
             origin=(0.0, 26.0, -4.0),
             cubes=[CubeSpec("nose", (-1.0, 23.0, -6.0), (1.0, 27.0, -4.0), (0, 0), shade(skin, 0.94), pattern="nose")],
         ),
-        # Eyelids pivot at TOP of eye socket (y_bb = 29.0) so yScale stretches downward cleanly
-        BoneSpec(
-            "right_eyelid",
-            origin=(2.0, 29.0, -4.08),
-            cubes=[CubeSpec("eyelid_r", (1.0, 27.0, -4.22), (3.0, 29.0, -4.02), (0, 0), shade(skin, 0.90), pattern="eyelid")],
-        ),
-        BoneSpec(
-            "left_eyelid",
-            origin=(-2.0, 29.0, -4.08),
-            cubes=[CubeSpec("eyelid_l", (-3.0, 27.0, -4.22), (-1.0, 29.0, -4.02), (0, 0), shade(skin, 0.90), pattern="eyelid")],
-        ),
-        BoneSpec(
-            "right_pupil",
-            origin=(2.0, 28.0, -4.05),
-            cubes=[CubeSpec("pupil_r", (1.5, 27.3, -4.16), (2.5, 28.7, -4.01), (0, 0), eye_color, pattern="pupil")],
-        ),
-        BoneSpec(
-            "left_pupil",
-            origin=(-2.0, 28.0, -4.05),
-            cubes=[CubeSpec("pupil_l", (-2.5, 27.3, -4.16), (-1.5, 28.7, -4.01), (0, 0), eye_color, pattern="pupil")],
-        ),
-        BoneSpec(
-            "right_eyebrow",
-            origin=(2.0, 29.5, -4.15),
-            cubes=[CubeSpec("brow_r", (0.8, 29.1, -4.45), (3.4, 30.1, -4.0), (0, 0), brow_color, pattern="brow")],
-        ),
-        BoneSpec(
-            "left_eyebrow",
-            origin=(-2.0, 29.5, -4.15),
-            cubes=[CubeSpec("brow_l", (-3.4, 29.1, -4.45), (-0.8, 30.1, -4.0), (0, 0), brow_color, pattern="brow")],
-        ),
+        *eye_bones,
     ]
 
     if zombie:
@@ -1120,48 +1171,89 @@ def make_villager_baby_bones(
     skin: RGBA = (210, 160, 126, 255),
     robe: RGBA = (146, 102, 70, 255),
     trim: RGBA = (196, 154, 102, 255),
-    eye_color: RGBA = (52, 148, 90, 255),
-    brow_color: RGBA = (102, 68, 46, 255),
+    eye_color: RGBA = (46, 140, 84, 255),
+    brow_color: RGBA = (94, 62, 42, 255),
     zombie: bool = False,
 ) -> list[BoneSpec]:
     # True 1:1 baby scale (16px tall, feet cleanly at y=0)
     face_pat = "face_zombie" if zombie else "face_baby"
+    if zombie:
+        baby_eye_bones: list[BoneSpec] = [
+            BoneSpec(
+                "right_eyelid",
+                origin=(2.0, 12.0, -3.56),
+                cubes=[CubeSpec("eyelid_r", (1.0, 10.2, -3.72), (3.0, 12.0, -3.52), (0, 0), shade(skin, 0.90), pattern="eyelid")],
+            ),
+            BoneSpec(
+                "left_eyelid",
+                origin=(-2.0, 12.0, -3.56),
+                cubes=[CubeSpec("eyelid_l", (-3.0, 10.2, -3.72), (-1.0, 12.0, -3.52), (0, 0), shade(skin, 0.90), pattern="eyelid")],
+            ),
+            BoneSpec(
+                "right_pupil",
+                origin=(2.0, 11.1, -3.54),
+                cubes=[CubeSpec("pupil_r", (1.5, 10.5, -3.66), (2.5, 11.7, -3.51), (0, 0), eye_color, pattern="pupil")],
+            ),
+            BoneSpec(
+                "left_pupil",
+                origin=(-2.0, 11.1, -3.54),
+                cubes=[CubeSpec("pupil_l", (-2.5, 10.5, -3.66), (-1.5, 11.7, -3.51), (0, 0), eye_color, pattern="pupil")],
+            ),
+            BoneSpec(
+                "right_eyebrow",
+                origin=(2.0, 12.4, -3.62),
+                cubes=[CubeSpec("brow_r", (1.0, 12.1, -3.88), (3.1, 12.9, -3.52), (0, 0), brow_color, pattern="brow")],
+            ),
+            BoneSpec(
+                "left_eyebrow",
+                origin=(-2.0, 12.4, -3.62),
+                cubes=[CubeSpec("brow_l", (-3.1, 12.1, -3.88), (-1.0, 12.9, -3.52), (0, 0), brow_color, pattern="brow")],
+            ),
+        ]
+        nose_cube = CubeSpec("nose", (-1.0, 8.2, -5.0), (1.0, 10.6, -3.5), (0, 0), shade(skin, 0.94), pattern="nose")
+    else:
+        # Cozy, adorable 1px-tall baby eyes with full-height irises and snug warm brows
+        baby_eye_bones = [
+            BoneSpec(
+                "right_eyelid",
+                origin=(2.0, 11.10, -3.56),
+                cubes=[CubeSpec("eyelid_r", (1.0, 9.94, -3.72), (3.0, 11.10, -3.52), (0, 0), shade(skin, 0.90), pattern="eyelid")],
+            ),
+            BoneSpec(
+                "left_eyelid",
+                origin=(-2.0, 11.10, -3.56),
+                cubes=[CubeSpec("eyelid_l", (-3.0, 9.94, -3.72), (-1.0, 11.10, -3.52), (0, 0), shade(skin, 0.90), pattern="eyelid")],
+            ),
+            BoneSpec(
+                "right_pupil",
+                origin=(2.0, 10.50, -3.54),
+                cubes=[CubeSpec("pupil_r", (1.40, 9.96, -3.66), (2.60, 11.04, -3.51), (0, 0), eye_color, pattern="pupil")],
+            ),
+            BoneSpec(
+                "left_pupil",
+                origin=(-2.0, 10.50, -3.54),
+                cubes=[CubeSpec("pupil_l", (-2.60, 9.96, -3.66), (-1.40, 11.04, -3.51), (0, 0), eye_color, pattern="pupil")],
+            ),
+            BoneSpec(
+                "right_eyebrow",
+                origin=(2.0, 11.62, -3.62),
+                cubes=[CubeSpec("brow_r", (0.85, 11.20, -3.88), (3.20, 12.08, -3.52), (0, 0), brow_color, pattern="brow")],
+            ),
+            BoneSpec(
+                "left_eyebrow",
+                origin=(-2.0, 11.62, -3.62),
+                cubes=[CubeSpec("brow_l", (-3.20, 11.20, -3.88), (-0.85, 12.08, -3.52), (0, 0), brow_color, pattern="brow")],
+            ),
+        ]
+        nose_cube = CubeSpec("nose", (-1.0, 8.1, -4.9), (1.0, 10.2, -3.5), (0, 0), shade(skin, 0.94), pattern="nose")
+
     head_children: list[BoneSpec] = [
         BoneSpec(
             "nose",
-            origin=(0.0, 10.0, -3.5),
-            cubes=[CubeSpec("nose", (-1.0, 8.2, -5.0), (1.0, 10.6, -3.5), (0, 0), shade(skin, 0.94), pattern="nose")],
+            origin=(0.0, 9.8, -3.5),
+            cubes=[nose_cube],
         ),
-        BoneSpec(
-            "right_eyelid",
-            origin=(2.0, 12.0, -3.56),
-            cubes=[CubeSpec("eyelid_r", (1.0, 10.2, -3.72), (3.0, 12.0, -3.52), (0, 0), shade(skin, 0.90), pattern="eyelid")],
-        ),
-        BoneSpec(
-            "left_eyelid",
-            origin=(-2.0, 12.0, -3.56),
-            cubes=[CubeSpec("eyelid_l", (-3.0, 10.2, -3.72), (-1.0, 12.0, -3.52), (0, 0), shade(skin, 0.90), pattern="eyelid")],
-        ),
-        BoneSpec(
-            "right_pupil",
-            origin=(2.0, 11.1, -3.54),
-            cubes=[CubeSpec("pupil_r", (1.5, 10.5, -3.66), (2.5, 11.7, -3.51), (0, 0), eye_color, pattern="pupil")],
-        ),
-        BoneSpec(
-            "left_pupil",
-            origin=(-2.0, 11.1, -3.54),
-            cubes=[CubeSpec("pupil_l", (-2.5, 10.5, -3.66), (-1.5, 11.7, -3.51), (0, 0), eye_color, pattern="pupil")],
-        ),
-        BoneSpec(
-            "right_eyebrow",
-            origin=(2.0, 12.4, -3.62),
-            cubes=[CubeSpec("brow_r", (1.0, 12.1, -3.88), (3.1, 12.9, -3.52), (0, 0), brow_color, pattern="brow")],
-        ),
-        BoneSpec(
-            "left_eyebrow",
-            origin=(-2.0, 12.4, -3.62),
-            cubes=[CubeSpec("brow_l", (-3.1, 12.1, -3.88), (-1.0, 12.9, -3.52), (0, 0), brow_color, pattern="brow")],
-        ),
+        *baby_eye_bones,
     ]
     if zombie:
         head_children.append(
@@ -1295,11 +1387,11 @@ def build_profession_models() -> dict[str, tuple[list[BoneSpec], bool, int]]:
     profs["cartographer"] = (
         wrap_humanoid_gear(
             head_cubes=[
-                CubeSpec("monocle_strap", (-4.3, 28.8, -4.3), (4.3, 29.8, 4.3), (0, 0), (112, 78, 46, 255), pattern="leather"),
-                CubeSpec("monocle_top", (0.7, 29.0, -4.9), (3.4, 29.5, -4.1), (0, 0), (228, 188, 76, 255), pattern="metal"),
-                CubeSpec("monocle_bot", (0.7, 26.5, -4.9), (3.4, 27.0, -4.1), (0, 0), (228, 188, 76, 255), pattern="metal"),
-                CubeSpec("monocle_out", (2.9, 26.8, -4.9), (3.4, 29.2, -4.1), (0, 0), (228, 188, 76, 255), pattern="metal"),
-                CubeSpec("monocle_in", (0.7, 26.8, -4.9), (1.2, 29.2, -4.1), (0, 0), (228, 188, 76, 255), pattern="metal"),
+                CubeSpec("monocle_strap", (-4.3, 28.4, -4.3), (4.3, 29.4, 4.3), (0, 0), (112, 78, 46, 255), pattern="leather"),
+                CubeSpec("monocle_top", (0.7, 28.35, -4.9), (3.4, 28.85, -4.1), (0, 0), (228, 188, 76, 255), pattern="metal"),
+                CubeSpec("monocle_bot", (0.7, 26.25, -4.9), (3.4, 26.75, -4.1), (0, 0), (228, 188, 76, 255), pattern="metal"),
+                CubeSpec("monocle_out", (2.9, 26.55, -4.9), (3.4, 28.55, -4.1), (0, 0), (228, 188, 76, 255), pattern="metal"),
+                CubeSpec("monocle_in", (0.7, 26.55, -4.9), (1.2, 28.55, -4.1), (0, 0), (228, 188, 76, 255), pattern="metal"),
             ],
             body_cubes=[
                 CubeSpec("map_tube", (-2.2, 13.0, 3.0), (2.2, 22.8, 5.4), (0, 0), (154, 110, 64, 255), accent=(224, 186, 82, 255), rotation=(0.0, 0.0, 24.0), origin=(0.0, 18.0, 4.2), pattern="leather"),
@@ -1411,14 +1503,14 @@ def build_profession_models() -> dict[str, tuple[list[BoneSpec], bool, int]]:
                 CubeSpec("book_cover", (-4.6, 33.4, -4.8), (4.6, 35.8, 4.8), (0, 0), (162, 42, 46, 255), accent=(232, 196, 82, 255), pattern="book"),
                 CubeSpec("book_pages", (-4.2, 32.8, -4.3), (4.2, 34.4, 4.3), (0, 0), (242, 232, 206, 255), accent=(206, 192, 164, 255), pattern="wood"),
                 CubeSpec("bookmark", (3.6, 31.2, -2.6), (4.7, 33.8, -1.6), (0, 0), (228, 188, 72, 255), pattern="stripe"),
-                # Open wire spectacle frames leaving eyes clearly visible
-                CubeSpec("spec_bridge", (-0.8, 28.0, -4.75), (0.8, 28.5, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
-                CubeSpec("spec_top_r", (0.7, 29.0, -4.75), (3.4, 29.45, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
-                CubeSpec("spec_bot_r", (0.7, 26.6, -4.75), (3.4, 27.05, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
-                CubeSpec("spec_out_r", (3.0, 26.8, -4.75), (3.45, 29.2, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
-                CubeSpec("spec_top_l", (-3.4, 29.0, -4.75), (-0.7, 29.45, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
-                CubeSpec("spec_bot_l", (-3.4, 26.6, -4.75), (-0.7, 27.05, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
-                CubeSpec("spec_out_l", (-3.45, 26.8, -4.75), (-3.0, 29.2, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
+                # Open wire spectacle frames centered neatly around relaxed eyes
+                CubeSpec("spec_bridge", (-0.8, 27.4, -4.75), (0.8, 27.9, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
+                CubeSpec("spec_top_r", (0.7, 28.25, -4.75), (3.4, 28.70, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
+                CubeSpec("spec_bot_r", (0.7, 26.35, -4.75), (3.4, 26.80, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
+                CubeSpec("spec_out_r", (3.0, 26.55, -4.75), (3.45, 28.50, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
+                CubeSpec("spec_top_l", (-3.4, 28.25, -4.75), (-0.7, 28.70, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
+                CubeSpec("spec_bot_l", (-3.4, 26.35, -4.75), (-0.7, 26.80, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
+                CubeSpec("spec_out_l", (-3.45, 26.55, -4.75), (-3.0, 28.50, -4.2), (0, 0), (218, 182, 86, 255), pattern="metal"),
             ],
             body_children=[
                 BoneSpec("pouch", origin=(-4.2, 13.0, 0.0), cubes=[CubeSpec("ink_pouch", (-5.5, 9.8, -1.5), (-3.8, 13.6, 1.5), (0, 0), (124, 42, 48, 255), accent=(236, 206, 94, 255), pattern="leather")]),
@@ -1502,7 +1594,7 @@ def build_profession_models() -> dict[str, tuple[list[BoneSpec], bool, int]]:
         wrap_humanoid_gear(
             head_cubes=[
                 CubeSpec("patch_strap", (-4.3, 28.4, -4.3), (4.3, 29.8, 4.3), (0, 0), (54, 52, 58, 255), pattern="leather"),
-                CubeSpec("eyepatch", (0.7, 26.8, -4.8), (3.5, 29.4, -4.0), (0, 0), (42, 40, 46, 255), accent=(182, 188, 196, 255), pattern="leather"),
+                CubeSpec("eyepatch", (0.7, 26.4, -4.8), (3.5, 28.9, -4.0), (0, 0), (42, 40, 46, 255), accent=(182, 188, 196, 255), pattern="leather"),
             ],
             body_cubes=[
                 CubeSpec("weapon_pauldron", (3.6, 20.6, -3.6), (7.5, 24.8, 3.6), (0, 0), (92, 98, 108, 255), pattern="metal"),

@@ -66,9 +66,9 @@ tasks.withType<JavaCompile>().configureEach {
 tasks.named<ProcessResources>("processResources") {
     val hasRenderState = stonecutter.eval(mcVersion, ">=1.21.11")
     val clientMixins = if (hasRenderState) {
-        "\"LivingEntityRenderStateMixin\", \"LivingEntityRendererMixin\""
+        "\"LivingEntityRenderStateMixin\", \"LivingEntityRendererMixin\", \"ClientPacketListenerMixin\""
     } else {
-        "\"LivingEntityRendererMixin\""
+        "\"LivingEntityRendererMixin\", \"ClientPacketListenerMixin\""
     }
     val props = mapOf(
         "mod_id" to modId,

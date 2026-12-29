@@ -57,13 +57,47 @@ loom {
     }
 }
 
+if (mcVersion == "26.4.1") {
+    val inspectSourceSet = sourceSets.create("inspect") {
+        java.srcDir(rootProject.file("src/inspect/java"))
+        resources.srcDir(rootProject.file("src/inspect/resources"))
+        compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
+        runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
+    }
+
+    loom {
+        mods {
+            register(modId) {
+                sourceSet(sourceSets.main.get())
+            }
+            register("$modId-inspect") {
+                sourceSet(inspectSourceSet)
+            }
+        }
+        runs {
+            register("clientInspect") {
+                client()
+                displayName.set("Client Visual Inspection")
+                sourceSet.set(inspectSourceSet.name)
+                runDirectory.set(rootProject.file("run/fabric-$mcVersion-inspect"))
+                systemProperties.put("fabric.client.gametest", "true")
+                systemProperties.put("fabric.client.gametest.modid", "$modId-inspect")
+                val outDir = System.getProperty("villagepeople.inspect.output")
+                    ?: rootProject.file("run/fabric-$mcVersion-inspect/screenshots").absolutePath
+                systemProperties.put("villagepeople.inspect.output", outDir)
+                generateRunConfig.set(false)
+            }
+        }
+    }
+}
+
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release.set(javaVersion)
 }
 
 tasks.named<ProcessResources>("processResources") {
-    val clientMixins = "\"LivingEntityRenderStateMixin\", \"LivingEntityRendererMixin\""
+    val clientMixins = "\"LivingEntityRenderStateMixin\", \"LivingEntityRendererMixin\", \"ClientPacketListenerMixin\""
     val props = mapOf(
         "mod_id" to modId,
         "mod_name" to modName,

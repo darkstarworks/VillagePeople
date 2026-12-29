@@ -41,6 +41,16 @@ public final class VillagePeopleState {
         MOUNT
     }
 
+    public enum ReactionKind {
+        NONE,
+        HAPPY,
+        ANNOYED,
+        CURIOUS,
+        TALKING,
+        WORKING,
+        STARTLED
+    }
+
     public MobKind mobKind = MobKind.NONE;
     public int entitySeed;
 
@@ -94,6 +104,9 @@ public final class VillagePeopleState {
 
     public float eyeTargetX;
     public float eyeTargetY;
+    public ReactionKind reaction = ReactionKind.NONE;
+    public float reactionProgress;
+    public float reactionIntensity;
 
     public void reset() {
         this.mobKind = MobKind.NONE;
@@ -143,6 +156,9 @@ public final class VillagePeopleState {
         this.horizontalSpeed = 0.0F;
         this.eyeTargetX = 0.0F;
         this.eyeTargetY = 0.0F;
+        this.reaction = ReactionKind.NONE;
+        this.reactionProgress = 0.0F;
+        this.reactionIntensity = 0.0F;
     }
 
     public boolean isIceCaves() {

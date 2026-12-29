@@ -94,10 +94,16 @@ public final class HumanoidBodyAnimator {
             model.addRot("body", torsoLean, 0.0F, torsoSway);
         }
 
-        // 3. Head look, sleep relaxation, unhappy headshake, curing shudder, panic jitter
+        // 3. Head look, sleep relaxation, sound/event reactions, unhappy headshake, curing shudder, panic jitter
         float headYaw;
         float headPitch;
         float headRoll = 0.0F;
+        VillagePeopleState.ReactionKind reaction = vp.reaction != null
+                ? vp.reaction
+                : VillagePeopleState.ReactionKind.NONE;
+        float reactInt = AnimationMath.clamp01(vp.reactionIntensity);
+        float reactProg = AnimationMath.clamp01(vp.reactionProgress);
+
         if (vp.sleeping) {
             headYaw = 0.0F;
             headPitch = 0.05F + breath * 0.025F;
@@ -109,6 +115,35 @@ public final class HumanoidBodyAnimator {
                 headRoll += AnimationMath.sin(age * 0.85F) * 0.24F;
             } else if (vp.trading) {
                 headPitch += AnimationMath.sin(age * 0.14F) * 0.045F;
+            }
+            if (reactInt > 0.01F && reaction != VillagePeopleState.ReactionKind.NONE) {
+                switch (reaction) {
+                    case HAPPY -> {
+                        headPitch += AnimationMath.sin(reactProg * (float) Math.PI * 3.0F) * 0.14F * reactInt;
+                        headRoll += AnimationMath.sin(reactProg * AnimationMath.TWO_PI) * 0.06F * reactInt;
+                    }
+                    case ANNOYED -> {
+                        float shake = AnimationMath.sin(reactProg * (float) Math.PI * 4.0F) * reactInt;
+                        headYaw += shake * 0.26F;
+                        headRoll += shake * 0.12F;
+                    }
+                    case CURIOUS -> {
+                        float tiltDir = (vp.entitySeed & 1) == 0 ? 1.0F : -1.0F;
+                        headRoll += tiltDir * 0.16F * reactInt;
+                        headPitch -= 0.06F * reactInt;
+                    }
+                    case TALKING -> {
+                        headPitch += AnimationMath.sin(reactProg * AnimationMath.TWO_PI) * 0.065F * reactInt;
+                    }
+                    case WORKING -> {
+                        headPitch += (0.14F + AnimationMath.sin(reactProg * (float) Math.PI * 4.0F) * 0.08F) * reactInt;
+                    }
+                    case STARTLED -> {
+                        headPitch -= 0.10F * reactInt;
+                        headYaw += AnimationMath.sin(age * 1.4F) * 0.09F * reactInt;
+                    }
+                    default -> {}
+                }
             }
             if (vp.converting) {
                 headRoll += AnimationMath.sin(age * 1.9F) * 0.08F;
@@ -131,6 +166,15 @@ public final class HumanoidBodyAnimator {
                 noseZ = AnimationMath.cos(age * 0.65F) * 0.14F;
             } else {
                 noseX = vp.unhappy ? AnimationMath.sin(age * 1.1F) * 0.08F : breath * 0.015F;
+                if (!vp.sleeping && reactInt > 0.01F) {
+                    switch (reaction) {
+                        case HAPPY -> noseX -= Math.abs(AnimationMath.sin(reactProg * (float) Math.PI * 3.0F)) * 0.12F * reactInt;
+                        case ANNOYED -> noseZ += AnimationMath.sin(reactProg * (float) Math.PI * 4.0F) * 0.12F * reactInt;
+                        case TALKING -> noseX -= Math.abs(AnimationMath.sin(reactProg * (float) Math.PI * 3.0F)) * 0.16F * reactInt;
+                        case CURIOUS -> noseX -= 0.06F * reactInt;
+                        default -> {}
+                    }
+                }
             }
             model.addRot("nose", noseX, 0.0F, noseZ);
         }
@@ -274,11 +318,17 @@ public final class HumanoidBodyAnimator {
             rightLeg.xRot += rX;
             rightLeg.yRot += rY;
             rightLeg.zRot += rZ;
+            if (seated && vp.vehicleKind == VillagePeopleState.VehicleKind.MINECART) {
+                rightLeg.yScale *= 0.74F;
+            }
         }
         if (leftLeg != null) {
             leftLeg.xRot += lX;
             leftLeg.yRot += lY;
             leftLeg.zRot += lZ;
+            if (seated && vp.vehicleKind == VillagePeopleState.VehicleKind.MINECART) {
+                leftLeg.yScale *= 0.74F;
+            }
         }
     }
 

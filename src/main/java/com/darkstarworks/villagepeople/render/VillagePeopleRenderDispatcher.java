@@ -507,7 +507,7 @@ public final class VillagePeopleRenderDispatcher {
                         modelKey, "iron_golem_crack", VillagePeopleModel.PassMode.SOLID_ONLY, IronGolemAnimator.INSTANCE
                 );
                 if (crackModel != null) {
-                    submitSolid(crackModel, state, poseStack, collector, crackTex, true, false, overlayCoords, -1);
+                    submitSolidOrdered(crackModel, state, poseStack, collector.order(1), crackTex, true, false, overlayCoords, -1);
                 }
             }
         }
@@ -800,11 +800,11 @@ public final class VillagePeopleRenderDispatcher {
         if (rightArm != null) {
             rightArm.translateAndRotate(poseStack);
         }
-        poseStack.translate(-1.1875F, 1.0625F, -0.9375F);
-        poseStack.translate(0.5F, 0.5F, 0.5F);
+        // In our iron_golem rig, right_arm already pivots at x=-11px (-0.6875) with fist at (0, +26px, -3px)
+        poseStack.translate(0.0F, 1.625F, -0.22F);
         poseStack.scale(0.5F, 0.5F, 0.5F);
         rotateXDegrees(poseStack, -90.0F);
-        poseStack.translate(-0.5F, -0.5F, -0.5F);
+        poseStack.translate(-0.5F, -0.15F, -0.5F);
         //? if >=26.1 {
         state.flowerBlock.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         //?} else {
@@ -1052,6 +1052,20 @@ public final class VillagePeopleRenderDispatcher {
             int overlayCoords,
             int tintColor
     ) {
+        submitSolidOrdered(model, state, poseStack, collector, texture, bodyVisible, translucent, overlayCoords, tintColor);
+    }
+
+    private static <S extends LivingEntityRenderState> void submitSolidOrdered(
+            VillagePeopleModel<S> model,
+            S state,
+            PoseStack poseStack,
+            net.minecraft.client.renderer.OrderedSubmitNodeCollector collector,
+            Identifier texture,
+            boolean bodyVisible,
+            boolean translucent,
+            int overlayCoords,
+            int tintColor
+    ) {
         RenderType renderType;
         if (translucent) {
             renderType = RenderTypes.entityTranslucent(texture);
@@ -1103,7 +1117,7 @@ public final class VillagePeopleRenderDispatcher {
             Identifier emissiveTexture
     ) {
         //? if >=26.4 {
-        collector.order(1).submitModel(
+        collector.order(2).submitModel(
                 model,
                 state,
                 poseStack,
@@ -1113,7 +1127,7 @@ public final class VillagePeopleRenderDispatcher {
                 state.outlineColor
         );
         //?} else if >=26.1 {
-        /*collector.order(1).submitModel(
+        /*collector.order(2).submitModel(
                 model,
                 state,
                 poseStack,
@@ -1124,7 +1138,7 @@ public final class VillagePeopleRenderDispatcher {
                 null
         );
         *///?} else {
-        /*collector.order(1).submitModel(
+        /*collector.order(2).submitModel(
                 model,
                 state,
                 poseStack,
@@ -1625,11 +1639,10 @@ public final class VillagePeopleRenderDispatcher {
             if (rightArm != null) {
                 rightArm.translateAndRotate(poseStack);
             }
-            poseStack.translate(-1.1875F, 1.0625F, -0.9375F);
-            poseStack.translate(0.5F, 0.5F, 0.5F);
+            poseStack.translate(0.0F, 1.625F, -0.22F);
             poseStack.scale(0.5F, 0.5F, 0.5F);
             poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
-            poseStack.translate(-0.5F, -0.5F, -0.5F);
+            poseStack.translate(-0.5F, -0.15F, -0.5F);
             Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
                     Blocks.POPPY.defaultBlockState(), poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY
             );

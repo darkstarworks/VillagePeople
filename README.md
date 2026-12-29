@@ -16,7 +16,8 @@ All source code, Blockbench geometry, textures, and procedural animation math in
 - **Hot-Reloadable Data-Driven Mob Models (`F3+T`)**: All models load from `assets/villagepeople/models/mob/**/*.json` via a client `SimplePreparableReloadListener` and can be edited or overridden by resource packs live in-game.
 - **Direct `EntityRenderState` Extraction & Clean-Room Procedural Animations**:
   - Per-entity desynchronized blinking & hurt wincing
-  - Smooth socket-clamped eye tracking
+  - Smooth socket-clamped eye tracking & subtle resting personality
+  - Sound- and interaction-driven facial expressions (client-side listener for villager/trader sounds `yes`/`no`/`trade`/`ambient`/`work_*`/`celebrate`/`hurt` and synced vanilla entity events for hearts, happy sparkles, angry storm clouds, and raid sweat — driving happy eye squints, curious cocked eyebrows, annoyed furrows, talking nose wiggles, focused work nods, and startled raid glances)
   - Closed sleeping eyes & calm breathing
   - Strictly clamped baby eyebrows (preventing forehead/hat clipping)
   - Seated boat & minecart leg folding

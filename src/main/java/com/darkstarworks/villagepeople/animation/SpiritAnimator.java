@@ -123,16 +123,17 @@ public final class SpiritAnimator {
             }
         } else if (charging) {
             float lungeSweep = AnimationMath.sin(vp.attackAnim * (float) Math.PI) * 0.95F;
+            // Raised charging arms are inverted along Y (xRot < -PI/2), so negative Z angles right_arm outward
             if (vp.mainArmRight) {
                 rArmX = -2.35F + lungeSweep;
-                lArmX = -1.65F;
-                rArmZ = 0.26F;
-                lArmZ = -0.34F;
+                lArmX = -1.75F;
+                rArmZ = -0.26F;
+                lArmZ = 0.28F;
             } else {
                 lArmX = -2.35F + lungeSweep;
-                rArmX = -1.65F;
-                lArmZ = -0.26F;
-                rArmZ = 0.34F;
+                rArmX = -1.75F;
+                lArmZ = 0.26F;
+                rArmZ = -0.28F;
             }
         } else {
             float floatArm = -0.38F + walkSpeed * 0.18F + AnimationMath.sin(age * 0.22F + phase) * 0.10F;

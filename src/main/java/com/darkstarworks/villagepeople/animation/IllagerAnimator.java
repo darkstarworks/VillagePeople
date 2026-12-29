@@ -165,11 +165,12 @@ public final class IllagerAnimator {
             float headPitch
     ) {
         if (casting) {
-            float tremble = AnimationMath.cos(age * 0.6662F) * 0.24F;
-            rightArm.xRot += -2.55F + tremble;
-            leftArm.xRot += -2.55F - tremble;
-            rightArm.zRot += 0.58F + AnimationMath.sin(age * 0.45F) * 0.10F;
-            leftArm.zRot += -0.58F - AnimationMath.sin(age * 0.45F) * 0.10F;
+            float tremble = AnimationMath.cos(age * 0.6662F) * 0.22F;
+            rightArm.xRot += -2.38F + tremble;
+            leftArm.xRot += -2.38F - tremble;
+            // Raised arms are inverted along Y (xRot < -PI/2), so negative Z opens right_arm outward
+            rightArm.zRot += -0.46F - AnimationMath.sin(age * 0.45F) * 0.08F;
+            leftArm.zRot += 0.46F + AnimationMath.sin(age * 0.45F) * 0.08F;
             return;
         }
         if (swimming) {
@@ -188,12 +189,12 @@ public final class IllagerAnimator {
                 float guard = -0.55F + AnimationMath.cos(walkPos * 0.6662F) * 0.25F * walkSpeed;
                 if (vp.mainArmRight) {
                     rightArm.xRot += chop;
-                    rightArm.zRot += 0.12F;
+                    rightArm.zRot += -0.14F;
                     leftArm.xRot += guard;
                     leftArm.zRot += -0.08F;
                 } else {
                     leftArm.xRot += chop;
-                    leftArm.zRot += -0.12F;
+                    leftArm.zRot += 0.14F;
                     rightArm.xRot += guard;
                     rightArm.zRot += 0.08F;
                 }
@@ -232,22 +233,22 @@ public final class IllagerAnimator {
                 float aimY = AnimationMath.clamp(headYaw, -0.85F, 0.85F) * 0.6F;
                 if (vp.mainArmRight) {
                     rightArm.xRot += aimX;
-                    rightArm.yRot += -0.15F + aimY;
+                    rightArm.yRot += -0.06F + aimY;
                     leftArm.xRot += aimX + 0.12F;
-                    leftArm.yRot += 0.45F + aimY;
+                    leftArm.yRot += 0.52F + aimY;
                 } else {
                     leftArm.xRot += aimX;
-                    leftArm.yRot += 0.15F + aimY;
+                    leftArm.yRot += 0.06F + aimY;
                     rightArm.xRot += aimX + 0.12F;
-                    rightArm.yRot += -0.45F + aimY;
+                    rightArm.yRot += -0.52F + aimY;
                 }
             }
             case CELEBRATING -> {
                 float cheer = AnimationMath.sin(age * 0.55F) * 0.35F;
-                rightArm.xRot += -2.65F + cheer;
-                leftArm.xRot += -2.65F - cheer;
-                rightArm.zRot += 0.36F;
-                leftArm.zRot += -0.36F;
+                rightArm.xRot += -2.50F + cheer;
+                leftArm.xRot += -2.50F - cheer;
+                rightArm.zRot += -0.34F;
+                leftArm.zRot += 0.34F;
             }
             default -> {
                 float swing = AnimationMath.cos(walkPos * 0.6662F) * 0.72F * walkSpeed;
@@ -300,11 +301,17 @@ public final class IllagerAnimator {
             rightLeg.xRot += rX;
             rightLeg.yRot += rY;
             rightLeg.zRot += rZ;
+            if (seated && vp.vehicleKind == VillagePeopleState.VehicleKind.MINECART) {
+                rightLeg.yScale *= 0.74F;
+            }
         }
         if (leftLeg != null) {
             leftLeg.xRot += lX;
             leftLeg.yRot += lY;
             leftLeg.zRot += lZ;
+            if (seated && vp.vehicleKind == VillagePeopleState.VehicleKind.MINECART) {
+                leftLeg.yScale *= 0.74F;
+            }
         }
     }
 }

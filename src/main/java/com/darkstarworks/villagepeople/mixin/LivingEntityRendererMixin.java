@@ -143,6 +143,9 @@ public abstract class LivingEntityRendererMixin<
     }
 
     @Shadow
+    protected M model;
+
+    @Shadow
     @Final
     protected List<RenderLayer<T, M>> layers;
 
@@ -210,6 +213,7 @@ public abstract class LivingEntityRendererMixin<
                 tint
         )) {
             if (!entity.isSpectator() && !this.layers.isEmpty()) {
+                this.model.setupAnim(entity, walkPos, walkSpeed, ageInTicks, netHeadYaw, headPitch);
                 for (RenderLayer<T, M> layer : this.layers) {
                     if (!VillagePeopleRenderDispatcher.isReplacedVanillaLayer(layer)) {
                         layer.render(poseStack, bufferSource, packedLight, entity, walkPos, walkSpeed, partialTick, ageInTicks, netHeadYaw, headPitch);

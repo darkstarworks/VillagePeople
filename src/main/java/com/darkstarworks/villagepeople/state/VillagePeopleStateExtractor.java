@@ -194,9 +194,12 @@ public final class VillagePeopleStateExtractor {
         extractBiome(entity, vp);
         extractVillagerFields(entity, vp);
         extractEyeTracking(entity, bodyRot, headYaw, headPitch, partialTick, vp);
+        if (entity.level() != null) {
+            ClientReactionTracker.sample(entity.getId(), entity.level().getGameTime(), partialTick, vp);
+        }
     }
 
-    private static VillagePeopleState.MobKind classifyMob(LivingEntity entity) {
+    public static VillagePeopleState.MobKind classifyMob(LivingEntity entity) {
         if (entity instanceof Villager) {
             return VillagePeopleState.MobKind.VILLAGER;
         }
