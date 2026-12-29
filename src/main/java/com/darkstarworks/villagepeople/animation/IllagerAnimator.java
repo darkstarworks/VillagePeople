@@ -52,24 +52,33 @@ public final class IllagerAnimator {
         model.addPos("root", 0.0F, rootY, 0.0F);
         model.addRot("root", rootPitch, 0.0F, 0.0F);
 
-        // 2. Torso combat lean, breathing, and casting arch
+        // Pillager crossbow firing recoil envelope (driven by item.crossbow.shoot sound reaction)
+        float crossbowRecoil = 0.0F;
+        if (vp.mobKind == VillagePeopleState.MobKind.PILLAGER
+                && vp.reaction == VillagePeopleState.ReactionKind.WORKING
+                && vp.reactionIntensity > 0.01F
+                && vp.reactionProgress < 0.45F) {
+            crossbowRecoil = AnimationMath.sin((vp.reactionProgress / 0.45F) * (float) Math.PI) * vp.reactionIntensity;
+        }
+
+        // 2. Torso combat lean, breathing, crossbow kickback, and casting arch
         float torsoLean;
         float torsoSway = 0.0F;
         if (seated) {
             torsoLean = -0.05F + breath * 0.015F;
         } else if (casting) {
-            torsoLean = -0.08F + AnimationMath.sin(age * 0.9F) * 0.03F;
+            torsoLean = -0.10F + AnimationMath.sin(age * 0.9F) * 0.04F;
         } else {
             float combatBoost = (pose == VillagePeopleState.IllagerArmPose.ATTACKING || vp.aggressive) ? 0.12F : 0.0F;
-            torsoLean = walkSpeed * 0.18F + combatBoost + breath * 0.02F;
+            torsoLean = walkSpeed * 0.18F + combatBoost + breath * 0.02F - crossbowRecoil * 0.14F;
             torsoSway = AnimationMath.sin(walkPos * 0.6662F) * walkSpeed * 0.06F;
         }
-        model.addPos("upper_body", 0.0F, breath * 0.12F, 0.0F);
+        model.addPos("upper_body", 0.0F, breath * 0.12F, crossbowRecoil * 0.35F);
         model.addRot("upper_body", torsoLean, 0.0F, torsoSway);
 
-        // 3. Head look + casting concentration tilt + hurt recoil
+        // 3. Head look + casting concentration tilt + crossbow kick + hurt recoil
         float headYaw = vp.headYaw * AnimationMath.DEG_TO_RAD;
-        float headPitch = (vp.headPitch * AnimationMath.DEG_TO_RAD) - torsoLean * 0.72F + breath * 0.02F;
+        float headPitch = (vp.headPitch * AnimationMath.DEG_TO_RAD) - torsoLean * 0.72F + breath * 0.02F - crossbowRecoil * 0.12F;
         float headRoll = 0.0F;
         if (casting) {
             headPitch -= 0.10F;
@@ -105,7 +114,7 @@ public final class IllagerAnimator {
         }
 
         if (!useCrossed && rightArm != null && leftArm != null) {
-            animateOpenArms(rightArm, leftArm, vp, pose, casting, swimming, age, walkPos, walkSpeed, breath, headYaw, headPitch);
+            animateOpenArms(rightArm, leftArm, vp, pose, casting, swimming, age, walkPos, walkSpeed, breath, headYaw, headPitch, crossbowRecoil);
         }
 
         // Evoker arcane cuff runes flare during spellcasting, stay tucked when calm
@@ -133,11 +142,11 @@ public final class IllagerAnimator {
         // 6. Legs (seated boat/minecart, swimming flutter-kick, combat stride)
         animateLegs(model, vp, age, walkPos, walkSpeed, phase, swimming, seated);
 
-        // 7. Secondary gear physics (cloak, bolt quiver, hip satchel)
+        // 7. Secondary gear physics (cloak billow/spellcasting surge, bolt quiver, hip satchel)
         ModelPart cloak = model.bone("cloak");
         if (cloak != null) {
             float flutter = AnimationMath.sin(age * 0.18F + phase) * 0.04F;
-            float castBillow = casting ? 0.24F + AnimationMath.sin(age * 0.65F) * 0.08F : 0.0F;
+            float castBillow = casting ? 0.34F + AnimationMath.sin(age * 0.75F) * 0.12F : 0.0F;
             cloak.xRot += walkSpeed * 0.34F + (swimming ? 0.22F : 0.0F) + castBillow + flutter;
         }
         ModelPart backpack = model.bone("backpack");
@@ -162,7 +171,8 @@ public final class IllagerAnimator {
             float walkSpeed,
             float breath,
             float headYaw,
-            float headPitch
+            float headPitch,
+            float crossbowRecoil
     ) {
         if (casting) {
             float tremble = AnimationMath.cos(age * 0.6662F) * 0.22F;
@@ -200,7 +210,7 @@ public final class IllagerAnimator {
                 }
             }
             case CROSSBOW_HOLD -> {
-                float aimX = -1.52F + AnimationMath.clamp(headPitch, -0.75F, 0.75F);
+                float aimX = -1.52F + AnimationMath.clamp(headPitch, -0.75F, 0.75F) - crossbowRecoil * 0.32F;
                 float aimY = AnimationMath.clamp(headYaw, -0.85F, 0.85F);
                 if (vp.mainArmRight) {
                     rightArm.xRot += aimX;

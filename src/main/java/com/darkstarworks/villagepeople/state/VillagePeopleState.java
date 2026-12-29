@@ -20,7 +20,43 @@ public final class VillagePeopleState {
         RAVAGER,
         VEX,
         ALLAY,
-        ILLUSIONER
+        ILLUSIONER,
+        COPPER_GOLEM,
+        CAT,
+        LLAMA
+    }
+
+    public enum CopperOxidation {
+        UNAFFECTED,
+        EXPOSED,
+        WEATHERED,
+        OXIDIZED;
+
+        public String slug() {
+            return switch (this) {
+                case UNAFFECTED -> "unaffected";
+                case EXPOSED -> "exposed";
+                case WEATHERED -> "weathered";
+                case OXIDIZED -> "oxidized";
+            };
+        }
+
+        public float speedScale() {
+            return switch (this) {
+                case UNAFFECTED -> 1.00F;
+                case EXPOSED -> 0.88F;
+                case WEATHERED -> 0.74F;
+                case OXIDIZED -> 0.60F;
+            };
+        }
+    }
+
+    public enum CopperAction {
+        IDLE,
+        GETTING_ITEM,
+        GETTING_NO_ITEM,
+        DROPPING_ITEM,
+        DROPPING_NO_ITEM
     }
 
     public enum IllagerArmPose {
@@ -79,6 +115,25 @@ public final class VillagePeopleState {
     public float allaySpinningProgress;
     public float allayHoldingProgress;
 
+    // Copper Golem (1.21.11+)
+    public CopperOxidation copperOxidation = CopperOxidation.UNAFFECTED;
+    public CopperAction copperAction = CopperAction.IDLE;
+    public boolean copperIdleSpinning;
+
+    // Village Cat (all versions)
+    public String catVariant = "tabby";
+    public String catCollarColor;
+    public boolean catSitting;
+    public boolean catCrouching;
+    public boolean catSprinting;
+    public float catLieDownAmount;
+    public float catLieDownTailAmount;
+    public float catRelaxAmount;
+
+    // Regular Llama (all versions)
+    public boolean llamaHasChest;
+    public String llamaCarpetColor;
+
     public boolean sleeping;
     public boolean passenger;
     public VehicleKind vehicleKind = VehicleKind.NONE;
@@ -134,6 +189,19 @@ public final class VillagePeopleState {
         this.allaySpinning = false;
         this.allaySpinningProgress = 0.0F;
         this.allayHoldingProgress = 0.0F;
+        this.copperOxidation = CopperOxidation.UNAFFECTED;
+        this.copperAction = CopperAction.IDLE;
+        this.copperIdleSpinning = false;
+        this.catVariant = "tabby";
+        this.catCollarColor = null;
+        this.catSitting = false;
+        this.catCrouching = false;
+        this.catSprinting = false;
+        this.catLieDownAmount = 0.0F;
+        this.catLieDownTailAmount = 0.0F;
+        this.catRelaxAmount = 0.0F;
+        this.llamaHasChest = false;
+        this.llamaCarpetColor = null;
         this.sleeping = false;
         this.passenger = false;
         this.vehicleKind = VehicleKind.NONE;

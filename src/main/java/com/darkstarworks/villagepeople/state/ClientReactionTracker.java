@@ -71,6 +71,41 @@ public final class ClientReactionTracker {
                 default -> VillagePeopleState.ReactionKind.NONE;
             };
         }
+        if (soundPath.startsWith("entity.cat.")) {
+            String suffix = soundPath.substring("entity.cat.".length());
+            return switch (suffix) {
+                case "purr", "purreow", "eat" -> VillagePeopleState.ReactionKind.HAPPY;
+                case "hiss" -> VillagePeopleState.ReactionKind.ANNOYED;
+                case "beg_for_food" -> VillagePeopleState.ReactionKind.CURIOUS;
+                case "ambient", "stray_ambient" -> VillagePeopleState.ReactionKind.TALKING;
+                case "hurt" -> VillagePeopleState.ReactionKind.STARTLED;
+                default -> VillagePeopleState.ReactionKind.NONE;
+            };
+        }
+        if (soundPath.startsWith("entity.llama.")) {
+            String suffix = soundPath.substring("entity.llama.".length());
+            return switch (suffix) {
+                case "spit", "angry" -> VillagePeopleState.ReactionKind.ANNOYED;
+                case "eat" -> VillagePeopleState.ReactionKind.HAPPY;
+                case "ambient" -> VillagePeopleState.ReactionKind.TALKING;
+                case "hurt" -> VillagePeopleState.ReactionKind.STARTLED;
+                default -> VillagePeopleState.ReactionKind.NONE;
+            };
+        }
+        if (soundPath.startsWith("entity.copper_golem")) {
+            if (soundPath.endsWith(".spin")) {
+                return VillagePeopleState.ReactionKind.CURIOUS;
+            }
+            if (soundPath.endsWith(".hurt")) {
+                return VillagePeopleState.ReactionKind.STARTLED;
+            }
+            if (soundPath.endsWith(".item_get") || soundPath.endsWith(".item_drop")) {
+                return VillagePeopleState.ReactionKind.WORKING;
+            }
+        }
+        if (soundPath.equals("item.crossbow.shoot")) {
+            return VillagePeopleState.ReactionKind.WORKING;
+        }
         if (soundPath.endsWith(".celebrate")) {
             return VillagePeopleState.ReactionKind.HAPPY;
         }
@@ -262,8 +297,20 @@ public final class ClientReactionTracker {
         if (soundPath.startsWith("entity.vex.")) {
             return mobKind == VillagePeopleState.MobKind.VEX;
         }
+        if (soundPath.equals("item.crossbow.shoot")) {
+            return mobKind == VillagePeopleState.MobKind.PILLAGER;
+        }
         if (soundPath.startsWith("entity.allay.")) {
             return mobKind == VillagePeopleState.MobKind.ALLAY;
+        }
+        if (soundPath.startsWith("entity.cat.")) {
+            return mobKind == VillagePeopleState.MobKind.CAT;
+        }
+        if (soundPath.startsWith("entity.llama.")) {
+            return mobKind == VillagePeopleState.MobKind.LLAMA || mobKind == VillagePeopleState.MobKind.TRADER_LLAMA;
+        }
+        if (soundPath.startsWith("entity.copper_golem")) {
+            return mobKind == VillagePeopleState.MobKind.COPPER_GOLEM;
         }
         return false;
     }

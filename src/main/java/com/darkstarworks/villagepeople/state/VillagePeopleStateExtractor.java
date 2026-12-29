@@ -12,14 +12,23 @@ import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.WoolCarpetBlock;
+import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.animal.equine.TraderLlama;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.golem.CopperGolem;
+import net.minecraft.world.entity.animal.golem.CopperGolemState;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.monster.illager.Illusioner;
@@ -38,8 +47,10 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 //?} else {
 /*import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.SnowGolem;
+import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.monster.Evoker;
@@ -190,11 +201,51 @@ public final class VillagePeopleStateExtractor {
             vp.allayHoldingProgress = allay.getHoldingItemAnimationProgress(partialTick);
             vp.holdingItem = allay.hasItemInHand();
         }
+        //? if >=1.21.11 {
+        if (entity instanceof CopperGolem copperGolem) {
+            vp.copperOxidation = mapCopperOxidation(copperGolem.getWeatherState());
+            vp.copperAction = mapCopperAction(copperGolem.getState());
+            vp.copperIdleSpinning = copperGolem.getIdleAnimationState().isStarted();
+            vp.holdingItem = !copperGolem.getMainHandItem().isEmpty() || !copperGolem.getOffhandItem().isEmpty();
+        }
+        //?}
+        if (entity instanceof Cat cat) {
+            //? if >=1.21.11 {
+            vp.catVariant = cat.getVariant().unwrapKey()
+                    .map(k -> k.identifier().getPath())
+                    .orElse("tabby");
+            //?} else {
+            /*vp.catVariant = cat.getVariant().unwrapKey()
+                    .map(k -> k.location().getPath())
+                    .orElse("tabby");
+            *///?}
+            DyeColor collar = cat.isTame() ? cat.getCollarColor() : null;
+            vp.catCollarColor = collar != null ? collar.getName() : null;
+            vp.catSitting = cat.isInSittingPose();
+            vp.catCrouching = cat.isCrouching();
+            vp.catSprinting = cat.isSprinting();
+            vp.catLieDownAmount = cat.getLieDownAmount(partialTick);
+            vp.catLieDownTailAmount = cat.getLieDownAmountTail(partialTick);
+            vp.catRelaxAmount = cat.getRelaxStateOneAmount(partialTick);
+        }
+        if (entity instanceof Llama llama && !(entity instanceof TraderLlama)) {
+            vp.llamaHasChest = !llama.isBaby() && llama.hasChest();
+            //? if >=1.21.11 {
+            ItemStack bodyArmor = llama.getBodyArmorItem();
+            if (!bodyArmor.isEmpty() && bodyArmor.getItem() instanceof BlockItem blockItem
+                    && blockItem.getBlock() instanceof WoolCarpetBlock carpet) {
+                vp.llamaCarpetColor = carpet.getColor().getName();
+            }
+            //?} else {
+            /*DyeColor swag = llama.getSwag();
+            vp.llamaCarpetColor = swag != null ? swag.getName() : null;
+            *///?}
+        }
 
         extractBiome(entity, vp);
         extractVillagerFields(entity, vp);
         extractEyeTracking(entity, bodyRot, headYaw, headPitch, partialTick, vp);
-        if (entity.level() != null) {
+        if (entity.level() != null && com.darkstarworks.villagepeople.VillagePeople.config().enableSoundReactions) {
             ClientReactionTracker.sample(entity.getId(), entity.level().getGameTime(), partialTick, vp);
         }
     }
@@ -212,8 +263,19 @@ public final class VillagePeopleStateExtractor {
         if (entity instanceof TraderLlama) {
             return VillagePeopleState.MobKind.TRADER_LLAMA;
         }
+        if (entity instanceof Llama) {
+            return VillagePeopleState.MobKind.LLAMA;
+        }
         if (entity instanceof IronGolem) {
             return VillagePeopleState.MobKind.IRON_GOLEM;
+        }
+        //? if >=1.21.11 {
+        if (entity instanceof CopperGolem) {
+            return VillagePeopleState.MobKind.COPPER_GOLEM;
+        }
+        //?}
+        if (entity instanceof Cat) {
+            return VillagePeopleState.MobKind.CAT;
         }
         if (entity instanceof Witch) {
             return VillagePeopleState.MobKind.WITCH;
@@ -260,6 +322,33 @@ public final class VillagePeopleStateExtractor {
             case NEUTRAL -> VillagePeopleState.IllagerArmPose.NEUTRAL;
         };
     }
+
+    //? if >=1.21.11 {
+    private static VillagePeopleState.CopperOxidation mapCopperOxidation(WeatheringCopper.WeatherState weatherState) {
+        if (weatherState == null) {
+            return VillagePeopleState.CopperOxidation.UNAFFECTED;
+        }
+        return switch (weatherState) {
+            case UNAFFECTED -> VillagePeopleState.CopperOxidation.UNAFFECTED;
+            case EXPOSED -> VillagePeopleState.CopperOxidation.EXPOSED;
+            case WEATHERED -> VillagePeopleState.CopperOxidation.WEATHERED;
+            case OXIDIZED -> VillagePeopleState.CopperOxidation.OXIDIZED;
+        };
+    }
+
+    private static VillagePeopleState.CopperAction mapCopperAction(CopperGolemState state) {
+        if (state == null) {
+            return VillagePeopleState.CopperAction.IDLE;
+        }
+        return switch (state) {
+            case IDLE -> VillagePeopleState.CopperAction.IDLE;
+            case GETTING_ITEM -> VillagePeopleState.CopperAction.GETTING_ITEM;
+            case GETTING_NO_ITEM -> VillagePeopleState.CopperAction.GETTING_NO_ITEM;
+            case DROPPING_ITEM -> VillagePeopleState.CopperAction.DROPPING_ITEM;
+            case DROPPING_NO_ITEM -> VillagePeopleState.CopperAction.DROPPING_NO_ITEM;
+        };
+    }
+    //?}
 
     private static VillagePeopleState.VehicleKind classifyVehicle(Entity vehicle) {
         if (vehicle == null) {

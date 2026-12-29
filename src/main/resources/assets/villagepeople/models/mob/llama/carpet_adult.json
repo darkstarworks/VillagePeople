@@ -1,0 +1,100 @@
+{
+  "format_version": 1,
+  "name": "llama_carpet_adult",
+  "texture_width": 128,
+  "texture_height": 64,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "body",
+          "pivot": [
+            0.0,
+            -15.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "saddlebags",
+              "pivot": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -6.35,
+                    -5.9,
+                    -6.6
+                  ],
+                  "size": [
+                    12.7,
+                    7.9,
+                    13.2
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "neck",
+              "pivot": [
+                0.0,
+                -2.0,
+                -6.5
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -3.5,
+                    -3.3,
+                    -3.3
+                  ],
+                  "size": [
+                    7.0,
+                    2.1,
+                    5.6
+                  ],
+                  "uv": [
+                    54,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -1.2,
+                    -1.4,
+                    -3.65
+                  ],
+                  "size": [
+                    2.4,
+                    2.6,
+                    0.7
+                  ],
+                  "uv": [
+                    80,
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "llama",
+    "slot": "carpet_adult"
+  }
+}

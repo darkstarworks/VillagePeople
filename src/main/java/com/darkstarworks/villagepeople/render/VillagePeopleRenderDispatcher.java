@@ -1,6 +1,8 @@
 package com.darkstarworks.villagepeople.render;
 
 import com.darkstarworks.villagepeople.VillagePeople;
+import com.darkstarworks.villagepeople.animation.CatAnimator;
+import com.darkstarworks.villagepeople.animation.CopperGolemAnimator;
 import com.darkstarworks.villagepeople.animation.HumanoidBodyAnimator;
 import com.darkstarworks.villagepeople.animation.IllagerAnimator;
 import com.darkstarworks.villagepeople.animation.IronGolemAnimator;
@@ -16,6 +18,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.AllayRenderer;
+import net.minecraft.client.renderer.entity.CatRenderer;
 import net.minecraft.client.renderer.entity.EvokerRenderer;
 import net.minecraft.client.renderer.entity.IllusionerRenderer;
 import net.minecraft.client.renderer.entity.IronGolemRenderer;
@@ -30,6 +33,7 @@ import net.minecraft.client.renderer.entity.VindicatorRenderer;
 import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
 import net.minecraft.client.renderer.entity.WitchRenderer;
 import net.minecraft.client.renderer.entity.ZombieVillagerRenderer;
+import net.minecraft.client.renderer.entity.layers.CatCollarLayer;
 import net.minecraft.client.renderer.entity.layers.CrossedArmsItemLayer;
 import net.minecraft.client.renderer.entity.layers.IronGolemCrackinessLayer;
 import net.minecraft.client.renderer.entity.layers.IronGolemFlowerLayer;
@@ -48,8 +52,13 @@ import java.util.Locale;
 //? if >=1.21.11 {
 import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.CopperGolemRenderer;
+import net.minecraft.client.renderer.entity.layers.BlockDecorationLayer;
+import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
 import net.minecraft.client.renderer.entity.state.AllayRenderState;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.entity.state.CatRenderState;
+import net.minecraft.client.renderer.entity.state.CopperGolemRenderState;
 import net.minecraft.client.renderer.entity.state.EvokerRenderState;
 import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.IllagerRenderState;
@@ -81,6 +90,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.SnowGolem;
 import net.minecraft.world.entity.animal.allay.Allay;
@@ -137,14 +147,23 @@ public final class VillagePeopleRenderDispatcher {
         if (renderer instanceof WanderingTraderRenderer && state instanceof VillagerRenderState traderState) {
             return cfg.enableWanderingTrader && submitWanderingTrader(traderState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
         }
-        if (renderer instanceof LlamaRenderer && state instanceof LlamaRenderState llamaState && llamaState.isTraderLlama) {
-            return cfg.enableTraderLlama && submitTraderLlama(llamaState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+        if (renderer instanceof LlamaRenderer && state instanceof LlamaRenderState llamaState) {
+            if (llamaState.isTraderLlama) {
+                return cfg.enableTraderLlama && submitTraderLlama(llamaState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+            }
+            return cfg.enableLlama && submitRegularLlama(llamaState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
         }
         if (renderer instanceof IronGolemRenderer && state instanceof IronGolemRenderState golemState) {
             return cfg.enableIronGolem && submitIronGolem(golemState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
         }
+        if (renderer instanceof CopperGolemRenderer && state instanceof CopperGolemRenderState copperState) {
+            return cfg.enableCopperGolem && submitCopperGolem(copperState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+        }
+        if (renderer instanceof CatRenderer && state instanceof CatRenderState catState) {
+            return cfg.enableCat && submitCat(catState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+        }
         if (renderer instanceof WitchRenderer && state instanceof WitchRenderState witchState) {
-            return cfg.enableWitch && submitWitch(witchState, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
+            return cfg.enableWitch && submitWitch(witchState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
         }
         if (renderer instanceof PillagerRenderer && state instanceof IllagerRenderState illagerState) {
             return cfg.enablePillager && submitIllager("pillager", false, true, illagerState, vp, poseStack, collector, bodyVisible, translucent, overlayCoords, tintColor);
@@ -531,6 +550,7 @@ public final class VillagePeopleRenderDispatcher {
 
     private static boolean submitWitch(
             WitchRenderState state,
+            VillagePeopleState vp,
             PoseStack poseStack,
             SubmitNodeCollector collector,
             boolean bodyVisible,
@@ -546,7 +566,11 @@ public final class VillagePeopleRenderDispatcher {
         if (baseModel == null) {
             return false;
         }
-        Identifier baseTex = resolveFirstTexture("textures/entity/witch/default.png");
+        String biome = cfg.enableBiomeVariants ? vp.biomeVariant : null;
+        Identifier baseTex = resolveFirstTexture(
+                biome != null ? "textures/entity/witch/biome/" + biome + ".png" : null,
+                "textures/entity/witch/default.png"
+        );
         if (baseTex == null) {
             return false;
         }
@@ -556,7 +580,10 @@ public final class VillagePeopleRenderDispatcher {
             VillagePeopleModel<LivingEntityRenderState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, "witch", VillagePeopleModel.PassMode.EMISSIVE_ONLY, HumanoidBodyAnimator.WITCH
             );
-            Identifier emTex = resolveFirstTexture("textures/entity/witch/default_emissive.png");
+            Identifier emTex = resolveFirstTexture(
+                    biome != null ? "textures/entity/witch/biome/" + biome + "_emissive.png" : null,
+                    "textures/entity/witch/default_emissive.png"
+            );
             if (emissive != null && emTex != null) {
                 submitEmissive(emissive, state, poseStack, collector, emTex);
             }
@@ -586,7 +613,11 @@ public final class VillagePeopleRenderDispatcher {
         if (baseModel == null) {
             return false;
         }
-        Identifier baseTex = resolveFirstTexture("textures/entity/" + illagerId + "/default.png");
+        String biome = cfg.enableBiomeVariants ? vp.biomeVariant : null;
+        Identifier baseTex = resolveFirstTexture(
+                biome != null ? "textures/entity/" + illagerId + "/biome/" + biome + ".png" : null,
+                "textures/entity/" + illagerId + "/default.png"
+        );
         if (baseTex == null) {
             return false;
         }
@@ -596,7 +627,10 @@ public final class VillagePeopleRenderDispatcher {
             VillagePeopleModel<LivingEntityRenderState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, illagerId, VillagePeopleModel.PassMode.EMISSIVE_ONLY, IllagerAnimator.INSTANCE
             );
-            Identifier emTex = resolveFirstTexture("textures/entity/" + illagerId + "/default_emissive.png");
+            Identifier emTex = resolveFirstTexture(
+                    biome != null ? "textures/entity/" + illagerId + "/biome/" + biome + "_emissive.png" : null,
+                    "textures/entity/" + illagerId + "/default_emissive.png"
+            );
             if (emissive != null && emTex != null) {
                 submitEmissive(emissive, state, poseStack, collector, emTex);
             }
@@ -676,7 +710,7 @@ public final class VillagePeopleRenderDispatcher {
         }
         submitSolid(baseModel, state, poseStack, collector, baseTex, bodyVisible, translucent, overlayCoords, tintColor);
 
-        if (cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+        if (cfg.enableEmissiveLayers && cfg.enableRavagerEmissiveEyes && bodyVisible && !translucent) {
             VillagePeopleModel<RavagerRenderState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, "ravager", VillagePeopleModel.PassMode.EMISSIVE_ONLY, RavagerAnimator.INSTANCE
             );
@@ -718,7 +752,7 @@ public final class VillagePeopleRenderDispatcher {
         }
         submitSolid(baseModel, state, poseStack, collector, baseTex, bodyVisible, translucent, overlayCoords, tintColor);
 
-        if (cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+        if (cfg.enableEmissiveLayers && cfg.enableSpiritEmissiveGlow && bodyVisible && !translucent) {
             VillagePeopleModel<VexRenderState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, "vex", VillagePeopleModel.PassMode.EMISSIVE_ONLY, SpiritAnimator.VEX
             );
@@ -758,7 +792,7 @@ public final class VillagePeopleRenderDispatcher {
         }
         submitSolid(baseModel, state, poseStack, collector, baseTex, bodyVisible, translucent, overlayCoords, tintColor);
 
-        if (cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+        if (cfg.enableEmissiveLayers && cfg.enableSpiritEmissiveGlow && bodyVisible && !translucent) {
             VillagePeopleModel<AllayRenderState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, "allay", VillagePeopleModel.PassMode.EMISSIVE_ONLY, SpiritAnimator.ALLAY
             );
@@ -768,6 +802,295 @@ public final class VillagePeopleRenderDispatcher {
             }
         }
         submitAllayHeldItem(baseModel, state, poseStack, collector);
+        return true;
+    }
+
+    private static boolean submitRegularLlama(
+            LlamaRenderState state,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            boolean bodyVisible,
+            boolean translucent,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String baseModelKey = vp.baby ? "trader_llama/baby" : "trader_llama/adult";
+        VillagePeopleModel<LlamaRenderState> baseModel = MobModelRegistry.getOrCreateModel(
+                baseModelKey, "llama", VillagePeopleModel.PassMode.SOLID_ONLY, TraderLlamaAnimator.INSTANCE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+
+        String coatName = state.variant != null ? state.variant.name().toLowerCase(Locale.ROOT) : "creamy";
+        String biome = cfg.enableBiomeVariants ? vp.biomeVariant : "default";
+        Identifier baseTex = vp.baby
+                ? resolveFirstTexture(
+                        cfg.enableBiomeVariants && "ice_caves".equals(biome) ? "textures/entity/trader_llama/biome/ice_caves_baby.png" : null,
+                        "textures/entity/trader_llama/coat_" + coatName + "_baby.png",
+                        "textures/entity/trader_llama/trader_llama_baby.png"
+                )
+                : resolveFirstTexture(
+                        cfg.enableBiomeVariants && "ice_caves".equals(biome) ? "textures/entity/trader_llama/biome/ice_caves.png" : null,
+                        "textures/entity/trader_llama/coat_" + coatName + ".png",
+                        "textures/entity/trader_llama/trader_llama_base.png"
+                );
+        if (baseTex == null) {
+            return false;
+        }
+
+        submitSolid(baseModel, state, poseStack, collector, baseTex, bodyVisible, translucent, overlayCoords, tintColor);
+
+        if (vp.llamaCarpetColor != null) {
+            String carpetModelKey = vp.baby ? "llama/carpet_baby" : "llama/carpet_adult";
+            Identifier carpetTex = resolveFirstTexture(
+                    vp.baby ? "textures/entity/llama/carpet_baby.png" : "textures/entity/llama/carpet_adult.png"
+            );
+            int carpetTint = multiplyArgb(tintColor, dyeColorArgb(vp.llamaCarpetColor));
+            submitModularAttachment(
+                    carpetModelKey, "llama", TraderLlamaAnimator.INSTANCE,
+                    state, poseStack, collector, carpetTex,
+                    null, bodyVisible, translucent, overlayCoords, carpetTint, false
+            );
+        }
+
+        if (!vp.baby && vp.llamaHasChest) {
+            Identifier chestTex = resolveFirstTexture("textures/entity/llama/chest_adult.png");
+            submitModularAttachment(
+                    "llama/chest_adult", "llama", TraderLlamaAnimator.INSTANCE,
+                    state, poseStack, collector, chestTex,
+                    null, bodyVisible, translucent, overlayCoords, tintColor, false
+            );
+        }
+        return true;
+    }
+
+    private static boolean submitCopperGolem(
+            CopperGolemRenderState state,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            boolean bodyVisible,
+            boolean translucent,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String modelKey = "copper_golem/default";
+        VillagePeopleModel<CopperGolemRenderState> baseModel = MobModelRegistry.getOrCreateModel(
+                modelKey, "copper_golem", VillagePeopleModel.PassMode.SOLID_ONLY, CopperGolemAnimator.INSTANCE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+
+        String stage = vp.copperOxidation != null ? vp.copperOxidation.slug() : "unaffected";
+        Identifier baseTex = resolveFirstTexture(
+                "textures/entity/copper_golem/" + stage + ".png",
+                "textures/entity/copper_golem/unaffected.png"
+        );
+        if (baseTex == null) {
+            return false;
+        }
+
+        submitSolid(baseModel, state, poseStack, collector, baseTex, bodyVisible, translucent, overlayCoords, tintColor);
+
+        if (cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+            VillagePeopleModel<CopperGolemRenderState> emissive = MobModelRegistry.getOrCreateModel(
+                    modelKey, "copper_golem", VillagePeopleModel.PassMode.EMISSIVE_ONLY, CopperGolemAnimator.INSTANCE
+            );
+            Identifier emTex = resolveFirstTexture(
+                    "textures/entity/copper_golem/" + stage + "_emissive.png",
+                    "textures/entity/copper_golem/unaffected_emissive.png"
+            );
+            if (emissive != null && emTex != null) {
+                submitEmissive(emissive, state, poseStack, collector, emTex);
+            }
+        }
+
+        submitCopperGolemHeldItems(baseModel, state, poseStack, collector);
+        submitCopperGolemAntennaBlock(baseModel, state, poseStack, collector);
+        return true;
+    }
+
+    private static void submitCopperGolemHeldItems(
+            VillagePeopleModel<CopperGolemRenderState> baseModel,
+            CopperGolemRenderState state,
+            PoseStack poseStack,
+            SubmitNodeCollector collector
+    ) {
+        boolean hasRight = !state.rightHandItemState.isEmpty();
+        boolean hasLeft = !state.leftHandItemState.isEmpty();
+        if (!hasRight && !hasLeft) {
+            return;
+        }
+        baseModel.setupAnim(state);
+        if (hasRight) {
+            submitCopperGolemHandItem(baseModel, state.rightHandItemState, "right_arm", false, state, poseStack, collector);
+        }
+        if (hasLeft) {
+            submitCopperGolemHandItem(baseModel, state.leftHandItemState, "left_arm", true, state, poseStack, collector);
+        }
+    }
+
+    private static void submitCopperGolemHandItem(
+            VillagePeopleModel<CopperGolemRenderState> baseModel,
+            ItemStackRenderState itemState,
+            String armBoneName,
+            boolean leftHand,
+            CopperGolemRenderState state,
+            PoseStack poseStack,
+            SubmitNodeCollector collector
+    ) {
+        ModelPart arm = baseModel.bone(armBoneName);
+        if (arm == null) {
+            return;
+        }
+        poseStack.pushPose();
+        ModelPart root = baseModel.bone("root");
+        if (root != null) {
+            root.translateAndRotate(poseStack);
+        }
+        ModelPart body = baseModel.bone("body");
+        if (body != null) {
+            body.translateAndRotate(poseStack);
+        }
+        arm.translateAndRotate(poseStack);
+        poseStack.translate((leftHand ? -1 : 1) * 0.06F, 0.44F, -0.14F);
+        rotateXDegrees(poseStack, -90.0F);
+        rotateYDegrees(poseStack, 180.0F);
+        poseStack.scale(0.55F, 0.55F, 0.55F);
+        itemState.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        poseStack.popPose();
+    }
+
+    private static void submitCopperGolemAntennaBlock(
+            VillagePeopleModel<CopperGolemRenderState> baseModel,
+            CopperGolemRenderState state,
+            PoseStack poseStack,
+            SubmitNodeCollector collector
+    ) {
+        //? if >=26.1 {
+        if (state.blockOnAntenna.isEmpty()) {
+            return;
+        }
+        //?} else {
+        /*if (state.blockOnAntenna.isEmpty()) {
+            return;
+        }
+        *///?}
+        baseModel.setupAnim(state);
+        poseStack.pushPose();
+        ModelPart root = baseModel.bone("root");
+        if (root != null) {
+            root.translateAndRotate(poseStack);
+        }
+        ModelPart body = baseModel.bone("body");
+        if (body != null) {
+            body.translateAndRotate(poseStack);
+        }
+        ModelPart head = baseModel.bone("head");
+        if (head != null) {
+            head.translateAndRotate(poseStack);
+        }
+        ModelPart antenna = baseModel.bone("antenna");
+        if (antenna != null) {
+            antenna.translateAndRotate(poseStack);
+        }
+        poseStack.translate(0.0F, -0.50F, 0.0F);
+        rotateZDegrees(poseStack, 180.0F);
+        poseStack.scale(0.65F, 0.65F, 0.65F);
+        poseStack.translate(-0.5F, 0.0F, -0.5F);
+        //? if >=26.1 {
+        state.blockOnAntenna.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        //?} else {
+        /*collector.submitBlock(poseStack, state.blockOnAntenna.get(), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        *///?}
+        poseStack.popPose();
+    }
+
+    private static boolean submitCat(
+            CatRenderState state,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            boolean bodyVisible,
+            boolean translucent,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String baseModelKey = vp.baby ? "cat/baby" : "cat/adult";
+        VillagePeopleModel<CatRenderState> baseModel = MobModelRegistry.getOrCreateModel(
+                baseModelKey, "cat", VillagePeopleModel.PassMode.SOLID_ONLY, CatAnimator.INSTANCE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+
+        String variant = vp.catVariant != null ? vp.catVariant : "tabby";
+        boolean iceLynx = cfg.enableBiomeVariants && vp.isIceCaves();
+        Identifier baseTex = vp.baby
+                ? resolveFirstTexture(
+                        iceLynx ? "textures/entity/cat/biome/ice_caves_baby.png" : null,
+                        "textures/entity/cat/" + variant + "_baby.png",
+                        "textures/entity/cat/tabby_baby.png"
+                )
+                : resolveFirstTexture(
+                        iceLynx ? "textures/entity/cat/biome/ice_caves.png" : null,
+                        "textures/entity/cat/" + variant + ".png",
+                        "textures/entity/cat/tabby.png"
+                );
+        if (baseTex == null) {
+            return false;
+        }
+
+        // Match vanilla AdultCatModel's 0.8x mesh scale anchored to ground level (y=1.501)
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 1.501F, 0.0F);
+        poseStack.scale(0.8F, 0.8F, 0.8F);
+        poseStack.translate(0.0F, -1.501F, 0.0F);
+
+        submitSolid(baseModel, state, poseStack, collector, baseTex, bodyVisible, translucent, overlayCoords, tintColor);
+
+        if (iceLynx && cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+            VillagePeopleModel<CatRenderState> emissive = MobModelRegistry.getOrCreateModel(
+                    baseModelKey, "cat", VillagePeopleModel.PassMode.EMISSIVE_ONLY, CatAnimator.INSTANCE
+            );
+            Identifier emTex = resolveFirstTexture(
+                    vp.baby ? "textures/entity/cat/biome/ice_caves_baby_emissive.png" : "textures/entity/cat/biome/ice_caves_emissive.png"
+            );
+            if (emissive != null && emTex != null) {
+                submitEmissive(emissive, state, poseStack, collector, emTex);
+            }
+        }
+
+        if (vp.catCollarColor != null) {
+            String collarModelKey = vp.baby ? "cat/collar_baby" : "cat/collar_adult";
+            Identifier collarTex = resolveFirstTexture(
+                    vp.baby ? "textures/entity/cat/collar_baby.png" : "textures/entity/cat/collar.png"
+            );
+            int collarTint = multiplyArgb(tintColor, dyeColorArgb(vp.catCollarColor));
+            submitModularAttachment(
+                    collarModelKey, "cat", CatAnimator.INSTANCE,
+                    state, poseStack, collector, collarTex,
+                    null, bodyVisible, translucent, overlayCoords, collarTint, false
+            );
+
+            String bellModelKey = vp.baby ? "cat/bell_baby" : "cat/bell_adult";
+            Identifier bellTex = resolveFirstTexture(
+                    vp.baby ? "textures/entity/cat/bell_baby.png" : "textures/entity/cat/bell.png"
+            );
+            submitModularAttachment(
+                    bellModelKey, "cat", CatAnimator.INSTANCE,
+                    state, poseStack, collector, bellTex,
+                    null, bodyVisible, translucent, overlayCoords, tintColor, false
+            );
+        }
+
+        poseStack.popPose();
         return true;
     }
 
@@ -1175,6 +1498,14 @@ public final class VillagePeopleRenderDispatcher {
         *///?}
     }
 
+    private static void rotateZDegrees(PoseStack poseStack, float degrees) {
+        //? if >=26.4 {
+        poseStack.rotateDegrees(Axis.ZP, degrees);
+        //?} else {
+        /*poseStack.mulPose(Axis.ZP.rotationDegrees(degrees));
+        *///?}
+    }
+
     @Nullable
     private static Identifier resolveFirstTexture(@Nullable String... candidatePaths) {
         for (String path : candidatePaths) {
@@ -1216,11 +1547,17 @@ public final class VillagePeopleRenderDispatcher {
         if (renderer instanceof WanderingTraderRenderer && entity instanceof WanderingTrader trader) {
             return cfg.enableWanderingTrader && renderWanderingTraderLegacy(trader, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
         }
-        if (renderer instanceof LlamaRenderer && entity instanceof TraderLlama llama) {
-            return cfg.enableTraderLlama && renderTraderLlamaLegacy(llama, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+        if (renderer instanceof LlamaRenderer && entity instanceof Llama llama) {
+            if (llama instanceof TraderLlama traderLlama) {
+                return cfg.enableTraderLlama && renderTraderLlamaLegacy(traderLlama, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+            }
+            return cfg.enableLlama && renderRegularLlamaLegacy(llama, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
         }
         if (renderer instanceof IronGolemRenderer && entity instanceof IronGolem golem) {
             return cfg.enableIronGolem && renderIronGolemLegacy(golem, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+        }
+        if (renderer instanceof CatRenderer && entity instanceof Cat cat) {
+            return cfg.enableCat && renderCatLegacy(cat, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
         }
         if (renderer instanceof WitchRenderer && entity instanceof Witch witch) {
             return cfg.enableWitch && renderWitchLegacy(witch, vp, poseStack, bufferSource, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
@@ -1671,7 +2008,11 @@ public final class VillagePeopleRenderDispatcher {
         if (baseModel == null) {
             return false;
         }
-        ResourceLocation baseTex = resolveFirstTextureLegacy("textures/entity/witch/default.png");
+        String biome = cfg.enableBiomeVariants ? vp.biomeVariant : null;
+        ResourceLocation baseTex = resolveFirstTextureLegacy(
+                biome != null ? "textures/entity/witch/biome/" + biome + ".png" : null,
+                "textures/entity/witch/default.png"
+        );
         if (baseTex == null) {
             return false;
         }
@@ -1681,7 +2022,10 @@ public final class VillagePeopleRenderDispatcher {
             VillagePeopleModel<VillagePeopleState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, "witch", VillagePeopleModel.PassMode.EMISSIVE_ONLY, HumanoidBodyAnimator.WITCH_STATE
             );
-            ResourceLocation emTex = resolveFirstTextureLegacy("textures/entity/witch/default_emissive.png");
+            ResourceLocation emTex = resolveFirstTextureLegacy(
+                    biome != null ? "textures/entity/witch/biome/" + biome + "_emissive.png" : null,
+                    "textures/entity/witch/default_emissive.png"
+            );
             if (emissive != null && emTex != null) {
                 renderEmissiveLegacy(emissive, vp, poseStack, bufferSource, emTex);
             }
@@ -1713,7 +2057,11 @@ public final class VillagePeopleRenderDispatcher {
         if (baseModel == null) {
             return false;
         }
-        ResourceLocation baseTex = resolveFirstTextureLegacy("textures/entity/" + illagerId + "/default.png");
+        String biome = cfg.enableBiomeVariants ? vp.biomeVariant : null;
+        ResourceLocation baseTex = resolveFirstTextureLegacy(
+                biome != null ? "textures/entity/" + illagerId + "/biome/" + biome + ".png" : null,
+                "textures/entity/" + illagerId + "/default.png"
+        );
         if (baseTex == null) {
             return false;
         }
@@ -1723,7 +2071,10 @@ public final class VillagePeopleRenderDispatcher {
             VillagePeopleModel<VillagePeopleState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, illagerId, VillagePeopleModel.PassMode.EMISSIVE_ONLY, IllagerAnimator.STATE
             );
-            ResourceLocation emTex = resolveFirstTextureLegacy("textures/entity/" + illagerId + "/default_emissive.png");
+            ResourceLocation emTex = resolveFirstTextureLegacy(
+                    biome != null ? "textures/entity/" + illagerId + "/biome/" + biome + "_emissive.png" : null,
+                    "textures/entity/" + illagerId + "/default_emissive.png"
+            );
             if (emissive != null && emTex != null) {
                 renderEmissiveLegacy(emissive, vp, poseStack, bufferSource, emTex);
             }
@@ -1807,7 +2158,7 @@ public final class VillagePeopleRenderDispatcher {
         }
         renderSolidLegacy(baseModel, vp, poseStack, bufferSource, baseTex, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
 
-        if (cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+        if (cfg.enableEmissiveLayers && cfg.enableRavagerEmissiveEyes && bodyVisible && !translucent) {
             VillagePeopleModel<VillagePeopleState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, "ravager", VillagePeopleModel.PassMode.EMISSIVE_ONLY, RavagerAnimator.STATE
             );
@@ -1851,7 +2202,7 @@ public final class VillagePeopleRenderDispatcher {
         }
         renderSolidLegacy(baseModel, vp, poseStack, bufferSource, baseTex, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
 
-        if (cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+        if (cfg.enableEmissiveLayers && cfg.enableSpiritEmissiveGlow && bodyVisible && !translucent) {
             VillagePeopleModel<VillagePeopleState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, "vex", VillagePeopleModel.PassMode.EMISSIVE_ONLY, SpiritAnimator.VEX_STATE
             );
@@ -1893,7 +2244,7 @@ public final class VillagePeopleRenderDispatcher {
         }
         renderSolidLegacy(baseModel, vp, poseStack, bufferSource, baseTex, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
 
-        if (cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+        if (cfg.enableEmissiveLayers && cfg.enableSpiritEmissiveGlow && bodyVisible && !translucent) {
             VillagePeopleModel<VillagePeopleState> emissive = MobModelRegistry.getOrCreateModel(
                     modelKey, "allay", VillagePeopleModel.PassMode.EMISSIVE_ONLY, SpiritAnimator.ALLAY_STATE
             );
@@ -1903,6 +2254,149 @@ public final class VillagePeopleRenderDispatcher {
             }
         }
         renderAllayHeldItemLegacy(baseModel, allay, vp, poseStack, bufferSource, packedLight);
+        return true;
+    }
+
+    private static boolean renderRegularLlamaLegacy(
+            Llama llama,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight,
+            boolean bodyVisible,
+            boolean translucent,
+            boolean glowing,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String baseModelKey = vp.baby ? "trader_llama/baby" : "trader_llama/adult";
+        VillagePeopleModel<VillagePeopleState> baseModel = MobModelRegistry.getOrCreateModel(
+                baseModelKey, "llama", VillagePeopleModel.PassMode.SOLID_ONLY, TraderLlamaAnimator.STATE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+
+        Llama.Variant coat = llama.getVariant();
+        String coatName = coat != null ? coat.name().toLowerCase(Locale.ROOT) : "creamy";
+        String biome = cfg.enableBiomeVariants ? vp.biomeVariant : "default";
+        ResourceLocation baseTex = vp.baby
+                ? resolveFirstTextureLegacy(
+                        cfg.enableBiomeVariants && "ice_caves".equals(biome) ? "textures/entity/trader_llama/biome/ice_caves_baby.png" : null,
+                        "textures/entity/trader_llama/coat_" + coatName + "_baby.png",
+                        "textures/entity/trader_llama/trader_llama_baby.png"
+                )
+                : resolveFirstTextureLegacy(
+                        cfg.enableBiomeVariants && "ice_caves".equals(biome) ? "textures/entity/trader_llama/biome/ice_caves.png" : null,
+                        "textures/entity/trader_llama/coat_" + coatName + ".png",
+                        "textures/entity/trader_llama/trader_llama_base.png"
+                );
+        if (baseTex == null) {
+            return false;
+        }
+
+        renderSolidLegacy(baseModel, vp, poseStack, bufferSource, baseTex, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+
+        if (vp.llamaCarpetColor != null) {
+            String carpetModelKey = vp.baby ? "llama/carpet_baby" : "llama/carpet_adult";
+            ResourceLocation carpetTex = resolveFirstTextureLegacy(
+                    vp.baby ? "textures/entity/llama/carpet_baby.png" : "textures/entity/llama/carpet_adult.png"
+            );
+            int carpetTint = multiplyArgb(tintColor, dyeColorArgb(vp.llamaCarpetColor));
+            renderAttachmentLegacy(
+                    carpetModelKey, "llama", TraderLlamaAnimator.STATE,
+                    vp, poseStack, bufferSource, carpetTex,
+                    null, packedLight, bodyVisible, translucent, glowing, overlayCoords, carpetTint, false
+            );
+        }
+
+        if (!vp.baby && vp.llamaHasChest) {
+            ResourceLocation chestTex = resolveFirstTextureLegacy("textures/entity/llama/chest_adult.png");
+            renderAttachmentLegacy(
+                    "llama/chest_adult", "llama", TraderLlamaAnimator.STATE,
+                    vp, poseStack, bufferSource, chestTex,
+                    null, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor, false
+            );
+        }
+        return true;
+    }
+
+    private static boolean renderCatLegacy(
+            Cat cat,
+            VillagePeopleState vp,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight,
+            boolean bodyVisible,
+            boolean translucent,
+            boolean glowing,
+            int overlayCoords,
+            int tintColor
+    ) {
+        VillagePeopleConfig cfg = VillagePeople.config();
+        String baseModelKey = vp.baby ? "cat/baby" : "cat/adult";
+        VillagePeopleModel<VillagePeopleState> baseModel = MobModelRegistry.getOrCreateModel(
+                baseModelKey, "cat", VillagePeopleModel.PassMode.SOLID_ONLY, CatAnimator.STATE
+        );
+        if (baseModel == null) {
+            return false;
+        }
+
+        String variant = vp.catVariant != null ? vp.catVariant : "tabby";
+        boolean iceLynx = cfg.enableBiomeVariants && vp.isIceCaves();
+        ResourceLocation baseTex = vp.baby
+                ? resolveFirstTextureLegacy(
+                        iceLynx ? "textures/entity/cat/biome/ice_caves_baby.png" : null,
+                        "textures/entity/cat/" + variant + "_baby.png",
+                        "textures/entity/cat/tabby_baby.png"
+                )
+                : resolveFirstTextureLegacy(
+                        iceLynx ? "textures/entity/cat/biome/ice_caves.png" : null,
+                        "textures/entity/cat/" + variant + ".png",
+                        "textures/entity/cat/tabby.png"
+                );
+        if (baseTex == null) {
+            return false;
+        }
+
+        // CatRenderer.scale() on 1.21.1 already applies 0.8x to poseStack
+        renderSolidLegacy(baseModel, vp, poseStack, bufferSource, baseTex, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
+
+        if (iceLynx && cfg.enableEmissiveLayers && bodyVisible && !translucent) {
+            VillagePeopleModel<VillagePeopleState> emissive = MobModelRegistry.getOrCreateModel(
+                    baseModelKey, "cat", VillagePeopleModel.PassMode.EMISSIVE_ONLY, CatAnimator.STATE
+            );
+            ResourceLocation emTex = resolveFirstTextureLegacy(
+                    vp.baby ? "textures/entity/cat/biome/ice_caves_baby_emissive.png" : "textures/entity/cat/biome/ice_caves_emissive.png"
+            );
+            if (emissive != null && emTex != null) {
+                renderEmissiveLegacy(emissive, vp, poseStack, bufferSource, emTex);
+            }
+        }
+
+        if (vp.catCollarColor != null) {
+            String collarModelKey = vp.baby ? "cat/collar_baby" : "cat/collar_adult";
+            ResourceLocation collarTex = resolveFirstTextureLegacy(
+                    vp.baby ? "textures/entity/cat/collar_baby.png" : "textures/entity/cat/collar.png"
+            );
+            int collarTint = multiplyArgb(tintColor, dyeColorArgb(vp.catCollarColor));
+            renderAttachmentLegacy(
+                    collarModelKey, "cat", CatAnimator.STATE,
+                    vp, poseStack, bufferSource, collarTex,
+                    null, packedLight, bodyVisible, translucent, glowing, overlayCoords, collarTint, false
+            );
+
+            String bellModelKey = vp.baby ? "cat/bell_baby" : "cat/bell_adult";
+            ResourceLocation bellTex = resolveFirstTextureLegacy(
+                    vp.baby ? "textures/entity/cat/bell_baby.png" : "textures/entity/cat/bell.png"
+            );
+            renderAttachmentLegacy(
+                    bellModelKey, "cat", CatAnimator.STATE,
+                    vp, poseStack, bufferSource, bellTex,
+                    null, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor, false
+            );
+        }
         return true;
     }
 
@@ -2231,14 +2725,58 @@ public final class VillagePeopleRenderDispatcher {
         if (layerClass == null) {
             return false;
         }
-        return VillagerProfessionLayer.class.isAssignableFrom(layerClass)
+        boolean replaced = VillagerProfessionLayer.class.isAssignableFrom(layerClass)
                 || CrossedArmsItemLayer.class.isAssignableFrom(layerClass)
                 || WitchItemLayer.class.isAssignableFrom(layerClass)
                 || LlamaDecorLayer.class.isAssignableFrom(layerClass)
+                || CatCollarLayer.class.isAssignableFrom(layerClass)
                 || IronGolemCrackinessLayer.class.isAssignableFrom(layerClass)
                 || IronGolemFlowerLayer.class.isAssignableFrom(layerClass)
                 || SnowGolemHeadLayer.class.isAssignableFrom(layerClass)
                 || ItemInHandLayer.class.isAssignableFrom(layerClass);
+        //? if >=1.21.11 {
+        replaced = replaced
+                || LivingEntityEmissiveLayer.class.isAssignableFrom(layerClass)
+                || BlockDecorationLayer.class.isAssignableFrom(layerClass);
+        //?}
+        return replaced;
+    }
+
+    /**
+     * Clean-room ARGB tint palette for all 16 Minecraft dye colors (used by Village Cat
+     * collars and Regular Llama woven wool carpets identically across 1.21.1 - 26.4.1).
+     */
+    public static int dyeColorArgb(@Nullable String colorName) {
+        if (colorName == null) {
+            return 0xFFFFFFFF;
+        }
+        return switch (colorName.toLowerCase(Locale.ROOT)) {
+            case "white" -> 0xFFF9FFFE;
+            case "orange" -> 0xFFF9801D;
+            case "magenta" -> 0xFFC74EBD;
+            case "light_blue" -> 0xFF3AB3DA;
+            case "yellow" -> 0xFFFED83D;
+            case "lime" -> 0xFF80C71F;
+            case "pink" -> 0xFFF38BAA;
+            case "gray" -> 0xFF474F52;
+            case "light_gray" -> 0xFF9D9D97;
+            case "cyan" -> 0xFF169C9C;
+            case "purple" -> 0xFF8932B8;
+            case "blue" -> 0xFF3C44AA;
+            case "brown" -> 0xFF835432;
+            case "green" -> 0xFF5E7C16;
+            case "red" -> 0xFFB02E26;
+            case "black" -> 0xFF1D1D21;
+            default -> 0xFFFFFFFF;
+        };
+    }
+
+    public static int multiplyArgb(int a, int b) {
+        int alpha = ((a >>> 24) & 0xFF) * ((b >>> 24) & 0xFF) / 255;
+        int red = ((a >>> 16) & 0xFF) * ((b >>> 16) & 0xFF) / 255;
+        int green = ((a >>> 8) & 0xFF) * ((b >>> 8) & 0xFF) / 255;
+        int blue = (a & 0xFF) * (b & 0xFF) / 255;
+        return (alpha << 24) | (red << 16) | (green << 8) | blue;
     }
 
     public static String levelTextureSlug(int level) {

@@ -46,23 +46,41 @@ public final class TraderLlamaAnimator {
 
         float headYaw = vp.headYaw * AnimationMath.DEG_TO_RAD;
         float headPitch = vp.headPitch * AnimationMath.DEG_TO_RAD;
+
+        // Spit recoil & defensive ear-pin driven by llama spit/angry sound reactions or aggression
+        boolean spitting = vp.reaction == VillagePeopleState.ReactionKind.ANNOYED && vp.reactionIntensity > 0.02F;
+        float spitRecoil = 0.0F;
+        if (spitting) {
+            // Sharp rear-back snap followed by forward spit thrust
+            float wave = AnimationMath.sin(vp.reactionProgress * (float) Math.PI * 2.0F);
+            spitRecoil = wave * 0.34F * vp.reactionIntensity;
+        }
+
         if (model.hasBone("neck")) {
             float neckNod = AnimationMath.cos(walkPos * 0.6662F * babyFreq) * walkSpeed * 0.11F + breath * 0.025F;
-            model.addRot("neck", headPitch * 0.35F + neckNod, headYaw * 0.45F, 0.0F);
-            model.addRot("head", headPitch * 0.65F - neckNod * 0.4F, headYaw * 0.55F, 0.0F);
+            model.addRot("neck", headPitch * 0.35F + neckNod - spitRecoil * 0.65F, headYaw * 0.45F, 0.0F);
+            model.addRot("head", headPitch * 0.65F - neckNod * 0.4F + spitRecoil, headYaw * 0.55F, 0.0F);
         } else {
-            model.addRot("head", headPitch + breath * 0.025F, headYaw, 0.0F);
+            model.addRot("head", headPitch + breath * 0.025F + spitRecoil, headYaw, 0.0F);
         }
 
         float earFlick = AnimationMath.sin(age * 0.16F + phase) * 0.06F;
-        float earBack = vp.hurtProgress > 0.05F ? -0.35F * vp.hurtProgress : 0.0F;
-        model.addRot("ear_left", earBack, 0.0F, -earFlick);
-        model.addRot("ear_right", earBack, 0.0F, earFlick);
+        float earPin = 0.0F;
+        if (vp.hurtProgress > 0.05F) {
+            earPin = Math.max(earPin, vp.hurtProgress * 0.45F);
+        }
+        if (spitting) {
+            earPin = Math.max(earPin, vp.reactionIntensity * 0.68F);
+        } else if (vp.aggressive) {
+            earPin = Math.max(earPin, 0.38F);
+        }
+        model.addRot("ear_left", -earPin, 0.0F, -earFlick - earPin * 0.35F);
+        model.addRot("ear_right", -earPin, 0.0F, earFlick + earPin * 0.35F);
 
         FaceAnimationHelper.BrowLimits limits = vp.baby
                 ? FaceAnimationHelper.BrowLimits.LLAMA_BABY
                 : FaceAnimationHelper.BrowLimits.LLAMA_ADULT;
-        FaceAnimationHelper.animateFace(model, vp, age, limits, false, vp.hurtProgress > 0.1F);
+        FaceAnimationHelper.animateFace(model, vp, age, limits, false, vp.hurtProgress > 0.1F || spitting || vp.aggressive);
 
         float rf, lf, rh, lh;
         if (seated) {

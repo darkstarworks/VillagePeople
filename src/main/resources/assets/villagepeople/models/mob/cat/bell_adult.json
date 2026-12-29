@@ -1,0 +1,58 @@
+{
+  "format_version": 1,
+  "name": "cat_bell_adult",
+  "texture_width": 32,
+  "texture_height": 32,
+  "bones": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "children": [
+        {
+          "name": "body",
+          "pivot": [
+            0.0,
+            -9.0,
+            0.0
+          ],
+          "children": [
+            {
+              "name": "bell",
+              "pivot": [
+                0.0,
+                2.1,
+                -8.25
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -0.75,
+                    -0.1,
+                    -0.7
+                  ],
+                  "size": [
+                    1.5,
+                    1.5,
+                    1.4
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "mob": "cat",
+    "slot": "bell_adult"
+  }
+}

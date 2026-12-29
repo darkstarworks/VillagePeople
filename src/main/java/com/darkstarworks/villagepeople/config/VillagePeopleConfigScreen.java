@@ -94,11 +94,16 @@ public final class VillagePeopleConfigScreen extends Screen {
             addToggle(rightX, y, "option.villagepeople.trader_llama", cfg.enableTraderLlama, v -> cfg.enableTraderLlama = v);
             y += ROW_HEIGHT;
 
-            addToggle(leftX, y, "option.villagepeople.iron_golem", cfg.enableIronGolem, v -> cfg.enableIronGolem = v);
-            addToggle(rightX, y, "option.villagepeople.snow_golem", cfg.enableSnowGolem, v -> cfg.enableSnowGolem = v);
+            addToggle(leftX, y, "option.villagepeople.llama", cfg.enableLlama, v -> cfg.enableLlama = v);
+            addToggle(rightX, y, "option.villagepeople.cat", cfg.enableCat, v -> cfg.enableCat = v);
             y += ROW_HEIGHT;
 
-            addToggle(leftX, y, "option.villagepeople.allay", cfg.enableAllay, v -> cfg.enableAllay = v);
+            addToggle(leftX, y, "option.villagepeople.iron_golem", cfg.enableIronGolem, v -> cfg.enableIronGolem = v);
+            addToggle(rightX, y, "option.villagepeople.copper_golem", cfg.enableCopperGolem, v -> cfg.enableCopperGolem = v);
+            y += ROW_HEIGHT;
+
+            addToggle(leftX, y, "option.villagepeople.snow_golem", cfg.enableSnowGolem, v -> cfg.enableSnowGolem = v);
+            addToggle(rightX, y, "option.villagepeople.allay", cfg.enableAllay, v -> cfg.enableAllay = v);
         } else if (this.activeTab == TAB_RAIDERS) {
             addToggle(leftX, y, "option.villagepeople.witch", cfg.enableWitch, v -> cfg.enableWitch = v);
             addToggle(rightX, y, "option.villagepeople.pillager", cfg.enablePillager, v -> cfg.enablePillager = v);
@@ -122,11 +127,16 @@ public final class VillagePeopleConfigScreen extends Screen {
             addToggle(rightX, y, "option.villagepeople.face_animations", cfg.enableFaceAnimations, v -> cfg.enableFaceAnimations = v);
             y += ROW_HEIGHT;
 
-            addToggle(leftX, y, "option.villagepeople.emissive_layers", cfg.enableEmissiveLayers, v -> cfg.enableEmissiveLayers = v);
-            addToggle(rightX, y, "option.villagepeople.golem_emissive_eyes", cfg.enableIronGolemEmissiveEyes, v -> cfg.enableIronGolemEmissiveEyes = v);
+            addToggle(leftX, y, "option.villagepeople.sound_reactions", cfg.enableSoundReactions, v -> cfg.enableSoundReactions = v);
+            addToggle(rightX, y, "option.villagepeople.emissive_layers", cfg.enableEmissiveLayers, v -> cfg.enableEmissiveLayers = v);
             y += ROW_HEIGHT;
 
-            addToggle(leftX, y, "option.villagepeople.zombie_emissive_eyes", cfg.enableZombieVillagerEmissiveEyes, v -> cfg.enableZombieVillagerEmissiveEyes = v);
+            addToggle(leftX, y, "option.villagepeople.golem_emissive_eyes", cfg.enableIronGolemEmissiveEyes, v -> cfg.enableIronGolemEmissiveEyes = v);
+            addToggle(rightX, y, "option.villagepeople.zombie_emissive_eyes", cfg.enableZombieVillagerEmissiveEyes, v -> cfg.enableZombieVillagerEmissiveEyes = v);
+            y += ROW_HEIGHT;
+
+            addToggle(leftX, y, "option.villagepeople.ravager_emissive_eyes", cfg.enableRavagerEmissiveEyes, v -> cfg.enableRavagerEmissiveEyes = v);
+            addToggle(rightX, y, "option.villagepeople.spirit_emissive_glow", cfg.enableSpiritEmissiveGlow, v -> cfg.enableSpiritEmissiveGlow = v);
         }
 
         int footerY = Math.min(this.height - 24, Math.max(y + 28, this.height - 28));

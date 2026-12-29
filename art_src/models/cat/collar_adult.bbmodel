@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "cat_collar_adult",
+  "model_identifier": "villagepeople:cat_collar_adult",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 64,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "collar_band",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -2.55,
+        6.4,
+        -8.15
+      ],
+      "to": [
+        2.55,
+        10.6,
+        -6.95
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        9.0,
+        -7.2
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "bb61f56b-b5d6-5b94-bb9d-ca4e136ef8f5"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "97d77614-ea02-5423-93d8-5302a034e4fb",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "body",
+          "origin": [
+            0.0,
+            9.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "a84613b5-34c0-5478-bc83-ff30d2c4b352",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "collar",
+              "origin": [
+                0.0,
+                9.0,
+                -7.2
+              ],
+              "color": 0,
+              "uuid": "e88d197e-59a9-5956-9b3e-d6053aa6cf23",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "bb61f56b-b5d6-5b94-bb9d-ca4e136ef8f5"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "cat",
+    "slot": "collar_adult"
+  }
+}

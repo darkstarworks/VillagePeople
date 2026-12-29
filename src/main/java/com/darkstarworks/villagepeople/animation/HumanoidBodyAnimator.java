@@ -50,20 +50,31 @@ public final class HumanoidBodyAnimator {
         float babyFreq = vp.baby ? 1.45F : 1.0F;
 
         float breath = AnimationMath.breathWave(age, vp.entitySeed, vp.sleeping);
+        float phase = AnimationMath.seedPhase(vp.entitySeed);
         boolean seated = vp.passenger;
         boolean swimming = vp.inWater && !seated && !vp.sleeping;
 
-        // 1. Root posture (seated drop, buoyant swim bob, walk stride bounce)
+        // Baby Villager playful idle hop burst (periodic cheerful vertical skip when standing/walking slowly)
+        float babyHop = 0.0F;
+        if (vp.baby && style == Style.VILLAGER && !vp.sleeping && !seated && !swimming && !vp.panicking && walkSpeed < 0.45F) {
+            float hopCycle = AnimationMath.sin(age * 0.045F + phase);
+            if (hopCycle > 0.86F) {
+                float u = (hopCycle - 0.86F) / 0.14F;
+                babyHop = AnimationMath.sin(u * (float) Math.PI);
+            }
+        }
+
+        // 1. Root posture (seated drop, buoyant swim bob, walk stride bounce, baby playful hop)
         float rootY = 0.0F;
         float rootPitch = 0.0F;
         if (seated) {
             rootY += vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? 1.8F : 1.2F;
         } else if (swimming) {
-            rootY += AnimationMath.sin(age * 0.22F + AnimationMath.seedPhase(vp.entitySeed)) * 0.65F;
+            rootY += AnimationMath.sin(age * 0.22F + phase) * 0.65F;
             rootPitch += 0.14F * AnimationMath.clamp01(walkSpeed + 0.35F);
         } else if (!vp.sleeping) {
             float bounce = Math.abs(AnimationMath.cos(walkPos * 0.6662F * babyFreq)) * walkSpeed * (vp.baby ? 0.55F : 0.85F);
-            rootY -= bounce;
+            rootY -= bounce + babyHop * 1.15F;
         }
         model.addPos("root", 0.0F, rootY, 0.0F);
         model.addRot("root", rootPitch, 0.0F, 0.0F);
@@ -154,6 +165,53 @@ public final class HumanoidBodyAnimator {
             }
             if (vp.hurtProgress > 0.01F) {
                 headPitch -= vp.hurtProgress * 0.18F;
+            }
+            // Playful Baby Villager curious head tilt on idle hop
+            if (babyHop > 0.01F) {
+                float tiltSign = (vp.entitySeed & 2) == 0 ? 1.0F : -1.0F;
+                headRoll += tiltSign * 0.16F * babyHop;
+                headPitch -= 0.08F * babyHop;
+            }
+            // Subtle profession-specific ambient idle quirks for calm standing adult villagers
+            if (!vp.baby && style == Style.VILLAGER && !seated && !swimming && !vp.panicking
+                    && !vp.unhappy && walkSpeed < 0.15F && reactInt < 0.05F) {
+                float quirkGate = AnimationMath.sin(age * 0.028F + phase * 1.7F);
+                float q = quirkGate > 0.55F ? AnimationMath.smoothstep(0.55F, 0.92F, quirkGate) : 0.0F;
+                if (q > 0.01F) {
+                    String prof = vp.profession != null ? vp.profession : "none";
+                    switch (prof) {
+                        case "librarian" -> {
+                            // Thoughtful downward ledger reading glance + gentle horizontal scan
+                            headPitch += 0.16F * q;
+                            headYaw += AnimationMath.sin(age * 0.16F + phase) * 0.10F * q;
+                        }
+                        case "cleric" -> {
+                            // Calm arcane reflection nod
+                            headPitch -= 0.10F * q;
+                            headRoll += AnimationMath.sin(age * 0.10F + phase) * 0.06F * q;
+                        }
+                        case "armorer", "weaponsmith", "toolsmith" -> {
+                            // Craft inspection nod
+                            headPitch += (0.10F + AnimationMath.sin(age * 0.32F + phase) * 0.06F) * q;
+                        }
+                        case "farmer" -> {
+                            // Relaxed field-surveying glance
+                            headYaw += AnimationMath.sin(age * 0.09F + phase) * 0.18F * q;
+                            headPitch -= 0.05F * q;
+                        }
+                        case "cartographer" -> {
+                            // Curious monocle peer tilt
+                            headRoll += 0.14F * q;
+                            headPitch += 0.08F * q;
+                        }
+                        case "nitwit" -> {
+                            // Carefree daydreaming sway
+                            headRoll += AnimationMath.sin(age * 0.11F + phase) * 0.14F * q;
+                            headPitch += AnimationMath.cos(age * 0.08F + phase) * 0.07F * q;
+                        }
+                        default -> {}
+                    }
+                }
             }
         }
         model.addRot("head", headPitch, headYaw, headRoll);

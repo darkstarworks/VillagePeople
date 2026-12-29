@@ -49,6 +49,12 @@ class ConfigAndRegistryTest {
         created.enableVex = false;
         created.enableAllay = false;
         created.enableIllusioner = false;
+        created.enableCopperGolem = false;
+        created.enableCat = false;
+        created.enableLlama = false;
+        created.enableSoundReactions = false;
+        created.enableRavagerEmissiveEyes = false;
+        created.enableSpiritEmissiveGlow = false;
         created.enableDebugLogging = true;
         created.saveQuietly(cfgFile);
 
@@ -63,6 +69,12 @@ class ConfigAndRegistryTest {
         assertFalse(reloaded.enableVex);
         assertFalse(reloaded.enableAllay);
         assertFalse(reloaded.enableIllusioner);
+        assertFalse(reloaded.enableCopperGolem);
+        assertFalse(reloaded.enableCat);
+        assertFalse(reloaded.enableLlama);
+        assertFalse(reloaded.enableSoundReactions);
+        assertFalse(reloaded.enableRavagerEmissiveEyes);
+        assertFalse(reloaded.enableSpiritEmissiveGlow);
         assertTrue(reloaded.enablePillager);
         assertTrue(reloaded.enableDebugLogging);
         assertTrue(reloaded.enableIronGolem);
@@ -79,6 +91,12 @@ class ConfigAndRegistryTest {
         assertTrue(reloaded.enableVex);
         assertTrue(reloaded.enableAllay);
         assertTrue(reloaded.enableIllusioner);
+        assertTrue(reloaded.enableCopperGolem);
+        assertTrue(reloaded.enableCat);
+        assertTrue(reloaded.enableLlama);
+        assertTrue(reloaded.enableSoundReactions);
+        assertTrue(reloaded.enableRavagerEmissiveEyes);
+        assertTrue(reloaded.enableSpiritEmissiveGlow);
         assertFalse(reloaded.enableDebugLogging);
 
         // Corrupted JSON falls back cleanly to defaults without throwing
@@ -177,13 +195,25 @@ class ConfigAndRegistryTest {
                     "option.villagepeople.vex.tooltip",
                     "option.villagepeople.allay",
                     "option.villagepeople.allay.tooltip",
+                    "option.villagepeople.copper_golem",
+                    "option.villagepeople.copper_golem.tooltip",
+                    "option.villagepeople.cat",
+                    "option.villagepeople.cat.tooltip",
+                    "option.villagepeople.llama",
+                    "option.villagepeople.llama.tooltip",
                     "option.villagepeople.profession_gear",
                     "option.villagepeople.level_badges",
                     "option.villagepeople.biome_variants",
                     "option.villagepeople.face_animations",
+                    "option.villagepeople.sound_reactions",
+                    "option.villagepeople.sound_reactions.tooltip",
                     "option.villagepeople.emissive_layers",
                     "option.villagepeople.golem_emissive_eyes",
                     "option.villagepeople.zombie_emissive_eyes",
+                    "option.villagepeople.ravager_emissive_eyes",
+                    "option.villagepeople.ravager_emissive_eyes.tooltip",
+                    "option.villagepeople.spirit_emissive_glow",
+                    "option.villagepeople.spirit_emissive_glow.tooltip",
                     "button.villagepeople.reset",
                     "button.villagepeople.done",
                     "command.villagepeople.status",

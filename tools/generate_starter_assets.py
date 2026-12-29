@@ -966,6 +966,196 @@ def paint_cube_uv(
             if dy >= 3:
                 fill_rect(face_x, fy0 + dy - 1, face_w, 1, accent, grain=0.02)
 
+    elif pat == "copper_plate":
+        # Hammered riveted copper armor plate with warm top specular, corner bolts & patina flecks (accent)
+        for face_x, face_w, face_y, face_h in (
+            (tx0, dx, ty0, dz),
+            (fx0, dx, fy0, dy),
+            (bx0, dx, by0, dy),
+            (rx0, dz, ry0, dy),
+            (lx0, dz, ly0, dy),
+        ):
+            if face_w >= 2 and face_h >= 2:
+                fill_rect(face_x, face_y, face_w, 1, shade(base, 1.15), grain=0.03)
+                fill_rect(face_x, face_y + face_h - 1, face_w, 1, shade(base, 0.72), grain=0.03)
+                for yy in range(face_h):
+                    put(face_x, face_y + yy, shade(base, 1.09))
+                    put(face_x + face_w - 1, face_y + yy, shade(base, 0.78))
+            if face_w >= 4 and face_h >= 4:
+                # Corner copper rivets + subtle patina weathering speckles along edges
+                for rx, ry in (
+                    (face_x + 1, face_y + 1),
+                    (face_x + face_w - 2, face_y + 1),
+                    (face_x + 1, face_y + face_h - 2),
+                    (face_x + face_w - 2, face_y + face_h - 2),
+                ):
+                    put(rx, ry, shade(base, 1.24))
+                for yy in range(face_h):
+                    for xx in range(face_w):
+                        h = tex_hash(face_x + xx, face_y + yy, salt + 73)
+                        if h < 34 and (xx <= 1 or yy <= 1 or xx >= face_w - 2 or yy >= face_h - 2):
+                            put(face_x + xx, face_y + yy, accent)
+                        elif h > 230:
+                            put(face_x + xx, face_y + yy, shade(accent, 0.88))
+
+    elif pat == "face_copper_golem":
+        # Hammered copper golem head with riveted seams, patina corner accents & recessed visor eye sockets
+        for face_x, face_w, face_y, face_h in (
+            (tx0, dx, ty0, dz),
+            (fx0, dx, fy0, dy),
+            (bx0, dx, by0, dy),
+            (rx0, dz, ry0, dy),
+            (lx0, dz, ly0, dy),
+        ):
+            if face_w >= 3 and face_h >= 3:
+                fill_rect(face_x, face_y, face_w, 1, shade(base, 1.15), grain=0.03)
+                fill_rect(face_x, face_y + face_h - 1, face_w, 1, shade(base, 0.72), grain=0.03)
+                for yy in range(face_h):
+                    for xx in range(face_w):
+                        h = tex_hash(face_x + xx, face_y + yy, salt + 91)
+                        if h < 36 and (xx <= 1 or yy == 0 or xx >= face_w - 2):
+                            put(face_x + xx, face_y + yy, accent)
+        if dx >= 8 and dy >= 5:
+            # Deep dark visor sockets at y=2
+            socket = (26, 28, 30, 255)
+            fill_rect(fx0 + 1, fy0 + 2, 2, 1, socket, grain=0.0)
+            fill_rect(fx0 + 5, fy0 + 2, 2, 1, socket, grain=0.0)
+            # Rivet bolts on cheeks
+            put(fx0 + 1, fy0 + 4, shade(base, 1.22))
+            put(fx0 + 6, fy0 + 4, shade(base, 1.22))
+            put(fx0 + 3, fy0 + 4, shade(base, 0.72))
+            put(fx0 + 4, fy0 + 4, shade(base, 0.72))
+
+    elif pat == "cat_fur":
+        # Plush feline coat with subtle tabby/brindle stripes or organic coat mottling using accent
+        for face_x, face_w, face_y, face_h in (
+            (tx0, dx, ty0, dz),
+            (fx0, dx, fy0, dy),
+            (bx0, dx, by0, dy),
+            (rx0, dz, ry0, dy),
+            (lx0, dz, ly0, dy),
+        ):
+            for yy in range(face_h):
+                for xx in range(face_w):
+                    h = tex_hash(face_x + xx, face_y + yy, salt + 53)
+                    # Gentle tiger/tabby dorsal bands along Z on sides/top when accent differs from base
+                    if face_x in (rx0, lx0, tx0) and (xx % 3 == 1) and yy < max(2, face_h - 1):
+                        put(face_x + xx, face_y + yy, blend(base, accent, 0.52 if h < 190 else 0.78))
+                    elif h < 44:
+                        put(face_x + xx, face_y + yy, shade(base, 1.09))
+                    elif h > 214:
+                        put(face_x + xx, face_y + yy, shade(base, 0.88))
+
+    elif pat == "cat_paw":
+        # Sleek feline leg tapering into cute soft contrast mittens/paws (accent) at bottom 2px
+        paw_h = 2 if dy >= 5 else 1
+        for face_x, face_w in ((fx0, dx), (bx0, dx), (rx0, dz), (lx0, dz)):
+            fill_rect(face_x, fy0 + dy - paw_h, face_w, paw_h, accent, grain=0.03)
+            if face_w >= 2:
+                put(face_x + face_w // 2, fy0 + dy - 1, shade(accent, 0.84))
+
+    elif pat == "cat_ear":
+        # Sculpted triangular cat ear with warm rosy/contrast inner ear hollow on front face
+        inner = accent
+        if dx >= 2 and dy >= 2:
+            put(fx0 + dx // 2, fy0 + dy - 1, inner)
+            if dy >= 3:
+                put(fx0 + dx // 2, fy0 + dy - 2, shade(inner, 1.08))
+
+    elif pat == "cat_muzzle":
+        # Soft cat muzzle with cute pink/dark triangular nose pad & gentle whisker mouth line
+        fill_rect(fx0, fy0, dx, dy, base, grain=0.02)
+        if dx >= 3 and dy >= 2:
+            mid = dx // 2
+            put(fx0 + mid, fy0, accent)
+            put(fx0 + max(0, mid - 1), fy0 + 1, shade(base, 0.76))
+            put(fx0 + min(dx - 1, mid + 1), fy0 + 1, shade(base, 0.76))
+
+    elif pat == "face_cat":
+        # Expressive feline face with forehead tabby "M" mark, warm cheek fur & almond eye sockets
+        for yy in range(dy):
+            for xx in range(dx):
+                h = tex_hash(fx0 + xx, fy0 + yy, salt + 61)
+                if h < 42:
+                    put(fx0 + xx, fy0 + yy, shade(base, 1.08))
+                elif h > 218:
+                    put(fx0 + xx, fy0 + yy, shade(base, 0.89))
+        if dx >= 5 and dy >= 4:
+            # Subtle forehead tabby/fur markings
+            put(fx0 + dx // 2, fy0, blend(base, accent, 0.65))
+            put(fx0 + 1, fy0, blend(base, accent, 0.45))
+            put(fx0 + dx - 2, fy0, blend(base, accent, 0.45))
+            # Soft sclera/eye socket corners behind animated feline pupils
+            sclera = (242, 240, 232, 255)
+            eye_y = fy0 + min(dy - 2, 2)
+            put(fx0 + 1, eye_y, sclera)
+            put(fx0 + dx - 2, eye_y, sclera)
+            if dx >= 6:
+                put(fx0 + 2, eye_y, shade(sclera, 0.94))
+                put(fx0 + dx - 3, eye_y, shade(sclera, 0.94))
+
+    elif pat == "carpet_weave":
+        # Bright neutral hand-loomed wool carpet designed for crisp dynamic DyeColor tinting!
+        for face_x, face_w, face_y, face_h in (
+            (tx0, dx, ty0, dz),
+            (fx0, dx, fy0, dy),
+            (bx0, dx, by0, dy),
+            (rx0, dz, ry0, dy),
+            (lx0, dz, ly0, dy),
+        ):
+            for yy in range(face_h):
+                for xx in range(face_w):
+                    if (xx + yy) % 2 == 0:
+                        put(face_x + xx, face_y + yy, shade(base, 1.04))
+                    elif (xx * 2 + yy) % 5 == 0:
+                        put(face_x + xx, face_y + yy, shade(base, 0.92))
+            if face_x == tx0 and face_w >= 6 and face_h >= 6:
+                # Woven geometric center medallion on saddle top
+                cx, cy = face_w // 2, face_h // 2
+                for oy in (-2, -1, 0, 1, 2):
+                    for ox in (-2, -1, 0, 1, 2):
+                        if abs(ox) + abs(oy) == 2:
+                            put(face_x + cx + ox, face_y + cy + oy, accent)
+                        elif ox == 0 and oy == 0:
+                            put(face_x + cx, face_y + cy, shade(base, 1.12))
+            elif face_x != tx0 and face_h >= 3:
+                # Embroidered woven border + dangling carpet fringe along bottom 2px
+                fill_rect(face_x, face_y + face_h - 2, face_w, 2, shade(accent, 0.96), grain=0.02)
+                for xx in range(face_w):
+                    if xx % 2 == 0:
+                        put(face_x + xx, face_y + face_h - 2, shade(base, 1.10))
+                    else:
+                        put(face_x + xx, face_y + face_h - 1, shade(accent, 0.76))
+
+    elif pat == "wood_chest":
+        # Oak caravan storage chest with plank seams, dark iron corner strapping & brass clasp
+        iron = (78, 82, 90, 255)
+        brass = accent
+        for face_x, face_w, face_y, face_h in (
+            (tx0, dx, ty0, dz),
+            (fx0, dx, fy0, dy),
+            (bx0, dx, by0, dy),
+            (rx0, dz, ry0, dy),
+            (lx0, dz, ly0, dy),
+        ):
+            for yy in range(face_h):
+                plank_shade = 0.84 if (yy % 2 == 1) else 1.04
+                for xx in range(face_w):
+                    put(face_x + xx, face_y + yy, shade(base, plank_shade))
+            if face_w >= 3 and face_h >= 3:
+                # Iron rim strapping along top, bottom & corners
+                fill_rect(face_x, face_y, face_w, 1, iron, grain=0.02)
+                fill_rect(face_x, face_y + face_h - 1, face_w, 1, shade(iron, 0.80), grain=0.02)
+                for yy in range(face_h):
+                    put(face_x, face_y + yy, iron)
+                    put(face_x + face_w - 1, face_y + yy, shade(iron, 0.82))
+            if face_x in (rx0, lx0, fx0) and face_w >= 4 and face_h >= 5:
+                # Lid seam + gleaming brass latch clasp
+                ly = face_y + 2
+                fill_rect(face_x + 1, ly, face_w - 2, 1, shade(base, 0.65), grain=0.0)
+                put(face_x + face_w // 2, ly, brass)
+                put(face_x + face_w // 2, ly + 1, shade(brass, 0.86))
+
 
 def render_texture(
     tex_w: int,
@@ -2877,6 +3067,320 @@ def make_allay_bones(
     return [BoneSpec("root", origin=(0.0, 4.0, 0.0), children=[body])]
 
 
+# ---------------------------------------------------------------------------
+# 8c. V4 MOBS: COPPER GOLEM, VILLAGE CAT (ADULT/BABY + COLLAR/BELL), REGULAR LLAMA
+# ---------------------------------------------------------------------------
+
+def make_copper_golem_bones(
+    copper: RGBA = (206, 118, 76, 255),
+    patina: RGBA = (146, 86, 56, 255),
+    trim: RGBA = (164, 96, 62, 255),
+    eye_glow: RGBA = (255, 224, 112, 255),
+) -> list[BoneSpec]:
+    antenna = BoneSpec(
+        "antenna",
+        origin=(0.0, 16.0, 0.0),
+        cubes=[
+            CubeSpec("rod_collar", (-1.6, 15.8, -1.6), (1.6, 16.8, 1.6), (0, 0), trim, accent=patina, pattern="metal"),
+            CubeSpec("rod_shaft", (-1.0, 16.6, -1.0), (1.0, 20.0, 1.0), (0, 0), shade(copper, 0.96), accent=patina, pattern="copper_plate"),
+            CubeSpec("rod_finial", (-2.0, 20.0, -2.0), (2.0, 24.0, 2.0), (0, 0), shade(copper, 1.06), accent=patina, pattern="copper_plate"),
+        ],
+        children=[
+            BoneSpec(
+                "emissive_antenna",
+                origin=(0.0, 22.0, 0.0),
+                emissive=True,
+                cubes=[
+                    CubeSpec("finial_glow_f", (-1.1, 21.1, -2.18), (1.1, 22.9, -1.96), (0, 0), (0, 0, 0, 0), emissive_color=eye_glow),
+                    CubeSpec("finial_glow_b", (-1.1, 21.1, 1.96), (1.1, 22.9, 2.18), (0, 0), (0, 0, 0, 0), emissive_color=eye_glow),
+                    CubeSpec("finial_glow_top", (-1.0, 23.95, -1.0), (1.0, 24.22, 1.0), (0, 0), (0, 0, 0, 0), emissive_color=eye_glow),
+                ],
+            )
+        ],
+    )
+
+    head_children = [
+        antenna,
+        BoneSpec("nose", origin=(0.0, 12.8, -5.0), cubes=[CubeSpec("nose_block", (-1.0, 10.0, -6.2), (1.0, 13.0, -4.8), (0, 0), shade(copper, 0.94), accent=patina, pattern="copper_plate")]),
+        BoneSpec("right_eyelid", origin=(2.0, 14.1, -5.08), cubes=[CubeSpec("eyelid_r", (1.0, 12.6, -5.24), (3.0, 14.1, -5.02), (0, 0), trim, pattern="eyelid")]),
+        BoneSpec("left_eyelid", origin=(-2.0, 14.1, -5.08), cubes=[CubeSpec("eyelid_l", (-3.0, 12.6, -5.24), (-1.0, 14.1, -5.02), (0, 0), trim, pattern="eyelid")]),
+        BoneSpec("right_pupil", origin=(2.0, 13.3, -5.05), cubes=[CubeSpec("pupil_r", (1.35, 12.8, -5.18), (2.65, 13.8, -5.01), (0, 0), eye_glow, pattern="pupil")]),
+        BoneSpec("left_pupil", origin=(-2.0, 13.3, -5.05), cubes=[CubeSpec("pupil_l", (-2.65, 12.8, -5.18), (-1.35, 13.8, -5.01), (0, 0), eye_glow, pattern="pupil")]),
+        BoneSpec("right_eyebrow", origin=(2.0, 14.5, -5.22), cubes=[CubeSpec("brow_r", (0.7, 14.1, -5.58), (3.4, 14.9, -5.02), (0, 0), trim, pattern="metal")]),
+        BoneSpec("left_eyebrow", origin=(-2.0, 14.5, -5.22), cubes=[CubeSpec("brow_l", (-3.4, 14.1, -5.58), (-0.7, 14.9, -5.02), (0, 0), trim, pattern="metal")]),
+        BoneSpec(
+            "emissive_eyes",
+            origin=(0.0, 13.3, -5.10),
+            emissive=True,
+            cubes=[
+                CubeSpec("emissive_eye_r", (1.2, 12.8, -5.22), (2.8, 13.8, -5.04), (0, 0), (0, 0, 0, 0), emissive_color=eye_glow),
+                CubeSpec("emissive_eye_l", (-2.8, 12.8, -5.22), (-1.2, 13.8, -5.04), (0, 0), (0, 0, 0, 0), emissive_color=eye_glow),
+            ],
+        ),
+    ]
+
+    head = BoneSpec(
+        "head",
+        origin=(0.0, 11.0, 0.0),
+        cubes=[
+            CubeSpec("head_box", (-4.0, 11.0, -5.0), (4.0, 16.0, 5.0), (0, 0), copper, accent=patina, pattern="face_copper_golem"),
+            CubeSpec("visor_brow", (-4.35, 14.5, -5.45), (4.35, 16.25, -3.4), (0, 0), shade(copper, 0.90), accent=patina, pattern="copper_plate"),
+            CubeSpec("ear_bolt_r", (3.9, 12.6, -1.2), (4.7, 14.4, 1.2), (0, 0), trim, pattern="metal"),
+            CubeSpec("ear_bolt_l", (-4.7, 12.6, -1.2), (-3.9, 14.4, 1.2), (0, 0), trim, pattern="metal"),
+        ],
+        children=head_children,
+    )
+
+    gear_back = BoneSpec(
+        "gear_back",
+        origin=(0.0, 8.2, 3.65),
+        cubes=[
+            CubeSpec("gear_hub", (-1.0, 7.2, 3.3), (1.0, 9.2, 4.1), (0, 0), trim, pattern="metal"),
+            CubeSpec("gear_bar_h", (-2.3, 7.7, 3.65), (2.3, 8.7, 4.25), (0, 0), shade(trim, 1.12), pattern="metal"),
+            CubeSpec("gear_bar_v", (-0.5, 5.9, 3.65), (0.5, 10.5, 4.25), (0, 0), shade(trim, 1.12), pattern="metal"),
+        ],
+    )
+
+    right_arm = BoneSpec(
+        "right_arm",
+        origin=(4.5, 10.5, 0.0),
+        cubes=[
+            CubeSpec("pauldron_r", (3.6, 8.8, -2.4), (7.4, 11.6, 2.4), (0, 0), trim, accent=patina, pattern="copper_plate"),
+            CubeSpec("arm_r", (4.0, 2.0, -2.0), (7.0, 11.0, 2.0), (0, 0), copper, accent=patina, pattern="copper_plate"),
+            CubeSpec("cuff_r", (3.8, 2.2, -2.25), (7.2, 4.2, 2.25), (0, 0), trim, pattern="metal"),
+        ],
+    )
+    left_arm = BoneSpec(
+        "left_arm",
+        origin=(-4.5, 10.5, 0.0),
+        cubes=[
+            CubeSpec("pauldron_l", (-7.4, 8.8, -2.4), (-3.6, 11.6, 2.4), (0, 0), trim, accent=patina, pattern="copper_plate"),
+            CubeSpec("arm_l", (-7.0, 2.0, -2.0), (-4.0, 11.0, 2.0), (0, 0), copper, accent=patina, pattern="copper_plate"),
+            CubeSpec("cuff_l", (-7.2, 2.2, -2.25), (-3.8, 4.2, 2.25), (0, 0), trim, pattern="metal"),
+        ],
+    )
+
+    body = BoneSpec(
+        "body",
+        origin=(0.0, 5.0, 0.0),
+        cubes=[
+            CubeSpec("chassis", (-4.0, 5.0, -3.0), (4.0, 11.0, 3.0), (0, 0), copper, accent=patina, pattern="copper_plate"),
+            CubeSpec("chest_plate", (-3.0, 6.1, -3.45), (3.0, 10.1, -2.8), (0, 0), shade(copper, 0.92), accent=patina, pattern="copper_plate"),
+            CubeSpec("back_vent", (-2.6, 6.2, 2.8), (2.6, 10.0, 3.5), (0, 0), trim, accent=patina, pattern="metal"),
+        ],
+        children=[head, right_arm, left_arm, gear_back],
+    )
+
+    right_leg = BoneSpec(
+        "right_leg",
+        origin=(2.0, 5.0, 0.0),
+        cubes=[
+            CubeSpec("leg_r", (0.1, 0.0, -2.0), (4.0, 5.0, 2.0), (0, 0), copper, accent=patina, pattern="copper_plate"),
+            CubeSpec("boot_toe_r", (0.3, 0.0, -2.5), (3.8, 1.8, -1.8), (0, 0), trim, pattern="metal"),
+        ],
+    )
+    left_leg = BoneSpec(
+        "left_leg",
+        origin=(-2.0, 5.0, 0.0),
+        cubes=[
+            CubeSpec("leg_l", (-4.0, 0.0, -2.0), (-0.1, 5.0, 2.0), (0, 0), copper, accent=patina, pattern="copper_plate"),
+            CubeSpec("boot_toe_l", (-3.8, 0.0, -2.5), (-0.3, 1.8, -1.8), (0, 0), trim, pattern="metal"),
+        ],
+    )
+    return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[body, right_leg, left_leg])]
+
+
+def make_cat_bones(
+    coat: RGBA = (176, 126, 78, 255),
+    stripe: RGBA = (106, 70, 42, 255),
+    chest: RGBA = (234, 224, 208, 255),
+    eye: RGBA = (82, 186, 88, 255),
+    nose: RGBA = (218, 146, 146, 255),
+    baby: bool = False,
+) -> list[BoneSpec]:
+    if baby:
+        # Adorable chubby village kitten (big head, perky ears, stubby paws, bouncy 2-segment tail)
+        head_children = [
+            BoneSpec("ear_right", origin=(1.55, 9.6, -6.2), cubes=[CubeSpec("ear_r", (0.8, 9.5, -7.1), (2.4, 11.7, -5.5), (0, 0), shade(coat, 0.94), accent=nose, pattern="cat_ear")]),
+            BoneSpec("ear_left", origin=(-1.55, 9.6, -6.2), cubes=[CubeSpec("ear_l", (-2.4, 9.5, -7.1), (-0.8, 11.7, -5.5), (0, 0), shade(coat, 0.94), accent=nose, pattern="cat_ear")]),
+            BoneSpec("right_eyelid", origin=(1.4, 8.5, -9.26), cubes=[CubeSpec("eyelid_r", (0.55, 7.25, -9.40), (2.25, 8.5, -9.21), (0, 0), shade(coat, 0.92), pattern="eyelid")]),
+            BoneSpec("left_eyelid", origin=(-1.4, 8.5, -9.26), cubes=[CubeSpec("eyelid_l", (-2.25, 7.25, -9.40), (-0.55, 8.5, -9.21), (0, 0), shade(coat, 0.92), pattern="eyelid")]),
+            BoneSpec("right_pupil", origin=(1.4, 7.85, -9.24), cubes=[CubeSpec("pupil_r", (1.0, 7.3, -9.35), (1.8, 8.4, -9.20), (0, 0), eye, pattern="pupil")]),
+            BoneSpec("left_pupil", origin=(-1.4, 7.85, -9.24), cubes=[CubeSpec("pupil_l", (-1.8, 7.3, -9.35), (-1.0, 8.4, -9.20), (0, 0), eye, pattern="pupil")]),
+            BoneSpec(
+                "emissive_eyes",
+                origin=(0.0, 7.85, -9.28),
+                emissive=True,
+                cubes=[
+                    CubeSpec("emissive_eye_r", (0.8, 7.35, -9.38), (2.0, 8.35, -9.22), (0, 0), (0, 0, 0, 0), emissive_color=(142, 244, 255, 255)),
+                    CubeSpec("emissive_eye_l", (-2.0, 7.35, -9.38), (-0.8, 8.35, -9.22), (0, 0), (0, 0, 0, 0), emissive_color=(142, 244, 255, 255)),
+                ],
+            ),
+        ]
+        head = BoneSpec(
+            "head",
+            origin=(0.0, 7.2, -4.6),
+            cubes=[
+                CubeSpec("skull", (-2.6, 5.4, -9.2), (2.6, 9.8, -4.2), (0, 0), coat, accent=stripe, pattern="face_cat"),
+                CubeSpec("muzzle", (-1.35, 5.4, -10.4), (1.35, 7.1, -8.9), (0, 0), chest, accent=nose, pattern="cat_muzzle"),
+            ],
+            children=head_children,
+        )
+        tail_tip = BoneSpec("tail_tip", origin=(0.0, 6.8, 8.4), cubes=[CubeSpec("tail_2", (-0.55, 6.25, 8.2), (0.55, 7.35, 12.2), (0, 0), stripe, accent=chest, pattern="cat_fur")])
+        tail_base = BoneSpec("tail_base", origin=(0.0, 6.8, 4.4), cubes=[CubeSpec("tail_1", (-0.6, 6.2, 4.2), (0.6, 7.4, 8.6), (0, 0), coat, accent=stripe, pattern="cat_fur")], children=[tail_tip])
+        body = BoneSpec(
+            "body",
+            origin=(0.0, 5.8, 0.0),
+            cubes=[
+                CubeSpec("torso", (-2.1, 3.8, -4.5), (2.1, 7.6, 4.5), (0, 0), coat, accent=stripe, pattern="cat_fur"),
+                CubeSpec("chest_fluff", (-1.8, 3.7, -5.2), (1.8, 7.0, -4.0), (0, 0), chest, accent=coat, pattern="fur"),
+            ],
+            children=[head, tail_base],
+        )
+        legs = [
+            BoneSpec("right_front_leg", origin=(1.2, 4.2, -3.0), cubes=[CubeSpec("leg_rf", (0.35, 0.0, -3.85), (2.05, 4.6, -2.15), (0, 0), coat, accent=chest, pattern="cat_paw")]),
+            BoneSpec("left_front_leg", origin=(-1.2, 4.2, -3.0), cubes=[CubeSpec("leg_lf", (-2.05, 0.0, -3.85), (-0.35, 4.6, -2.15), (0, 0), coat, accent=chest, pattern="cat_paw")]),
+            BoneSpec("right_hind_leg", origin=(1.2, 4.0, 3.1), cubes=[CubeSpec("leg_rh", (0.35, 0.0, 2.25), (2.05, 4.4, 3.95), (0, 0), coat, accent=chest, pattern="cat_paw")]),
+            BoneSpec("left_hind_leg", origin=(-1.2, 4.0, 3.1), cubes=[CubeSpec("leg_lh", (-2.05, 0.0, 2.25), (-0.35, 4.4, 3.95), (0, 0), coat, accent=chest, pattern="cat_paw")]),
+        ]
+        return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[body, *legs])]
+
+    # Adult Village Cat (sleek feline proportions matching vanilla 0.8x scaled footprint cleanly)
+    head_children = [
+        BoneSpec("ear_right", origin=(1.6, 11.8, -9.2), cubes=[CubeSpec("ear_r", (0.8, 11.6, -10.2), (2.5, 13.8, -8.4), (0, 0), shade(coat, 0.94), accent=nose, pattern="cat_ear")]),
+        BoneSpec("ear_left", origin=(-1.6, 11.8, -9.2), cubes=[CubeSpec("ear_l", (-2.5, 11.6, -10.2), (-0.8, 13.8, -8.4), (0, 0), shade(coat, 0.94), accent=nose, pattern="cat_ear")]),
+        BoneSpec("right_eyelid", origin=(1.4, 10.6, -12.26), cubes=[CubeSpec("eyelid_r", (0.55, 9.35, -12.40), (2.25, 10.6, -12.21), (0, 0), shade(coat, 0.92), pattern="eyelid")]),
+        BoneSpec("left_eyelid", origin=(-1.4, 10.6, -12.26), cubes=[CubeSpec("eyelid_l", (-2.25, 9.35, -12.40), (-0.55, 10.6, -12.21), (0, 0), shade(coat, 0.92), pattern="eyelid")]),
+        BoneSpec("right_pupil", origin=(1.4, 9.95, -12.24), cubes=[CubeSpec("pupil_r", (1.05, 9.4, -12.35), (1.75, 10.45, -12.20), (0, 0), eye, pattern="pupil")]),
+        BoneSpec("left_pupil", origin=(-1.4, 9.95, -12.24), cubes=[CubeSpec("pupil_l", (-1.75, 9.4, -12.35), (-1.05, 10.45, -12.20), (0, 0), eye, pattern="pupil")]),
+        BoneSpec(
+            "emissive_eyes",
+            origin=(0.0, 9.95, -12.28),
+            emissive=True,
+            cubes=[
+                CubeSpec("emissive_eye_r", (0.8, 9.45, -12.38), (2.0, 10.45, -12.22), (0, 0), (0, 0, 0, 0), emissive_color=(142, 244, 255, 255)),
+                CubeSpec("emissive_eye_l", (-2.0, 9.45, -12.38), (-0.8, 10.45, -12.22), (0, 0), (0, 0, 0, 0), emissive_color=(142, 244, 255, 255)),
+            ],
+        ),
+    ]
+    head = BoneSpec(
+        "head",
+        origin=(0.0, 9.8, -7.4),
+        cubes=[
+            CubeSpec("skull", (-2.6, 7.6, -12.2), (2.6, 12.0, -7.0), (0, 0), coat, accent=stripe, pattern="face_cat"),
+            CubeSpec("cheek_r", (2.0, 7.7, -11.6), (3.1, 9.6, -9.2), (0, 0), shade(coat, 1.03), accent=chest, pattern="fur"),
+            CubeSpec("cheek_l", (-3.1, 7.7, -11.6), (-2.0, 9.6, -9.2), (0, 0), shade(coat, 1.03), accent=chest, pattern="fur"),
+            CubeSpec("muzzle", (-1.5, 7.6, -13.6), (1.5, 9.5, -11.8), (0, 0), chest, accent=nose, pattern="cat_muzzle"),
+        ],
+        children=head_children,
+    )
+    tail_tip = BoneSpec("tail_tip", origin=(0.0, 10.2, 14.2), cubes=[CubeSpec("tail_2", (-0.65, 9.55, 14.0), (0.65, 10.85, 20.6), (0, 0), stripe, accent=chest, pattern="cat_fur")])
+    tail_base = BoneSpec("tail_base", origin=(0.0, 10.2, 7.5), cubes=[CubeSpec("tail_1", (-0.7, 9.5, 7.2), (0.7, 10.9, 14.4), (0, 0), coat, accent=stripe, pattern="cat_fur")], children=[tail_tip])
+    body = BoneSpec(
+        "body",
+        origin=(0.0, 9.0, 0.0),
+        cubes=[
+            CubeSpec("torso", (-2.4, 6.2, -7.2), (2.4, 11.4, 7.6), (0, 0), coat, accent=stripe, pattern="cat_fur"),
+            CubeSpec("chest_fluff", (-2.1, 6.0, -8.1), (2.1, 10.6, -6.6), (0, 0), chest, accent=coat, pattern="fur"),
+        ],
+        children=[head, tail_base],
+    )
+    legs = [
+        BoneSpec("right_front_leg", origin=(1.35, 7.0, -4.8), cubes=[CubeSpec("leg_rf", (0.35, 0.0, -5.8), (2.35, 7.6, -3.8), (0, 0), coat, accent=chest, pattern="cat_paw")]),
+        BoneSpec("left_front_leg", origin=(-1.35, 7.0, -4.8), cubes=[CubeSpec("leg_lf", (-2.35, 0.0, -5.8), (-0.35, 7.6, -3.8), (0, 0), coat, accent=chest, pattern="cat_paw")]),
+        BoneSpec("right_hind_leg", origin=(1.35, 6.8, 5.2), cubes=[CubeSpec("leg_rh", (0.35, 0.0, 4.2), (2.35, 7.2, 6.2), (0, 0), coat, accent=chest, pattern="cat_paw")]),
+        BoneSpec("left_hind_leg", origin=(-1.35, 6.8, 5.2), cubes=[CubeSpec("leg_lh", (-2.35, 0.0, 4.2), (-0.35, 7.2, 6.2), (0, 0), coat, accent=chest, pattern="cat_paw")]),
+    ]
+    return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[body, *legs])]
+
+
+def make_cat_collar_bones(baby: bool = False) -> list[BoneSpec]:
+    """Dye-tintable leather village cat collar snugly hugging the cat's neck."""
+    white_leather: RGBA = (242, 242, 242, 255)
+    stitch: RGBA = (212, 212, 212, 255)
+    if baby:
+        collar = BoneSpec(
+            "collar",
+            origin=(0.0, 5.8, -4.5),
+            cubes=[CubeSpec("collar_band", (-2.25, 4.1, -5.25), (2.25, 7.1, -4.15), (0, 0), white_leather, accent=stitch, pattern="leather")],
+        )
+        return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[BoneSpec("body", origin=(0.0, 5.8, 0.0), children=[collar])])]
+    collar = BoneSpec(
+        "collar",
+        origin=(0.0, 9.0, -7.2),
+        cubes=[CubeSpec("collar_band", (-2.55, 6.4, -8.15), (2.55, 10.6, -6.95), (0, 0), white_leather, accent=stitch, pattern="leather")],
+    )
+    return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[BoneSpec("body", origin=(0.0, 9.0, 0.0), children=[collar])])]
+
+
+def make_cat_bell_bones(baby: bool = False) -> list[BoneSpec]:
+    """Untinted gleaming golden village bell hanging from the cat collar."""
+    gold: RGBA = (246, 206, 74, 255)
+    if baby:
+        bell = BoneSpec(
+            "bell",
+            origin=(0.0, 4.5, -5.35),
+            cubes=[CubeSpec("gold_bell", (-0.65, 3.3, -5.95), (0.65, 4.6, -4.75), (0, 0), gold, pattern="metal")],
+        )
+        return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[BoneSpec("body", origin=(0.0, 5.8, 0.0), children=[bell])])]
+    bell = BoneSpec(
+        "bell",
+        origin=(0.0, 6.9, -8.25),
+        cubes=[CubeSpec("gold_bell", (-0.75, 5.5, -8.95), (0.75, 7.0, -7.55), (0, 0), gold, pattern="metal")],
+    )
+    return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[BoneSpec("body", origin=(0.0, 9.0, 0.0), children=[bell])])]
+
+
+def make_llama_carpet_bones(baby: bool = False) -> list[BoneSpec]:
+    """Dye-tintable woven wool carpet blanket & matching neck band for Regular Llamas."""
+    wool: RGBA = (246, 246, 246, 255)
+    trim: RGBA = (206, 206, 206, 255)
+    if baby:
+        saddlebags = BoneSpec(
+            "saddlebags",
+            origin=(0.0, 8.0, 0.0),
+            cubes=[CubeSpec("carpet_drape", (-3.75, 6.8, -3.3), (3.75, 11.3, 3.3), (0, 0), wool, accent=trim, pattern="carpet_weave")],
+        )
+        neck_gear = BoneSpec(
+            "neck",
+            origin=(0.0, 9.5, -3.5),
+            cubes=[CubeSpec("neck_band", (-2.2, 10.6, -5.7), (2.2, 12.1, -2.3), (0, 0), wool, accent=trim, pattern="carpet_weave")],
+        )
+        return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[BoneSpec("body", origin=(0.0, 8.0, 0.0), children=[saddlebags, neck_gear])])]
+
+    saddlebags = BoneSpec(
+        "saddlebags",
+        origin=(0.0, 15.0, 0.0),
+        cubes=[CubeSpec("carpet_drape", (-6.35, 13.0, -6.6), (6.35, 20.9, 6.6), (0, 0), wool, accent=trim, pattern="carpet_weave")],
+    )
+    neck_gear = BoneSpec(
+        "neck",
+        origin=(0.0, 17.0, -6.5),
+        cubes=[
+            CubeSpec("neck_band", (-3.5, 18.2, -9.8), (3.5, 20.3, -4.2), (0, 0), wool, accent=trim, pattern="carpet_weave"),
+            CubeSpec("chest_tassel", (-1.2, 15.8, -10.15), (1.2, 18.4, -9.45), (0, 0), wool, accent=trim, pattern="carpet_weave"),
+        ],
+    )
+    return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[BoneSpec("body", origin=(0.0, 15.0, 0.0), children=[saddlebags, neck_gear])])]
+
+
+def make_llama_chest_bones() -> list[BoneSpec]:
+    """Sculpted oak-and-iron caravan storage chests strapped to Regular Llama flanks."""
+    oak: RGBA = (176, 132, 78, 255)
+    brass: RGBA = (232, 196, 86, 255)
+    leather: RGBA = (92, 62, 42, 255)
+    saddlebags = BoneSpec(
+        "saddlebags",
+        origin=(0.0, 15.0, 0.0),
+        cubes=[CubeSpec("chest_strap", (-6.45, 15.6, -4.4), (6.45, 21.1, 4.4), (0, 0), leather, accent=brass, pattern="leather")],
+        children=[
+            BoneSpec("right_bag", origin=(6.4, 17.5, 0.0), cubes=[CubeSpec("chest_r", (6.1, 11.2, -4.2), (9.3, 18.4, 4.2), (0, 0), oak, accent=brass, pattern="wood_chest")]),
+            BoneSpec("left_bag", origin=(-6.4, 17.5, 0.0), cubes=[CubeSpec("chest_l", (-9.3, 11.2, -4.2), (-6.1, 18.4, 4.2), (0, 0), oak, accent=brass, pattern="wood_chest")]),
+        ],
+    )
+    return [BoneSpec("root", origin=(0.0, 0.0, 0.0), children=[BoneSpec("body", origin=(0.0, 15.0, 0.0), children=[saddlebags])])]
+
+
 def generate_mod_icon() -> None:
     """Renders a crisp handcrafted pixel-art emblem icon (128x128 upscaled from 32x32 pixel grid)."""
     small = Image.new("RGBA", (32, 32), (24, 38, 56, 255))
@@ -3278,7 +3782,7 @@ def generate_all() -> tuple[int, int]:
         save_png(f"iron_golem/crackiness_{cname}.png", make_crackiness_overlay(128, 128, ig_cubes, sev))
         tex_count += 1
 
-    # --- 8. V2 Mobs: Witch, Pillager, Vindicator, Evoker, Snow Golem ---
+    # --- 8. V2 Mobs: Witch, Pillager, Vindicator, Evoker, Snow Golem (+ Biome Raid Patrol Outfits!) ---
     witch_bones = make_witch_bones()
     witch_cubes = auto_pack_uvs(witch_bones, 128, 128)
     save_bbmodel("witch/default.bbmodel", build_bbmodel_dict("witch_default", 128, 128, witch_bones, {"mob": "witch"}))
@@ -3286,6 +3790,66 @@ def generate_all() -> tuple[int, int]:
     save_png("witch/default.png", render_texture(128, 128, witch_cubes))
     save_png("witch/default_emissive.png", render_texture(128, 128, witch_cubes, emissive_only=True))
     tex_count += 2
+
+    witch_biomes: list[tuple[str, RGBA, RGBA, RGBA, tuple[RGBA, RGBA] | None]] = [
+        ("snow", (66, 78, 112, 255), (228, 238, 248, 255), (48, 56, 78, 255), ((148, 246, 212, 255), (192, 168, 255, 255))),
+        ("ice_caves", (48, 86, 134, 255), (194, 238, 255, 255), (42, 66, 98, 255), ((116, 248, 255, 255), (186, 152, 255, 255))),
+        ("swamp", (52, 64, 52, 255), (96, 148, 72, 255), (42, 46, 38, 255), None),
+    ]
+    for wb_name, w_robe, w_trim, w_hat, w_vials in witch_biomes:
+        w_ov = {
+            "torso": w_robe,
+            "robe_hem": shade(w_robe, 0.88),
+            "witch_collar": shade(w_robe, 0.84),
+            "cloak_panel": shade(w_robe, 0.82),
+            "sleeve_r": w_robe,
+            "sleeve_l": w_robe,
+            "forearms": shade(w_robe, 0.90),
+            "leg_r": shade(w_robe, 0.72),
+            "leg_l": shade(w_robe, 0.72),
+            "hat_brim": w_hat,
+            "hat_base": shade(w_hat, 1.06),
+            "hat_mid": w_hat,
+            "hat_tip": shade(w_hat, 0.92),
+        }
+        w_ac = {
+            "torso": w_trim,
+            "robe_hem": w_trim,
+            "cloak_panel": w_trim,
+            "sleeve_r": w_trim,
+            "sleeve_l": w_trim,
+            "forearms": w_trim,
+            "hat_brim": w_trim,
+            "hat_base": w_trim,
+        }
+        save_png(f"witch/biome/{wb_name}.png", render_texture(128, 128, witch_cubes, w_ov, w_ac))
+        tex_count += 1
+        if w_vials is not None:
+            for c in witch_cubes:
+                if c.name == "vial_green":
+                    c.emissive_color = w_vials[0]
+                elif c.name == "vial_magenta":
+                    c.emissive_color = w_vials[1]
+            save_png(f"witch/biome/{wb_name}_emissive.png", render_texture(128, 128, witch_cubes, emissive_only=True))
+            tex_count += 1
+
+    illager_biome_palettes: dict[str, list[tuple[str, RGBA, RGBA, RGBA, RGBA | None]]] = {
+        "pillager": [
+            ("snow", (84, 108, 134, 255), (232, 240, 248, 255), (146, 158, 172, 255), None),
+            ("ice_caves", (52, 98, 144, 255), (192, 236, 252, 255), (132, 178, 206, 255), None),
+            ("desert", (166, 118, 68, 255), (176, 56, 52, 255), (186, 152, 92, 255), None),
+        ],
+        "vindicator": [
+            ("snow", (66, 88, 112, 255), (230, 238, 248, 255), (148, 160, 172, 255), None),
+            ("ice_caves", (44, 82, 124, 255), (188, 234, 252, 255), (126, 170, 200, 255), None),
+            ("desert", (148, 116, 76, 255), (174, 62, 54, 255), (168, 132, 82, 255), None),
+        ],
+        "evoker": [
+            ("snow", (42, 54, 78, 255), (218, 232, 246, 255), (206, 224, 242, 255), (128, 248, 214, 255)),
+            ("ice_caves", (34, 66, 108, 255), (188, 236, 255, 255), (172, 228, 252, 255), (110, 242, 255, 255)),
+            ("desert", (54, 42, 38, 255), (238, 188, 66, 255), (238, 188, 66, 255), (255, 206, 86, 255)),
+        ],
+    }
 
     for illager_id, has_em in [("pillager", False), ("vindicator", False), ("evoker", True), ("illusioner", True)]:
         il_bones = make_illager_bones(illager_id)
@@ -3297,6 +3861,56 @@ def generate_all() -> tuple[int, int]:
         if has_em:
             save_png(f"{illager_id}/default_emissive.png", render_texture(128, 128, il_cubes, emissive_only=True))
             tex_count += 1
+        for ib_name, i_robe, i_trim, i_metal, i_glow in illager_biome_palettes.get(illager_id, []):
+            i_ov = {
+                "torso": i_robe,
+                "robe_hem": shade(i_robe, 0.90),
+                "sleeve_r": i_robe,
+                "sleeve_l": i_robe,
+                "forearms": shade(i_robe, 0.90),
+                "arm_r": i_robe,
+                "arm_l": i_robe,
+                "leg_r": shade(i_robe, 0.72),
+                "leg_l": shade(i_robe, 0.72),
+                "raider_collar": shade(i_robe, 0.84),
+                "raider_pauldron_r": i_metal,
+                "raider_pauldron_l": i_metal,
+                "coat_collar": shade(i_robe, 0.84),
+                "coat_tails": shade(i_robe, 0.86),
+                "shoulder_r": i_metal,
+                "shoulder_l": i_metal,
+                "sorcerer_collar_back": shade(i_robe, 0.86),
+                "sorcerer_collar_r": shade(i_robe, 0.86),
+                "sorcerer_collar_l": shade(i_robe, 0.86),
+                "gold_stole": shade(i_robe, 1.08),
+                "evoker_cloak": shade(i_robe, 0.84),
+                "circlet": i_metal,
+            }
+            i_ac = {
+                "torso": i_trim,
+                "robe_hem": i_trim,
+                "sleeve_r": i_trim,
+                "sleeve_l": i_trim,
+                "forearms": i_trim,
+                "arm_r": i_trim,
+                "arm_l": i_trim,
+                "raider_collar": i_trim,
+                "coat_collar": i_trim,
+                "coat_tails": i_trim,
+                "sorcerer_collar_back": i_trim,
+                "sorcerer_collar_r": i_trim,
+                "sorcerer_collar_l": i_trim,
+                "gold_stole": i_trim,
+                "evoker_cloak": i_trim,
+            }
+            save_png(f"{illager_id}/biome/{ib_name}.png", render_texture(128, 128, il_cubes, i_ov, i_ac))
+            tex_count += 1
+            if i_glow is not None:
+                for c in il_cubes:
+                    if c.emissive_color is not None:
+                        c.emissive_color = i_glow
+                save_png(f"{illager_id}/biome/{ib_name}_emissive.png", render_texture(128, 128, il_cubes, emissive_only=True))
+                tex_count += 1
 
     sg_bones = make_snow_golem_bones()
     sg_cubes = auto_pack_uvs(sg_bones, 128, 128)
@@ -3400,6 +4014,181 @@ def generate_all() -> tuple[int, int]:
     save_png("allay/default.png", render_texture(64, 64, allay_cubes))
     save_png("allay/default_emissive.png", render_texture(64, 64, allay_cubes, emissive_only=True))
     tex_count += 2
+
+    # --- 8c. V4 Mobs: Copper Golem (4 oxidation stages), Village Cat (12 coats + collar/bell), Regular Llama ---
+    cg_bones = make_copper_golem_bones()
+    cg_cubes = auto_pack_uvs(cg_bones, 128, 64)
+    save_bbmodel("copper_golem/default.bbmodel", build_bbmodel_dict("copper_golem_default", 128, 64, cg_bones, {"mob": "copper_golem"}))
+    bb_count += 1
+    copper_stages = [
+        ("unaffected", (206, 118, 76, 255), (146, 86, 56, 255), (164, 96, 62, 255), (255, 224, 112, 255)),
+        ("exposed", (166, 126, 102, 255), (104, 146, 128, 255), (132, 104, 88, 255), (174, 236, 178, 255)),
+        ("weathered", (108, 156, 128, 255), (146, 112, 86, 255), (84, 128, 108, 255), (124, 246, 212, 255)),
+        ("oxidized", (82, 166, 142, 255), (60, 126, 114, 255), (62, 134, 116, 255), (112, 252, 236, 255)),
+    ]
+    for stage_name, cop, pat_col, trim_col, glow_col in copper_stages:
+        cg_ov = {
+            "chassis": cop,
+            "chest_plate": shade(cop, 0.92),
+            "head_box": cop,
+            "visor_brow": shade(cop, 0.90),
+            "nose_block": shade(cop, 0.94),
+            "rod_shaft": shade(cop, 0.96),
+            "rod_finial": shade(cop, 1.06),
+            "arm_r": cop,
+            "arm_l": cop,
+            "leg_r": cop,
+            "leg_l": cop,
+            "pauldron_r": trim_col,
+            "pauldron_l": trim_col,
+            "cuff_r": trim_col,
+            "cuff_l": trim_col,
+            "boot_toe_r": trim_col,
+            "boot_toe_l": trim_col,
+            "rod_collar": trim_col,
+            "ear_bolt_r": trim_col,
+            "ear_bolt_l": trim_col,
+            "back_vent": trim_col,
+            "gear_hub": trim_col,
+            "gear_bar_h": shade(trim_col, 1.12),
+            "gear_bar_v": shade(trim_col, 1.12),
+            "eyelid_r": trim_col,
+            "eyelid_l": trim_col,
+            "brow_r": trim_col,
+            "brow_l": trim_col,
+            "pupil_r": glow_col,
+            "pupil_l": glow_col,
+        }
+        cg_ac = {k: pat_col for k in ("chassis", "chest_plate", "head_box", "visor_brow", "nose_block", "rod_shaft", "rod_finial", "arm_r", "arm_l", "leg_r", "leg_l", "pauldron_r", "pauldron_l", "rod_collar", "back_vent")}
+        save_png(f"copper_golem/{stage_name}.png", render_texture(128, 64, cg_cubes, cg_ov, cg_ac))
+        for c in cg_cubes:
+            if c.emissive_color is not None:
+                c.emissive_color = glow_col
+        save_png(f"copper_golem/{stage_name}_emissive.png", render_texture(128, 64, cg_cubes, emissive_only=True))
+        tex_count += 2
+
+    # Village Cat (Adult & Baby + Modular 3D Dyeable Collar & Golden Bell)
+    cat_adult_bones = make_cat_bones(baby=False)
+    cat_adult_cubes = auto_pack_uvs(cat_adult_bones, 128, 64)
+    save_bbmodel("cat/adult.bbmodel", build_bbmodel_dict("cat_adult", 128, 64, cat_adult_bones, {"mob": "cat", "age": "adult"}))
+    bb_count += 1
+
+    cat_baby_bones = make_cat_bones(baby=True)
+    cat_baby_cubes = auto_pack_uvs(cat_baby_bones, 64, 64)
+    save_bbmodel("cat/baby.bbmodel", build_bbmodel_dict("cat_baby", 64, 64, cat_baby_bones, {"mob": "cat", "age": "baby"}))
+    bb_count += 1
+
+    cat_collar_a_bones = make_cat_collar_bones(baby=False)
+    cat_collar_a_cubes = auto_pack_uvs(cat_collar_a_bones, 64, 64)
+    save_bbmodel("cat/collar_adult.bbmodel", build_bbmodel_dict("cat_collar_adult", 64, 64, cat_collar_a_bones, {"mob": "cat", "slot": "collar_adult"}))
+    save_png("cat/collar.png", render_texture(64, 64, cat_collar_a_cubes))
+    bb_count += 1
+    tex_count += 1
+
+    cat_collar_b_bones = make_cat_collar_bones(baby=True)
+    cat_collar_b_cubes = auto_pack_uvs(cat_collar_b_bones, 64, 64)
+    save_bbmodel("cat/collar_baby.bbmodel", build_bbmodel_dict("cat_collar_baby", 64, 64, cat_collar_b_bones, {"mob": "cat", "slot": "collar_baby"}))
+    save_png("cat/collar_baby.png", render_texture(64, 64, cat_collar_b_cubes))
+    bb_count += 1
+    tex_count += 1
+
+    cat_bell_a_bones = make_cat_bell_bones(baby=False)
+    cat_bell_a_cubes = auto_pack_uvs(cat_bell_a_bones, 32, 32)
+    save_bbmodel("cat/bell_adult.bbmodel", build_bbmodel_dict("cat_bell_adult", 32, 32, cat_bell_a_bones, {"mob": "cat", "slot": "bell_adult"}))
+    save_png("cat/bell.png", render_texture(32, 32, cat_bell_a_cubes))
+    bb_count += 1
+    tex_count += 1
+
+    cat_bell_b_bones = make_cat_bell_bones(baby=True)
+    cat_bell_b_cubes = auto_pack_uvs(cat_bell_b_bones, 32, 32)
+    save_bbmodel("cat/bell_baby.bbmodel", build_bbmodel_dict("cat_bell_baby", 32, 32, cat_bell_b_bones, {"mob": "cat", "slot": "bell_baby"}))
+    save_png("cat/bell_baby.png", render_texture(32, 32, cat_bell_b_cubes))
+    bb_count += 1
+    tex_count += 1
+
+    # All 11 vanilla Minecraft Cat breeds + Ice Caves frost snow-lynx village cat
+    # tuple: (name, coat, stripe_or_points, chest_and_paws, eye_r, eye_l, nose)
+    cat_breeds: list[tuple[str, RGBA, RGBA, RGBA, RGBA, RGBA, RGBA]] = [
+        ("tabby", (176, 126, 78, 255), (104, 68, 40, 255), (234, 224, 206, 255), (78, 186, 86, 255), (78, 186, 86, 255), (218, 146, 142, 255)),
+        ("black", (42, 42, 50, 255), (28, 28, 34, 255), (236, 236, 240, 255), (236, 192, 62, 255), (236, 192, 62, 255), (206, 138, 144, 255)),
+        ("red", (214, 126, 56, 255), (162, 78, 32, 255), (242, 226, 198, 255), (106, 192, 82, 255), (106, 192, 82, 255), (224, 150, 144, 255)),
+        ("siamese", (222, 206, 184, 255), (76, 58, 48, 255), (84, 64, 52, 255), (86, 174, 242, 255), (86, 174, 242, 255), (96, 74, 64, 255)),
+        ("british_shorthair", (148, 156, 166, 255), (118, 126, 138, 255), (186, 192, 200, 255), (224, 166, 62, 255), (224, 166, 62, 255), (114, 118, 128, 255)),
+        ("calico", (238, 234, 226, 255), (206, 114, 48, 255), (244, 242, 238, 255), (218, 168, 58, 255), (218, 168, 58, 255), (224, 148, 148, 255)),
+        ("persian", (234, 212, 178, 255), (194, 158, 118, 255), (246, 236, 216, 255), (84, 188, 198, 255), (84, 188, 198, 255), (222, 148, 146, 255)),
+        ("ragdoll", (236, 232, 226, 255), (122, 108, 98, 255), (244, 242, 238, 255), (84, 166, 238, 255), (84, 166, 238, 255), (146, 122, 114, 255)),
+        ("white", (242, 242, 246, 255), (222, 224, 232, 255), (248, 248, 252, 255), (96, 182, 244, 255), (232, 188, 66, 255), (234, 162, 168, 255)),
+        ("jellie", (128, 132, 138, 255), (72, 76, 82, 255), (238, 238, 242, 255), (82, 192, 114, 255), (82, 192, 114, 255), (218, 144, 148, 255)),
+        ("all_black", (34, 34, 42, 255), (22, 22, 28, 255), (38, 38, 46, 255), (244, 168, 48, 255), (244, 168, 48, 255), (56, 52, 62, 255)),
+        ("biome/ice_caves", (222, 238, 248, 255), (128, 174, 206, 255), (244, 250, 255, 255), (108, 226, 252, 255), (108, 226, 252, 255), (168, 206, 228, 255)),
+    ]
+    for cname, c_coat, c_stripe, c_chest, c_eyer, c_eyel, c_nose in cat_breeds:
+        ear_col = c_stripe if cname in ("siamese", "ragdoll", "biome/ice_caves") else shade(c_coat, 0.94)
+        tail2_col = (46, 42, 46, 255) if cname == "calico" else c_stripe
+        cat_ov = {
+            "torso": c_coat,
+            "skull": c_coat,
+            "cheek_r": shade(c_coat, 1.03),
+            "cheek_l": shade(c_coat, 1.03),
+            "chest_fluff": c_chest,
+            "muzzle": c_stripe if cname == "siamese" else c_chest,
+            "ear_r": ear_col,
+            "ear_l": ear_col,
+            "eyelid_r": shade(c_coat, 0.90),
+            "eyelid_l": shade(c_coat, 0.90),
+            "pupil_r": c_eyer,
+            "pupil_l": c_eyel,
+            "tail_1": c_coat,
+            "tail_2": tail2_col,
+            "leg_rf": c_coat,
+            "leg_lf": c_coat,
+            "leg_rh": c_coat,
+            "leg_lh": c_coat,
+        }
+        cat_ac = {
+            "torso": c_stripe,
+            "skull": c_stripe,
+            "chest_fluff": c_coat,
+            "cheek_r": c_chest,
+            "cheek_l": c_chest,
+            "muzzle": c_nose,
+            "ear_r": c_nose,
+            "ear_l": c_nose,
+            "tail_1": c_stripe,
+            "tail_2": c_chest,
+            "leg_rf": c_chest,
+            "leg_lf": c_chest,
+            "leg_rh": c_chest,
+            "leg_lh": c_chest,
+        }
+        save_png(f"cat/{cname}.png", render_texture(128, 64, cat_adult_cubes, cat_ov, cat_ac))
+        save_png(f"cat/{cname}_baby.png", render_texture(64, 64, cat_baby_cubes, cat_ov, cat_ac))
+        tex_count += 2
+    save_png("cat/biome/ice_caves_emissive.png", render_texture(128, 64, cat_adult_cubes, emissive_only=True))
+    save_png("cat/biome/ice_caves_baby_emissive.png", render_texture(64, 64, cat_baby_cubes, emissive_only=True))
+    tex_count += 2
+
+    # Regular Llama modular woven carpet blankets (dye-tintable) & oak caravan storage chests
+    l_carp_a_bones = make_llama_carpet_bones(baby=False)
+    l_carp_a_cubes = auto_pack_uvs(l_carp_a_bones, 128, 64)
+    save_bbmodel("llama/carpet_adult.bbmodel", build_bbmodel_dict("llama_carpet_adult", 128, 64, l_carp_a_bones, {"mob": "llama", "slot": "carpet_adult"}))
+    save_png("llama/carpet_adult.png", render_texture(128, 64, l_carp_a_cubes))
+    bb_count += 1
+    tex_count += 1
+
+    l_carp_b_bones = make_llama_carpet_bones(baby=True)
+    l_carp_b_cubes = auto_pack_uvs(l_carp_b_bones, 64, 64)
+    save_bbmodel("llama/carpet_baby.bbmodel", build_bbmodel_dict("llama_carpet_baby", 64, 64, l_carp_b_bones, {"mob": "llama", "slot": "carpet_baby"}))
+    save_png("llama/carpet_baby.png", render_texture(64, 64, l_carp_b_cubes))
+    bb_count += 1
+    tex_count += 1
+
+    l_chest_bones = make_llama_chest_bones()
+    l_chest_cubes = auto_pack_uvs(l_chest_bones, 128, 64)
+    save_bbmodel("llama/chest_adult.bbmodel", build_bbmodel_dict("llama_chest_adult", 128, 64, l_chest_bones, {"mob": "llama", "slot": "chest_adult"}))
+    save_png("llama/chest_adult.png", render_texture(128, 64, l_chest_cubes))
+    bb_count += 1
+    tex_count += 1
 
     # --- 9. Clean-room Mod Icon ---
     generate_mod_icon()

@@ -10,6 +10,7 @@ import com.darkstarworks.villagepeople.state.VillagePeopleState;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.layers.CatCollarLayer;
 import net.minecraft.client.renderer.entity.layers.CrossedArmsItemLayer;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -20,6 +21,10 @@ import net.minecraft.client.renderer.entity.layers.LlamaDecorLayer;
 import net.minecraft.client.renderer.entity.layers.SnowGolemHeadLayer;
 import net.minecraft.client.renderer.entity.layers.VillagerProfessionLayer;
 import net.minecraft.client.renderer.entity.layers.WitchItemLayer;
+//? if >=1.21.11 {
+import net.minecraft.client.renderer.entity.layers.BlockDecorationLayer;
+import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
+//?}
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -77,12 +82,22 @@ class MobModelBakingTest {
             "snow_golem/default",
             "ravager/default",
             "vex/default",
-            "allay/default"
+            "allay/default",
+            "copper_golem/default",
+            "cat/adult",
+            "cat/baby",
+            "cat/collar_adult",
+            "cat/collar_baby",
+            "cat/bell_adult",
+            "cat/bell_baby",
+            "llama/carpet_adult",
+            "llama/carpet_baby",
+            "llama/chest_adult"
     );
 
     @Test
-    void all47ModelsParseAndBakeIntoVanillaModelParts() throws Exception {
-        assertEquals(47, ALL_V1_MODELS.size(), "Expected 47 mob models");
+    void all57ModelsParseAndBakeIntoVanillaModelParts() throws Exception {
+        assertEquals(57, ALL_V1_MODELS.size(), "Expected 57 mob models");
         int emissiveModels = 0;
         for (String key : ALL_V1_MODELS) {
             String resourcePath = "/assets/villagepeople/models/mob/" + key + ".json";
@@ -116,7 +131,54 @@ class MobModelBakingTest {
                 }
             }
         }
-        assertEquals(18, emissiveModels, "Expected 18 emissive-equipped models");
+        assertEquals(21, emissiveModels, "Expected 21 emissive-equipped models");
+    }
+
+    @Test
+    void biomeRaidPatrolAndV4TexturesExist() {
+        String[] requiredTextures = {
+                "copper_golem/unaffected.png",
+                "copper_golem/exposed.png",
+                "copper_golem/weathered.png",
+                "copper_golem/oxidized.png",
+                "copper_golem/oxidized_emissive.png",
+                "cat/tabby.png",
+                "cat/calico_baby.png",
+                "cat/white.png",
+                "cat/biome/ice_caves.png",
+                "cat/biome/ice_caves_emissive.png",
+                "cat/collar.png",
+                "cat/bell.png",
+                "llama/carpet_adult.png",
+                "llama/chest_adult.png",
+                "pillager/biome/snow.png",
+                "pillager/biome/ice_caves.png",
+                "pillager/biome/desert.png",
+                "vindicator/biome/snow.png",
+                "vindicator/biome/ice_caves.png",
+                "evoker/biome/ice_caves.png",
+                "evoker/biome/ice_caves_emissive.png",
+                "witch/biome/snow.png",
+                "witch/biome/ice_caves_emissive.png",
+                "witch/biome/swamp.png"
+        };
+        for (String rel : requiredTextures) {
+            assertNotNull(
+                    getClass().getResourceAsStream("/assets/villagepeople/textures/entity/" + rel),
+                    "Missing shipped entity texture: " + rel
+            );
+        }
+    }
+
+    @Test
+    void dyeColorArgbAndMultiplyTintProduceExpectedChannels() {
+        assertEquals(0xFFB02E26, VillagePeopleRenderDispatcher.dyeColorArgb("red"));
+        assertEquals(0xFF3C44AA, VillagePeopleRenderDispatcher.dyeColorArgb("blue"));
+        assertEquals(0xFFFFFFFF, VillagePeopleRenderDispatcher.dyeColorArgb(null));
+        assertEquals(0xFFB02E26, VillagePeopleRenderDispatcher.multiplyArgb(0xFFFFFFFF, 0xFFB02E26));
+        int translucentRed = VillagePeopleRenderDispatcher.multiplyArgb(0x27FFFFFF, 0xFFB02E26);
+        assertEquals(0x27, (translucentRed >>> 24) & 0xFF, "Alpha translucency must be preserved");
+        assertEquals(0xB0, (translucentRed >>> 16) & 0xFF, "Red channel must be preserved");
     }
 
     @Test
@@ -141,10 +203,15 @@ class MobModelBakingTest {
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(CrossedArmsItemLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(WitchItemLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(LlamaDecorLayer.class));
+        assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(CatCollarLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(IronGolemCrackinessLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(IronGolemFlowerLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(SnowGolemHeadLayer.class));
         assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(ItemInHandLayer.class));
+        //? if >=1.21.11 {
+        assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(LivingEntityEmissiveLayer.class));
+        assertTrue(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(BlockDecorationLayer.class));
+        //?}
 
         assertFalse(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(HumanoidArmorLayer.class));
         assertFalse(VillagePeopleRenderDispatcher.isReplacedVanillaLayerClass(CustomHeadLayer.class));

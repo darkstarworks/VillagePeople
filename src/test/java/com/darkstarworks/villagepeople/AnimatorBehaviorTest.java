@@ -1,5 +1,7 @@
 package com.darkstarworks.villagepeople;
 
+import com.darkstarworks.villagepeople.animation.CatAnimator;
+import com.darkstarworks.villagepeople.animation.CopperGolemAnimator;
 import com.darkstarworks.villagepeople.animation.FaceAnimationHelper;
 import com.darkstarworks.villagepeople.animation.HumanoidBodyAnimator;
 import com.darkstarworks.villagepeople.animation.IllagerAnimator;
@@ -541,6 +543,165 @@ class AnimatorBehaviorTest {
     }
 
     @Test
+    void copperGolemOxidationPacingAntennaSpinAndChestPoses() throws Exception {
+        VillagePeopleModel<VillagePeopleState> copper = loadModel("copper_golem/default", CopperGolemAnimator.STATE);
+
+        // Unaffected vs oxidized walk pacing & spinning lightning rod + back windup gear
+        VillagePeopleState fresh = new VillagePeopleState();
+        fresh.mobKind = VillagePeopleState.MobKind.COPPER_GOLEM;
+        fresh.copperOxidation = VillagePeopleState.CopperOxidation.UNAFFECTED;
+        fresh.copperIdleSpinning = true;
+        fresh.walkAnimationPos = 3.0F;
+        fresh.walkAnimationSpeed = 0.8F;
+        fresh.ageInTicks = 25.0F;
+        copper.setupAnim(fresh);
+        float freshAntennaSpin = Math.abs(copper.bone("antenna").yRot);
+        float freshGearSpin = Math.abs(copper.bone("gear_back").zRot);
+        assertTrue(freshAntennaSpin > 1.0F, "Spinning unaffected Copper Golem antenna must rotate dynamically");
+        assertTrue(freshGearSpin > 0.5F, "Copper Golem back windup gear must rotate during walk");
+
+        VillagePeopleState oxidized = new VillagePeopleState();
+        oxidized.mobKind = VillagePeopleState.MobKind.COPPER_GOLEM;
+        oxidized.copperOxidation = VillagePeopleState.CopperOxidation.OXIDIZED;
+        oxidized.copperIdleSpinning = true;
+        oxidized.walkAnimationPos = 3.0F;
+        oxidized.walkAnimationSpeed = 0.8F;
+        oxidized.ageInTicks = 25.0F;
+        copper.setupAnim(oxidized);
+        assertTrue(Math.abs(copper.bone("gear_back").zRot) < freshGearSpin, "Oxidized Copper Golem must turn slower than unaffected");
+
+        // Chest interaction raises both arms forward
+        VillagePeopleState sorting = new VillagePeopleState();
+        sorting.mobKind = VillagePeopleState.MobKind.COPPER_GOLEM;
+        sorting.copperAction = VillagePeopleState.CopperAction.GETTING_ITEM;
+        sorting.ageInTicks = 12.0F;
+        copper.setupAnim(sorting);
+        assertTrue(copper.bone("right_arm").xRot < -1.0F && copper.bone("left_arm").xRot < -1.0F,
+                "Chest-sorting Copper Golem must reach both arms forward");
+    }
+
+    @Test
+    void villageCatSittingCurledSleepEarPinAndBellSwing() throws Exception {
+        VillagePeopleModel<VillagePeopleState> cat = loadModel("cat/adult", CatAnimator.STATE);
+
+        // Sitting raises chest and tucks hind legs
+        VillagePeopleState sit = new VillagePeopleState();
+        sit.mobKind = VillagePeopleState.MobKind.CAT;
+        sit.catSitting = true;
+        sit.ageInTicks = 18.0F;
+        cat.setupAnim(sit);
+        assertTrue(cat.bone("body").xRot < -0.4F, "Sitting cat torso must angle upright");
+        assertTrue(cat.bone("right_hind_leg").xRot < -1.0F, "Sitting cat hind legs must tuck cleanly");
+
+        // Curled sleeping closes eyelids and curls articulated 2-segment tail
+        VillagePeopleState curled = new VillagePeopleState();
+        curled.mobKind = VillagePeopleState.MobKind.CAT;
+        curled.catLieDownAmount = 1.0F;
+        curled.catLieDownTailAmount = 1.0F;
+        curled.ageInTicks = 18.0F;
+        cat.setupAnim(curled);
+        assertTrue(cat.bone("left_eyelid").visible && cat.bone("left_eyelid").yScale >= 0.95F,
+                "Curled sleeping cat must close eyelids");
+        assertTrue(cat.bone("tail_tip").yRot > 0.7F, "Curled sleeping cat tail tip must wrap snugly");
+
+        // Hissing reaction pins ears backward
+        assertEquals(VillagePeopleState.ReactionKind.ANNOYED, ClientReactionTracker.classifySoundPath("entity.cat.hiss"));
+        assertEquals(VillagePeopleState.ReactionKind.HAPPY, ClientReactionTracker.classifySoundPath("entity.cat.purr"));
+        VillagePeopleState hiss = new VillagePeopleState();
+        hiss.mobKind = VillagePeopleState.MobKind.CAT;
+        hiss.reaction = VillagePeopleState.ReactionKind.ANNOYED;
+        hiss.reactionIntensity = 1.0F;
+        hiss.ageInTicks = 12.0F;
+        cat.setupAnim(hiss);
+        assertTrue(cat.bone("ear_right").zRot > 0.30F && cat.bone("ear_left").zRot < -0.30F,
+                "Hissing cat must pin ears outward/back");
+
+        // Collar bell swings when walking
+        VillagePeopleModel<VillagePeopleState> bell = loadModel("cat/bell_adult", CatAnimator.STATE);
+        VillagePeopleState walk = new VillagePeopleState();
+        walk.mobKind = VillagePeopleState.MobKind.CAT;
+        walk.walkAnimationPos = 2.0F;
+        walk.walkAnimationSpeed = 0.85F;
+        walk.ageInTicks = 10.0F;
+        bell.setupAnim(walk);
+        assertNotEquals(0.0F, bell.bone("bell").zRot, "Walking cat bell must swing dynamically");
+    }
+
+    @Test
+    void llamaSpitRecoilPillagerCrossbowKickAndVillagerQuirks() throws Exception {
+        // Llama spit reaction pins ears and snaps head/neck
+        assertEquals(VillagePeopleState.ReactionKind.ANNOYED, ClientReactionTracker.classifySoundPath("entity.llama.spit"));
+        VillagePeopleModel<VillagePeopleState> llama = loadModel("trader_llama/adult", TraderLlamaAnimator.STATE);
+        VillagePeopleState spit = new VillagePeopleState();
+        spit.mobKind = VillagePeopleState.MobKind.LLAMA;
+        spit.reaction = VillagePeopleState.ReactionKind.ANNOYED;
+        spit.reactionProgress = 0.25F;
+        spit.reactionIntensity = 1.0F;
+        spit.ageInTicks = 14.0F;
+        llama.setupAnim(spit);
+        assertTrue(llama.bone("ear_left").xRot < -0.5F && llama.bone("ear_right").xRot < -0.5F,
+                "Spitting llama must pin ears flat back");
+        assertTrue(Math.abs(llama.bone("head").xRot) > 0.20F, "Spitting llama head must snap with spit recoil");
+
+        // Pillager crossbow shot sound drives recoil kickback
+        assertEquals(VillagePeopleState.ReactionKind.WORKING, ClientReactionTracker.classifySoundPath("item.crossbow.shoot"));
+        VillagePeopleModel<VillagePeopleState> pillager = loadModel("pillager/default", IllagerAnimator.STATE);
+        VillagePeopleState aimRest = new VillagePeopleState();
+        aimRest.mobKind = VillagePeopleState.MobKind.PILLAGER;
+        aimRest.illagerArmPose = VillagePeopleState.IllagerArmPose.CROSSBOW_HOLD;
+        aimRest.ageInTicks = 12.0F;
+        pillager.setupAnim(aimRest);
+        float restArmX = pillager.bone("right_arm").xRot;
+
+        VillagePeopleState recoil = new VillagePeopleState();
+        recoil.mobKind = VillagePeopleState.MobKind.PILLAGER;
+        recoil.illagerArmPose = VillagePeopleState.IllagerArmPose.CROSSBOW_HOLD;
+        recoil.reaction = VillagePeopleState.ReactionKind.WORKING;
+        recoil.reactionProgress = 0.22F;
+        recoil.reactionIntensity = 1.0F;
+        recoil.ageInTicks = 12.0F;
+        pillager.setupAnim(recoil);
+        assertTrue(pillager.bone("right_arm").xRot < restArmX - 0.15F,
+                "Crossbow shot recoil must kick aiming arm upward/back");
+
+        // Librarian idle reading quirk tilts head downward periodically
+        VillagePeopleModel<VillagePeopleState> villager = loadModel("villager/adult", HumanoidBodyAnimator.VILLAGER_STATE);
+        boolean sawReadingDip = false;
+        for (int t = 0; t < 240; t++) {
+            VillagePeopleState lib = new VillagePeopleState();
+            lib.mobKind = VillagePeopleState.MobKind.VILLAGER;
+            lib.profession = "librarian";
+            lib.entitySeed = 17;
+            lib.ageInTicks = t;
+            villager.setupAnim(lib);
+            if (villager.bone("head").xRot > 0.12F) {
+                sawReadingDip = true;
+                break;
+            }
+        }
+        assertTrue(sawReadingDip, "Calm Librarian should periodically perform subtle downward reading glance");
+
+        // Baby villager playful idle hop raises root upward periodically
+        VillagePeopleModel<VillagePeopleState> baby = loadModel("villager/baby", HumanoidBodyAnimator.VILLAGER_STATE);
+        baby.resetAllBones();
+        float restRootY = baby.bone("root").y;
+        boolean sawBabyHop = false;
+        for (int t = 0; t < 240; t++) {
+            VillagePeopleState b = new VillagePeopleState();
+            b.mobKind = VillagePeopleState.MobKind.VILLAGER;
+            b.baby = true;
+            b.entitySeed = 29;
+            b.ageInTicks = t;
+            baby.setupAnim(b);
+            if (baby.bone("root").y < restRootY - 0.5F) {
+                sawBabyHop = true;
+                break;
+            }
+        }
+        assertTrue(sawBabyHop, "Calm Baby Villager should periodically perform playful idle hops");
+    }
+
+    @Test
     void zeroNaNsAcrossRandomizedStateSweep() throws Exception {
         VillagePeopleModel<VillagePeopleState> v = loadModel("villager/adult", HumanoidBodyAnimator.VILLAGER_STATE);
         VillagePeopleModel<VillagePeopleState> l = loadModel("trader_llama/adult", TraderLlamaAnimator.STATE);
@@ -549,6 +710,8 @@ class AnimatorBehaviorTest {
         VillagePeopleModel<VillagePeopleState> vx = loadModel("vex/default", SpiritAnimator.VEX_STATE);
         VillagePeopleModel<VillagePeopleState> al = loadModel("allay/default", SpiritAnimator.ALLAY_STATE);
         VillagePeopleModel<VillagePeopleState> il = loadModel("illusioner/default", IllagerAnimator.STATE);
+        VillagePeopleModel<VillagePeopleState> cg = loadModel("copper_golem/default", CopperGolemAnimator.STATE);
+        VillagePeopleModel<VillagePeopleState> ct = loadModel("cat/adult", CatAnimator.STATE);
 
         for (int i = 0; i < 60; i++) {
             VillagePeopleState s = new VillagePeopleState();
@@ -574,6 +737,14 @@ class AnimatorBehaviorTest {
             s.allaySpinning = (i % 6 == 0);
             s.allaySpinningProgress = (i % 10) * 0.1F;
             s.allayHoldingProgress = (i % 5) * 0.25F;
+            s.copperOxidation = VillagePeopleState.CopperOxidation.values()[i % 4];
+            s.copperAction = VillagePeopleState.CopperAction.values()[i % 5];
+            s.copperIdleSpinning = (i % 3 == 0);
+            s.catSitting = (i % 4 == 0);
+            s.catCrouching = (i % 5 == 0);
+            s.catSprinting = (i % 6 == 0);
+            s.catLieDownAmount = (i % 7 == 0) ? 0.85F : 0.0F;
+            s.catLieDownTailAmount = s.catLieDownAmount;
 
             v.setupAnim(s);
             l.setupAnim(s);
@@ -582,6 +753,8 @@ class AnimatorBehaviorTest {
             vx.setupAnim(s);
             al.setupAnim(s);
             il.setupAnim(s);
+            cg.setupAnim(s);
+            ct.setupAnim(s);
             assertFinite(v.bone("head"));
             assertFinite(v.bone("right_leg"));
             assertFinite(l.bone("neck"));
@@ -590,6 +763,8 @@ class AnimatorBehaviorTest {
             assertFinite(vx.bone("right_wing"));
             assertFinite(al.bone("body"));
             assertFinite(il.bone("head"));
+            assertFinite(cg.bone("antenna"));
+            assertFinite(ct.bone("tail_tip"));
         }
     }
 

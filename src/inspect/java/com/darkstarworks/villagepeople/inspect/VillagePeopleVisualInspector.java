@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -26,9 +27,17 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.animal.equine.TraderLlama;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.feline.CatVariant;
+import net.minecraft.world.entity.animal.feline.CatVariants;
+import net.minecraft.world.entity.animal.golem.CopperGolem;
+import net.minecraft.world.entity.animal.golem.CopperGolemState;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.Witch;
@@ -83,8 +92,8 @@ public final class VillagePeopleVisualInspector implements FabricClientGameTest 
                 MobModelRegistry.modelCount(), MobModelRegistry.generation(), this.outputDir
         );
 
-        if (MobModelRegistry.modelCount() < 47) {
-            throw new IllegalStateException("Expected at least 47 loaded mob models, found " + MobModelRegistry.modelCount());
+        if (MobModelRegistry.modelCount() < 57) {
+            throw new IllegalStateException("Expected at least 57 loaded mob models, found " + MobModelRegistry.modelCount());
         }
 
         context.getInput().resizeWindow(SHOT_W, SHOT_H);
@@ -479,10 +488,102 @@ public final class VillagePeopleVisualInspector implements FabricClientGameTest 
             sp.getConnection().waitForClientboundPackets();
             context.waitTicks(8);
             takeShot(context, "13_villager_expressions_closeup");
+
+            // 14. v4 Mob Showcase: Copper Golems (all 4 oxidation stages + poppy antenna + item), Village Cats (collars/bells/sitting/kitten), Regular Llamas (carpets + chests)
+            clearSpawned(sp);
+            clearSurfaceDecor(sp);
+            buildStage(sp, Blocks.SMOOTH_QUARTZ.defaultBlockState(), Blocks.CONCRETE.lightGray().defaultBlockState());
+            sp.getServer().runOnServer(server -> {
+                ServerLevel level = server.overworld();
+                HolderGetter<CatVariant> catLookup = level.registryAccess().lookupOrThrow(Registries.CAT_VARIANT);
+
+                // Back-left row: All 4 Copper Golem oxidation stages (Unaffected w/ copper ingot & poppy on antenna, Exposed back view, Weathered, Oxidized)
+                spawnMob(level, EntityTypes.COPPER_GOLEM, -5.2, -0.4, -22.0F, cg -> {
+                    cg.setWeatherState(WeatheringCopper.WeatherState.UNAFFECTED);
+                    cg.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.COPPER_INGOT));
+                    cg.setItemSlot(CopperGolem.EQUIPMENT_SLOT_ANTENNA, new ItemStack(Items.POPPY));
+                });
+                spawnMob(level, EntityTypes.COPPER_GOLEM, -3.7, -0.4, 152.0F, cg -> {
+                    cg.setWeatherState(WeatheringCopper.WeatherState.EXPOSED);
+                });
+                spawnMob(level, EntityTypes.COPPER_GOLEM, -2.2, -0.4, -12.0F, cg -> {
+                    cg.setWeatherState(WeatheringCopper.WeatherState.WEATHERED);
+                    cg.setState(CopperGolemState.GETTING_ITEM);
+                });
+                spawnMob(level, EntityTypes.COPPER_GOLEM, -0.8, -0.4, 14.0F, cg -> {
+                    cg.setWeatherState(WeatheringCopper.WeatherState.OXIDIZED);
+                });
+
+                // Front-center row: Village Cats (Tabby standing + red collar/bell, Siamese sitting + cyan collar/bell, White heterochromia + purple collar, Calico kitten + lime collar)
+                spawnMob(level, EntityTypes.CAT, -2.8, 1.5, -28.0F, c -> {
+                    c.setComponent(DataComponents.CAT_VARIANT, catLookup.getOrThrow(CatVariants.TABBY));
+                    c.setTame(true, false);
+                    c.setComponent(DataComponents.CAT_COLLAR, DyeColor.RED);
+                });
+                spawnMob(level, EntityTypes.CAT, -1.2, 1.5, -14.0F, c -> {
+                    c.setComponent(DataComponents.CAT_VARIANT, catLookup.getOrThrow(CatVariants.SIAMESE));
+                    c.setTame(true, false);
+                    c.setComponent(DataComponents.CAT_COLLAR, DyeColor.CYAN);
+                    c.setInSittingPose(true);
+                });
+                spawnMob(level, EntityTypes.CAT, 0.3, 1.5, 16.0F, c -> {
+                    c.setComponent(DataComponents.CAT_VARIANT, catLookup.getOrThrow(CatVariants.WHITE));
+                    c.setTame(true, false);
+                    c.setComponent(DataComponents.CAT_COLLAR, DyeColor.PURPLE);
+                });
+                spawnMob(level, EntityTypes.CAT, 1.7, 1.5, 24.0F, c -> {
+                    c.setBaby(true);
+                    c.setComponent(DataComponents.CAT_VARIANT, catLookup.getOrThrow(CatVariants.CALICO));
+                    c.setTame(true, false);
+                    c.setComponent(DataComponents.CAT_COLLAR, DyeColor.LIME);
+                });
+
+                // Right side: Regular Llamas (Adult w/ red carpet + oak caravan chests, Adult w/ cyan carpet, Baby w/ yellow carpet)
+                spawnMob(level, EntityTypes.LLAMA, 2.2, -0.5, -36.0F, l -> {
+                    l.setComponent(DataComponents.LLAMA_VARIANT, Llama.Variant.BROWN);
+                    l.setChest(true);
+                    l.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.CARPET.red()));
+                });
+                spawnMob(level, EntityTypes.LLAMA, 4.1, -0.5, -26.0F, l -> {
+                    l.setComponent(DataComponents.LLAMA_VARIANT, Llama.Variant.WHITE);
+                    l.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.CARPET.cyan()));
+                });
+                spawnMob(level, EntityTypes.LLAMA, 5.5, 0.9, -22.0F, l -> {
+                    l.setBaby(true);
+                    l.setComponent(DataComponents.LLAMA_VARIANT, Llama.Variant.CREAMY);
+                    l.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.CARPET.yellow()));
+                });
+            });
+            snap(context, sp, "14_v4_copper_golems_cats_llamas", 0.2, groundY + 1.5, 7.6, 180.0F, 7.0F);
+
+            // 15. Biome Raid Patrol Live Showcase via /fillbiome (Snowy Plains winter raid patrol!)
+            clearSpawned(sp);
+            clearSurfaceDecor(sp);
+            sp.getServer().runCommand("fillbiome -12 " + (groundY - 4) + " -12 12 " + (groundY + 16) + " 12 minecraft:snowy_plains");
+            buildStage(sp, Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState());
+            context.waitTicks(4);
+            sp.getServer().runOnServer(server -> {
+                ServerLevel level = server.overworld();
+                HolderGetter<net.minecraft.world.level.block.entity.BannerPattern> patterns =
+                        level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
+                spawnMob(level, EntityTypes.WITCH, -3.2, 0.0, -16.0F, w ->
+                        w.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.POTION)));
+                spawnMob(level, EntityTypes.PILLAGER, -1.1, 0.0, -8.0F, p -> {
+                    p.setItemSlot(EquipmentSlot.HEAD, Raid.getOminousBannerInstance(patterns));
+                    p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+                    p.setChargingCrossbow(true);
+                });
+                spawnMob(level, EntityTypes.VINDICATOR, 1.1, 0.0, 8.0F, v -> {
+                    v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+                    v.setAggressive(true);
+                });
+                spawnMob(level, EntityTypes.EVOKER, 3.2, 0.0, 16.0F, e -> setCastingSpell(e, "FANGS"));
+            });
+            snap(context, sp, "15_biome_raid_patrols_snow", 0.0, groundY + 1.5, 6.8, 180.0F, 5.0F);
             clearSpawned(sp);
         }
 
-        VillagePeople.LOGGER.info("[VisualInspector] Completed all 13 in-game inspection screenshots in {}", this.outputDir);
+        VillagePeople.LOGGER.info("[VisualInspector] Completed all 15 in-game inspection screenshots in {}", this.outputDir);
     }
 
     private void buildStage(TestSingleplayerContext sp, BlockState floor, BlockState backdrop) {

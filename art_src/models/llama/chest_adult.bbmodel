@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "llama_chest_adult",
+  "model_identifier": "villagepeople:llama_chest_adult",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 128,
+    "height": 64
+  },
+  "elements": [
+    {
+      "name": "chest_strap",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -6.45,
+        15.6,
+        -4.4
+      ],
+      "to": [
+        6.45,
+        21.1,
+        4.4
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "uuid": "f48aa530-bf8c-54ca-b087-41172b9a7dba"
+    },
+    {
+      "name": "chest_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        6.1,
+        11.2,
+        -4.2
+      ],
+      "to": [
+        9.3,
+        18.4,
+        4.2
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        6.4,
+        17.5,
+        0.0
+      ],
+      "uv_offset": [
+        44,
+        0
+      ],
+      "uuid": "8eb93016-d54a-594c-9865-e37382cd859f"
+    },
+    {
+      "name": "chest_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -9.3,
+        11.2,
+        -4.2
+      ],
+      "to": [
+        -6.1,
+        18.4,
+        4.2
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -6.4,
+        17.5,
+        0.0
+      ],
+      "uv_offset": [
+        70,
+        0
+      ],
+      "uuid": "e8d7c2c3-1602-560b-ba8d-4a3f9c4648ba"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "784f70e9-02f9-522a-a8d4-6cf854894a5f",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0,
+      "children": [
+        {
+          "name": "body",
+          "origin": [
+            0.0,
+            15.0,
+            0.0
+          ],
+          "color": 0,
+          "uuid": "41be7c18-25e9-5e92-8b51-bab707be7526",
+          "export": true,
+          "mirror_uv": false,
+          "isOpen": true,
+          "locked": false,
+          "visibility": true,
+          "autouv": 0,
+          "children": [
+            {
+              "name": "saddlebags",
+              "origin": [
+                0.0,
+                15.0,
+                0.0
+              ],
+              "color": 0,
+              "uuid": "da90e841-9074-5240-a454-432dc4196190",
+              "export": true,
+              "mirror_uv": false,
+              "isOpen": true,
+              "locked": false,
+              "visibility": true,
+              "autouv": 0,
+              "children": [
+                "f48aa530-bf8c-54ca-b087-41172b9a7dba",
+                {
+                  "name": "right_bag",
+                  "origin": [
+                    6.4,
+                    17.5,
+                    0.0
+                  ],
+                  "color": 0,
+                  "uuid": "7b644af7-3d72-5b7c-a6d5-8673187a4ca2",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "8eb93016-d54a-594c-9865-e37382cd859f"
+                  ]
+                },
+                {
+                  "name": "left_bag",
+                  "origin": [
+                    -6.4,
+                    17.5,
+                    0.0
+                  ],
+                  "color": 0,
+                  "uuid": "4c7d770a-3c96-5a37-b6e7-7d335ca7f1aa",
+                  "export": true,
+                  "mirror_uv": false,
+                  "isOpen": true,
+                  "locked": false,
+                  "visibility": true,
+                  "autouv": 0,
+                  "children": [
+                    "e8d7c2c3-1602-560b-ba8d-4a3f9c4648ba"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [],
+  "villagepeople": {
+    "mob": "llama",
+    "slot": "chest_adult"
+  }
+}

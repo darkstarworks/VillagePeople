@@ -30,14 +30,20 @@ public final class VillagePeopleConfig {
     public boolean enableVex = true;
     public boolean enableAllay = true;
     public boolean enableIllusioner = true;
+    public boolean enableCopperGolem = true;
+    public boolean enableCat = true;
+    public boolean enableLlama = true;
 
     public boolean enableProfessionGear = true;
     public boolean enableProfessionLevelBadges = true;
     public boolean enableBiomeVariants = true;
     public boolean enableFaceAnimations = true;
+    public boolean enableSoundReactions = true;
     public boolean enableEmissiveLayers = true;
     public boolean enableIronGolemEmissiveEyes = true;
     public boolean enableZombieVillagerEmissiveEyes = true;
+    public boolean enableRavagerEmissiveEyes = true;
+    public boolean enableSpiritEmissiveGlow = true;
     public boolean enableDebugLogging = false;
 
     public static Path resolveConfigPath() {
@@ -85,13 +91,19 @@ public final class VillagePeopleConfig {
         this.enableVex = defaults.enableVex;
         this.enableAllay = defaults.enableAllay;
         this.enableIllusioner = defaults.enableIllusioner;
+        this.enableCopperGolem = defaults.enableCopperGolem;
+        this.enableCat = defaults.enableCat;
+        this.enableLlama = defaults.enableLlama;
         this.enableProfessionGear = defaults.enableProfessionGear;
         this.enableProfessionLevelBadges = defaults.enableProfessionLevelBadges;
         this.enableBiomeVariants = defaults.enableBiomeVariants;
         this.enableFaceAnimations = defaults.enableFaceAnimations;
+        this.enableSoundReactions = defaults.enableSoundReactions;
         this.enableEmissiveLayers = defaults.enableEmissiveLayers;
         this.enableIronGolemEmissiveEyes = defaults.enableIronGolemEmissiveEyes;
         this.enableZombieVillagerEmissiveEyes = defaults.enableZombieVillagerEmissiveEyes;
+        this.enableRavagerEmissiveEyes = defaults.enableRavagerEmissiveEyes;
+        this.enableSpiritEmissiveGlow = defaults.enableSpiritEmissiveGlow;
         this.enableDebugLogging = defaults.enableDebugLogging;
     }
 
