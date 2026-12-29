@@ -8,13 +8,7 @@ import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.entity.state.CatRenderState;
 //?}
 
-/**
- * Clean-room procedural feline animator for adult and baby Village Cats, plus
- * their modular 3D dyeable collars and swinging golden village bells.
- * Supports walking, stalking crouch, sprinting, proud sitting, curled sleeping
- * (harmonized with vanilla's 90-degree lie-down roll), stretching, articulated
- * 2-segment tail swish, expressive ear twitches/pins, and blinking feline eyes.
- */
+/** Animate cats and kittens, with their collar and bell. */
 public final class CatAnimator {
     public static final VillagePeopleModel.Animator<VillagePeopleState> STATE = CatAnimator::animate;
 
@@ -43,7 +37,6 @@ public final class CatAnimator {
 
         float breath = AnimationMath.breathWave(age, vp.entitySeed, curledSleep);
 
-        // 1. Torso posture (sitting upright, crouched stalking, curled sleeping, or supple feline walk)
         float bodyY = breath * 0.10F;
         float bodyXRot = 0.0F;
         float bodyZRot = 0.0F;
@@ -68,7 +61,6 @@ public final class CatAnimator {
         model.addPos("body", 0.0F, bodyY, 0.0F);
         model.addRot("body", bodyXRot, 0.0F, bodyZRot);
 
-        // 2. Head look, curious tilt, sitting counterbalance, and curled sleep tuck
         float headYaw = vp.headYaw * AnimationMath.DEG_TO_RAD;
         float headPitch = vp.headPitch * AnimationMath.DEG_TO_RAD;
         float headRoll = 0.0F;
@@ -96,7 +88,6 @@ public final class CatAnimator {
         }
         model.addRot("head", headPitch, headYaw, headRoll);
 
-        // 3. Expressive independent ears (curious twitches, alert perk, defensive ear-pin on hurt/hiss)
         float earPin = 0.0F;
         if (vp.hurtProgress > 0.05F) {
             earPin = Math.max(earPin, vp.hurtProgress * 0.65F);
@@ -112,7 +103,6 @@ public final class CatAnimator {
         model.addRot("ear_right", -earPin * 0.45F, 0.0F, earPin * 0.55F + sleepEarRelax + earTwitch);
         model.addRot("ear_left", -earPin * 0.45F, 0.0F, -earPin * 0.55F - sleepEarRelax - earTwitch * 0.65F);
 
-        // 4. Blinking eyes & peaceful closed sleeping lids
         boolean savedSleep = vp.sleeping;
         if (curledSleep) {
             vp.sleeping = true;
@@ -125,7 +115,6 @@ public final class CatAnimator {
         FaceAnimationHelper.animateFace(model, vp, age, limits, happyPurr, angryHiss);
         vp.sleeping = savedSleep;
 
-        // 5. Two-segment articulated tail (fluid S-curve wave, upright greeting, horizontal sprint, curled sleep wrap)
         float tail1X, tail1Y, tail2X, tail2Y;
         if (lie > 0.01F) {
             float curl = Math.max(lie, lieTail);
@@ -162,7 +151,6 @@ public final class CatAnimator {
         model.addRot("tail_base", tail1X, tail1Y, 0.0F);
         model.addRot("tail_tip", tail2X, tail2Y, 0.0F);
 
-        // 6. Paws & legs (quadruped feline stride, crouching bend, sitting tuck, curled sleep fold, stretch)
         float rf, lf, rh, lh;
         float frontY = 0.0F;
         float hindY = 0.0F;
@@ -212,7 +200,6 @@ public final class CatAnimator {
         model.addRot("right_hind_leg", rh, 0.0F, 0.0F);
         model.addRot("left_hind_leg", lh, 0.0F, 0.0F);
 
-        // 7. Swinging golden village bell charm on tamed cat collar
         ModelPart bell = model.bone("bell");
         if (bell != null) {
             float jingle = AnimationMath.sin(walkPos * 0.9F * babyFreq) * walkSpeed * 0.34F

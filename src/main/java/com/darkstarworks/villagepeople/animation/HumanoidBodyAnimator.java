@@ -8,11 +8,7 @@ import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //?}
 
-/**
- * Clean-room procedural humanoid animator for Villagers (adult & baby),
- * Zombie Villagers (adult & baby), and Wandering Traders, plus all their modular
- * 3D profession gear, biome hoods, backpacks, and lantern attachments.
- */
+/** Animate villagers, zombie villagers, wandering traders and witches. */
 public final class HumanoidBodyAnimator {
     public static final VillagePeopleModel.Animator<VillagePeopleState> VILLAGER_STATE =
             (model, vp) -> animate(model, vp, Style.VILLAGER);
@@ -54,7 +50,7 @@ public final class HumanoidBodyAnimator {
         boolean seated = vp.passenger;
         boolean swimming = vp.inWater && !seated && !vp.sleeping;
 
-        // Baby Villager playful idle hop burst (periodic cheerful vertical skip when standing/walking slowly)
+        // Let baby villagers hop now and then.
         float babyHop = 0.0F;
         if (vp.baby && style == Style.VILLAGER && !vp.sleeping && !seated && !swimming && !vp.panicking && walkSpeed < 0.45F) {
             float hopCycle = AnimationMath.sin(age * 0.045F + phase);
@@ -64,7 +60,6 @@ public final class HumanoidBodyAnimator {
             }
         }
 
-        // 1. Root posture (seated drop, buoyant swim bob, walk stride bounce, baby playful hop)
         float rootY = 0.0F;
         float rootPitch = 0.0F;
         if (seated) {
@@ -79,7 +74,6 @@ public final class HumanoidBodyAnimator {
         model.addPos("root", 0.0F, rootY, 0.0F);
         model.addRot("root", rootPitch, 0.0F, 0.0F);
 
-        // 2. Torso breathing & forward walk lean
         float torsoLean;
         float torsoSway = 0.0F;
         float torsoBreathY;
@@ -105,7 +99,6 @@ public final class HumanoidBodyAnimator {
             model.addRot("body", torsoLean, 0.0F, torsoSway);
         }
 
-        // 3. Head look, sleep relaxation, sound/event reactions, unhappy headshake, curing shudder, panic jitter
         float headYaw;
         float headPitch;
         float headRoll = 0.0F;
@@ -166,13 +159,12 @@ public final class HumanoidBodyAnimator {
             if (vp.hurtProgress > 0.01F) {
                 headPitch -= vp.hurtProgress * 0.18F;
             }
-            // Playful Baby Villager curious head tilt on idle hop
             if (babyHop > 0.01F) {
                 float tiltSign = (vp.entitySeed & 2) == 0 ? 1.0F : -1.0F;
                 headRoll += tiltSign * 0.16F * babyHop;
                 headPitch -= 0.08F * babyHop;
             }
-            // Subtle profession-specific ambient idle quirks for calm standing adult villagers
+            // Give calm villagers a small habit that fits their job.
             if (!vp.baby && style == Style.VILLAGER && !seated && !swimming && !vp.panicking
                     && !vp.unhappy && walkSpeed < 0.15F && reactInt < 0.05F) {
                 float quirkGate = AnimationMath.sin(age * 0.028F + phase * 1.7F);
@@ -181,31 +173,25 @@ public final class HumanoidBodyAnimator {
                     String prof = vp.profession != null ? vp.profession : "none";
                     switch (prof) {
                         case "librarian" -> {
-                            // Thoughtful downward ledger reading glance + gentle horizontal scan
                             headPitch += 0.16F * q;
                             headYaw += AnimationMath.sin(age * 0.16F + phase) * 0.10F * q;
                         }
                         case "cleric" -> {
-                            // Calm arcane reflection nod
                             headPitch -= 0.10F * q;
                             headRoll += AnimationMath.sin(age * 0.10F + phase) * 0.06F * q;
                         }
                         case "armorer", "weaponsmith", "toolsmith" -> {
-                            // Craft inspection nod
                             headPitch += (0.10F + AnimationMath.sin(age * 0.32F + phase) * 0.06F) * q;
                         }
                         case "farmer" -> {
-                            // Relaxed field-surveying glance
                             headYaw += AnimationMath.sin(age * 0.09F + phase) * 0.18F * q;
                             headPitch -= 0.05F * q;
                         }
                         case "cartographer" -> {
-                            // Curious monocle peer tilt
                             headRoll += 0.14F * q;
                             headPitch += 0.08F * q;
                         }
                         case "nitwit" -> {
-                            // Carefree daydreaming sway
                             headRoll += AnimationMath.sin(age * 0.11F + phase) * 0.14F * q;
                             headPitch += AnimationMath.cos(age * 0.08F + phase) * 0.07F * q;
                         }
@@ -245,20 +231,16 @@ public final class HumanoidBodyAnimator {
             hat.zRot += AnimationMath.cos(walkPos * 0.6662F * babyFreq) * walkSpeed * 0.05F;
         }
 
-        // 4. Facial animation (blinking, closed sleeping eyes, eye tracking, clamped baby eyebrows)
         FaceAnimationHelper.BrowLimits browLimits = vp.baby
                 ? FaceAnimationHelper.BrowLimits.BABY
                 : FaceAnimationHelper.BrowLimits.ADULT;
         boolean stern = style == Style.ZOMBIE_VILLAGER || style == Style.WITCH || vp.unhappy;
         FaceAnimationHelper.animateFace(model, vp, age, browLimits, vp.trading, stern);
 
-        // 5. Arms
         animateArms(model, vp, style, age, walkPos, walkSpeed, babyFreq, breath, swimming, seated);
 
-        // 6. Legs
         animateLegs(model, vp, age, walkPos, walkSpeed, babyFreq, swimming, seated);
 
-        // 7. Secondary motion on modular 3D gear
         animateSecondaryGear(model, vp, age, walkPos, walkSpeed, babyFreq, breath, swimming);
     }
 

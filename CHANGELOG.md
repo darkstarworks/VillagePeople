@@ -1,34 +1,66 @@
 # Changelog
 
-All notable changes to **VillagePeople** are documented in this file.
+All notable changes to VillagePeople are documented in this file.
+The format follows [Common Changelog](https://common-changelog.org/) (with an Unreleased section) and [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.3.0] - 2026-12-30
+
+*One download for Fabric and NeoForge on every supported Minecraft version.*
+
+### Changed
+- Ship one jar for Fabric and NeoForge on Minecraft 1.21.1, 1.21.11, 26.1 and 26.4.1.
+- Keep a settings file the mod can't read as `villagepeople-client.json.broken` before making a new one.
+- Warn in the log when your settings can't be saved.
+
+### Added
+- Show villagers and wandering traders in their trading pose while you trade with them.
+
+### Fixed
+- Show the axe swing of attacking vindicators on Minecraft 1.21.11 and newer.
+- Keep the settings open after typing `/villagepeople config`.
+- Stop vex and allay wings from flickering when they change speed.
+- Let allays raise their arms smoothly when you hand them an item.
+- Let baby cats and cats with the royal voice react to their own sounds on Minecraft 26.1 and newer.
+- Let copper golems react when they pick up an item.
+- Turn the heads of mobs that ride other mobs the right way on Minecraft 1.21.1.
+- Stop the Fabric 1.21.1 jar from loading on newer versions it doesn't support.
 
 ## [0.2.0] - 2026-12-29
 
-### Added
-- **v2 Village & Raid Mobs:** Clean-room 3D models, shaded pixel-art textures, emissive layers, and procedural animations for **Witches**, **Pillagers**, **Vindicators**, **Evokers**, and **Snow Golems** (including carved glowing Jack-o'-Lantern, sheared carrot-nosed snowman face, and `ice_caves` frost variant).
-- **v3 Raid & Companion Mobs:** Clean-room 3D models, textures, emissive passes, and procedural animations for **Ravagers** (curved 2-segment horns, armored saddle/greaves, neck-lunging bite, roaring jaw, stun droop, `ice_caves` variant), **Vexes** (swept twin-tier feathered wings, steel-blue & crimson charging states), **Allays** (luminous wings/core, dancing sway, celebratory 360° spin, dual-arm item cradling), and **Illusioners** (midnight sorcerer hood, arrow quiver, bow aiming, spellcasting cuffs, mirror-clone support).
-- **v4 Village Roster (17 Total Mob Families):**
-  - **Copper Golems (`1.21.11+`):** Sculpted hammered-copper clockwork rig across all 4 oxidation stages (`unaffected`, `exposed`, `weathered`, `oxidized`) with oxidation-responsive walk speed, spinning lightning-rod antenna (carrying placed flowers/blocks), rotating back windup gear, chest-sorting poses, and glowing patina eyes.
-  - **Village Cats (Adult & Baby):** Sculpted feline rigs across all 11 vanilla breeds plus a frosted `ice_caves` Snow Lynx variant (with emissive ice-blue eyes), articulated ears & 2-segment tail, stalking crouch, proud sitting, curled sleeping, and modular 16-color dyeable 3D leather collars with untinted swinging golden village bells.
-  - **Regular Llamas (Adult & Baby):** Sculpted llama rigs with dynamic 16-color dyeable 3D woven wool carpets, oak-and-iron caravan storage chests, and spit-recoil + aggressive ear-pin animations.
-- **Biome Raid Patrols & Ambient Character Quirks:** Added cold `snow`, `ice_caves`, `desert`, and `swamp` biome outfits (+ matching emissive runes/vials) for Pillagers, Vindicators, Evokers, and Witches; added profession-specific villager idle quirks (Librarian, Cleric, Blacksmiths, Farmer, Cartographer, Nitwit), playful Baby Villager idle hops, Llama spit-recoil & ear-pin, Pillager crossbow firing recoil (`item.crossbow.shoot`), and dramatic Evoker/Illusioner spellcasting cloak surge.
-- **Client-Side Sound & Entity-Event Facial Reactions:** Added `ClientReactionTracker` and `ClientPacketListenerMixin` listening to vanilla villager/trader/cat/llama/copper-golem/raid sounds and synced entity events (`12` hearts, `13` angry clouds, `14` happy sparkles, `42` raid sweat) to drive happy half-lidded eye squints, curious asymmetric cocked eyebrows + head tilt, annoyed V-furrows, talking nose wiggles, focused workstation nods, and startled raid glances on any multiplayer server.
-- **3-Tab Pure-Vanilla Config GUI & Power Toggles:** Upgraded `VillagePeopleConfigScreen` to *Village & Allies* (10 toggles), *Raiders* (7 toggles), and *Visuals & Effects* (10 toggles, including independent toggles for *Sound Reactions*, *Ravager Emissives*, and *Spirit Glow*) with zero external library dependencies.
-- **Resource-Pack Author Guide:** Added [`docs/RESOURCE_PACKS.md`](docs/RESOURCE_PACKS.md) documenting all 57 model paths, required animation bone names, emissive & dynamic dye conventions, biome texture fallback chains, and live `F3+T` Blockbench hot-reloading.
-- **Optional Fabric Mod Menu Integration:** Added compile-only `ModMenuApi` entrypoint on Fabric so Mod Menu users get a direct **Mods → VillagePeople → Configure** button while keeping zero external runtime dependencies.
-- **Automated In-Game Visual Inspector (`:26.4.1-fabric:runClientInspect`):** Dev-only Fabric Client GameTest harness that launches live Minecraft 26.4.1 Vulkan and captures a 13-shot gallery covering all 14 mob families, live gameplay states, nighttime emissives, sound/event reactions, and all 3 config tabs.
-- **Release Automation:** Added tag-triggered GitHub Release workflow (`.github/workflows/release.yml`) building, testing, auditing, and attaching all 8 multi-version jars.
+*Adds twelve more mobs, and faces that react to what happens around them.*
 
-### Changed & Fixed
-- **Relaxed Villager, Baby Villager & Wandering Trader Eyes:** Reworked `face_villager` and `face_baby` from `2×2` stark-white sclera to natural `2×1` warm sockets with upper-lid creases, full-height shaded irises, grounded expressive eyebrows, and re-centered Librarian spectacles, Cartographer monocle, and Weaponsmith eyepatch.
-- **Iron Golem Poppy & Vulkan Crackiness Fixes:** Centered the offered poppy inside the Iron Golem's outstretched fist (`right_arm` local coords) and ordered crackiness (`collector.order(1)`) and emissives (`collector.order(2)`) deterministically on Vulkan.
-- **Raised Combat/Casting Arm Roll & Seated Minecart Legs:** Fixed inverted Z-roll on raised arms for casting Evokers/Illusioners, attacking Vindicators, and charging Vexes, and tucked seated minecart legs inside the cart walls.
-- **NeoForge 26.4+ Manifest:** Switched `neoforge.mods.toml` to `iconFile` on Minecraft `>=26.4` (keeping `logoFile` on `<=26.1` / `1.21.x`) for zero startup warnings.
-- **1.21.1 Legacy Layer Parity:** Synced vanilla `this.model.setupAnim(...)` before non-conflicting layers (`HumanoidArmorLayer`, `CustomHeadLayer`) on `1.21.1`.
+### Changed
+- Give villagers, baby villagers and wandering traders calmer, more natural eyes.
+- Split the settings into three tabs: Village & Allies, Raiders, and Visuals & Effects.
+
+### Added
+- Add new models for witches, pillagers, vindicators, evokers, illusioners, ravagers and vexes.
+- Add new models for snow golems, allays, cats and llamas, including kittens and baby llamas.
+- Add new models for copper golems in all four oxidation stages, on Minecraft 1.21.11 and newer.
+- Show cat collars and llama carpets in the dye color you picked.
+- Dress raiders and witches for the biome they are in, such as snow and ice caves.
+- Let mobs react with their face to sounds, hearts, angry clouds and raids, on any server.
+- Give villagers small habits that fit their job, and let baby villagers hop.
+- Add settings to turn off sound reactions, glowing ravager eyes, and the glow of vexes and allays.
+- Open the settings from Mod Menu on Fabric.
+
+### Fixed
+- Put the poppy in the iron golem's hand.
+- Show the cracks on damaged iron golems correctly on Minecraft 26.4.
+- Turn raised arms outward for evokers, illusioners, vindicators and vexes.
+- Keep the legs of mobs in a minecart inside the cart.
+- Move armor and worn heads along with the mob on Minecraft 1.21.1.
 
 ## [0.1.0] - 2026-12-27
 
+*First release.*
+
 ### Added
-- Initial 100% clean-room, zero-dependency, client-side multi-version scaffold across **8 Stonecutter targets** (`26.4.1`, `26.1`, `1.21.11`, `1.21.1` × Fabric & NeoForge).
-- **v1 Mobs:** Adult & Baby Villagers (all 13 3D profession gear sets, Nitwit slouch coat, 5-tier 3D rank badges, 8 biome outfits incl. `ice_caves`), Adult & Baby Zombie Villagers, Wandering Traders, Adult & Baby Trader Llamas, and Iron Golems.
-- Hot-reloadable JSON mob model loader (`F3+T`), Blockbench `.bbmodel` exporter (`tools/bbmodel_export.py`), software 3D preview renderer, pure-vanilla config GUI, `/villagepeople config|reload|status`, and non-conflicting vanilla/modded `RenderLayer` preservation.
+- Add new models and animations for villagers, zombie villagers, wandering traders, trader llamas and iron golems.
+- Show each villager's job with its own outfit, and their trading level with a badge.
+- Dress villagers for their biome, including ice caves.
+- Turn any mob on or off in the settings, or with `/villagepeople config`.
+- Load changed models and textures from resource packs with F3+T.
+- Support Fabric and NeoForge on Minecraft 1.21.1, 1.21.11, 26.1 and 26.4.1.

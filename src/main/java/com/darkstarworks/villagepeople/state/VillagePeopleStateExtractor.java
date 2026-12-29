@@ -16,7 +16,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 //? if >=1.21.11 {
-import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -69,23 +68,19 @@ import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 *///?}
 
-/**
- * Extracts live client game state from Minecraft entities into {@link VillagePeopleState}.
- */
+/** Collect the details of a mob before it is drawn. */
 public final class VillagePeopleStateExtractor {
     private VillagePeopleStateExtractor() {}
 
     //? if >=1.21.11 {
     public static void extract(LivingEntity entity, LivingEntityRenderState renderState, float partialTick) {
         VillagePeopleState vp = VillagePeopleStateHolder.of(renderState);
-        float attackAnim = 0.0F;
-        if (renderState instanceof ArmedEntityRenderState armed) {
-            //? if >=26.4 {
-            attackAnim = armed.swingAnimation;
-            //?} else {
-            /*attackAnim = armed.attackTime;
-            *///?}
-        }
+        // Ask the mob itself, as Minecraft fills in its own swing value too late for us.
+        //? if >=26.4 {
+        float attackAnim = entity.getSwingAnimation(partialTick);
+        //?} else {
+        /*float attackAnim = entity.getAttackAnim(partialTick);
+        *///?}
         extractCommon(
                 entity, vp, partialTick,
                 renderState.ageInTicks,
@@ -404,7 +399,8 @@ public final class VillagePeopleStateExtractor {
     private static void extractVillagerFields(LivingEntity entity, VillagePeopleState vp) {
         if (entity instanceof AbstractVillager abstractVillager) {
             vp.unhappy = abstractVillager.getUnhappyCounter() > 0;
-            vp.trading = abstractVillager.isTrading();
+            vp.trading = abstractVillager.isTrading()
+                    || ClientTradingTracker.isTradingWith(Minecraft.getInstance(), abstractVillager);
             vp.panicking = vp.hurtTime > 0 || (!vp.passenger && !vp.sleeping && vp.horizontalSpeed > 0.115F);
         }
         if (entity instanceof ZombieVillager zombieVillager) {

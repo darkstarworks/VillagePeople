@@ -8,10 +8,7 @@ import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.entity.state.LlamaRenderState;
 //?}
 
-/**
- * Clean-room procedural animator for adult and baby Trader Llamas and their
- * 3D trader saddlebags/pannier packs (including ice_caves biome gear).
- */
+/** Animate trader llamas, llamas and their bags. */
 public final class TraderLlamaAnimator {
     public static final VillagePeopleModel.Animator<VillagePeopleState> STATE = TraderLlamaAnimator::animate;
 
@@ -47,11 +44,10 @@ public final class TraderLlamaAnimator {
         float headYaw = vp.headYaw * AnimationMath.DEG_TO_RAD;
         float headPitch = vp.headPitch * AnimationMath.DEG_TO_RAD;
 
-        // Spit recoil & defensive ear-pin driven by llama spit/angry sound reactions or aggression
+        // Rear back and pin the ears when a llama spits or gets angry.
         boolean spitting = vp.reaction == VillagePeopleState.ReactionKind.ANNOYED && vp.reactionIntensity > 0.02F;
         float spitRecoil = 0.0F;
         if (spitting) {
-            // Sharp rear-back snap followed by forward spit thrust
             float wave = AnimationMath.sin(vp.reactionProgress * (float) Math.PI * 2.0F);
             spitRecoil = wave * 0.34F * vp.reactionIntensity;
         }

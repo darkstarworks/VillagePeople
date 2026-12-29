@@ -54,7 +54,7 @@ public final class VillagePeopleNeoForgeClient {
                 }))
                 .then(Commands.literal("config").executes(ctx -> {
                     Minecraft mc = Minecraft.getInstance();
-                    mc.execute(() -> VillagePeopleConfigScreen.open(mc));
+                    VillagePeopleConfigScreen.openAfterChat(mc);
                     return 1;
                 }))
         );
@@ -114,7 +114,7 @@ public final class VillagePeopleNeoForgeClient {
                 }))
                 .then(Commands.literal("config").executes(ctx -> {
                     Minecraft mc = Minecraft.getInstance();
-                    mc.execute(() -> VillagePeopleConfigScreen.open(mc));
+                    VillagePeopleConfigScreen.openAfterChat(mc);
                     return 1;
                 }))
         );

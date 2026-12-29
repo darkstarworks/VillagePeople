@@ -1,9 +1,6 @@
 package com.darkstarworks.villagepeople.animation;
 
-/**
- * Clean-room procedural math helpers for VillagePeople animations.
- * All waveforms and timing curves are written from first principles.
- */
+/** Shared maths for all animations. */
 public final class AnimationMath {
     public static final float DEG_TO_RAD = (float) (Math.PI / 180.0);
     public static final float TWO_PI = (float) (Math.PI * 2.0);
@@ -46,19 +43,15 @@ public final class AnimationMath {
         return (float) Math.cos(radians);
     }
 
-    /**
-     * Deterministic per-entity phase in [0, 2*PI) derived from the entity seed.
-     */
+    /** Give each mob its own timing, so they never move in sync. */
     public static float seedPhase(int seed) {
         return ((seed & 0xFFFF) / 65536.0F) * TWO_PI;
     }
 
-    /**
-     * Deterministic per-entity blinking curve returning 0.0 (fully open) to 1.0 (fully closed).
-     * Each mob gets an independent blink cadence (~4.5s to ~7.5s) with occasional quick double-blinks.
-     */
+    /** Return how far the eyes are closed, from 0 (open) to 1 (closed). */
     public static float blinkEnvelope(float ageInTicks, int seed) {
-        float period = 92.0F + ((seed & 0x3F) * 0.95F); // ~4.6s to ~7.6s at 20 TPS
+        // Blink every 4.6 to 7.6 seconds.
+        float period = 92.0F + ((seed & 0x3F) * 0.95F);
         float offset = ((seed >>> 6) & 0xFF) * 0.73F;
         float shifted = ageInTicks + offset;
         int cycleIndex = (int) Math.floor(shifted / period);
@@ -66,7 +59,7 @@ public final class AnimationMath {
 
         float primary = singleBlinkPulse(localTick, 2.2F, 1.0F, 3.0F);
 
-        // Deterministic occasional double-blink (~1 in 5 cycles)
+        // Blink twice now and then.
         int hash = (cycleIndex * 0x27D4EB2D) ^ seed;
         float secondary = 0.0F;
         if ((hash & 0x7) == 0) {
@@ -88,14 +81,11 @@ public final class AnimationMath {
         return 1.0F - smoothstep(closeTicks + holdTicks, closeTicks + holdTicks + openTicks, t);
     }
 
-    /**
-     * Smooth breathing wave in [-1, 1]; slower and deeper while sleeping.
-     */
+    /** Breathe slower while asleep. */
     public static float breathWave(float ageInTicks, int seed, boolean sleeping) {
         float freq = sleeping ? 0.055F : 0.095F;
         float phase = seedPhase(seed);
         float raw = sin(ageInTicks * freq + phase);
-        // Slightly asymmetric exhale hold feels more organic than a pure sine
         return raw + 0.14F * sin(2.0F * (ageInTicks * freq + phase));
     }
 }

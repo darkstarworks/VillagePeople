@@ -19,9 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
-/**
- * Runtime {@link Model} backed by a hot-reloadable {@link BakedMobModel}.
- */
+/** Draw one mob model and move its parts. */
 //? if >=1.21.11 {
 public final class VillagePeopleModel<S> extends Model<S> {
 //?} else {
@@ -33,11 +31,11 @@ public final class VillagePeopleModel<S> extends Model<S> {
     }
 
     public enum PassMode {
-        /** Renders non-emissive bones; emissive bones keep transforms but skip drawing. */
+        /** Draw only the parts that do not glow. */
         SOLID_ONLY,
-        /** Renders only emissive bones; non-emissive parent bones keep transforms for inheritance. */
+        /** Draw only the parts that glow. */
         EMISSIVE_ONLY,
-        /** Renders all bones regardless of emissive flag. */
+        /** Draw every part. */
         ALL_BONES
     }
 

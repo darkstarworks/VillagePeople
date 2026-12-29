@@ -1,9 +1,6 @@
 package com.terraformersmc.modmenu.api;
 
-/**
- * Compile-only binary-compatible API stub for optional Mod Menu integration on Fabric.
- * Excluded from all built release jars so VillagePeople maintains zero external mod dependencies.
- */
+/** Stand in for Mod Menu while building; never ends up in the jar. */
 public interface ModMenuApi {
     default ConfigScreenFactory<?> getModConfigScreenFactory() {
         return screen -> null;

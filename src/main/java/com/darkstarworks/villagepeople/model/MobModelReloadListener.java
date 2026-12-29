@@ -24,11 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Client resource reload listener that loads all {@code assets/villagepeople/models/mob/**.json}
- * definitions and indexes available {@code assets/villagepeople/textures/entity/**.png} files.
- * Automatically re-runs whenever the player reloads resources ({@code F3+T}) or toggles resource packs.
- */
+/** Load all mob models and textures again on F3+T or a resource pack change. */
 //? if fabric && <1.21.11 {
 /*public final class MobModelReloadListener
         extends SimplePreparableReloadListener<MobModelReloadListener.PreparedData>

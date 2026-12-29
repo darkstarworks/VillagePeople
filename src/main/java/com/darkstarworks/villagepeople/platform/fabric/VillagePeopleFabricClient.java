@@ -63,7 +63,7 @@ public final class VillagePeopleFabricClient implements ClientModInitializer {
                     }))
                     .then(ClientCommands.literal("config").executes(ctx -> {
                         Minecraft mc = ctx.getSource().getClient();
-                        mc.execute(() -> VillagePeopleConfigScreen.open(mc));
+                        VillagePeopleConfigScreen.openAfterChat(mc);
                         return 1;
                     }))
             );
@@ -87,7 +87,7 @@ public final class VillagePeopleFabricClient implements ClientModInitializer {
                     }))
                     .then(ClientCommandManager.literal("config").executes(ctx -> {
                         Minecraft mc = ctx.getSource().getClient();
-                        mc.execute(() -> VillagePeopleConfigScreen.open(mc));
+                        VillagePeopleConfigScreen.openAfterChat(mc);
                         return 1;
                     }))
             );

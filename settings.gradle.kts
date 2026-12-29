@@ -25,13 +25,13 @@ stonecutter {
             version("$mcVersion-$loader", mcVersion).buildscript = buildScript
         }
 
-        // Unobfuscated Minecraft 26.x targets (Java 25)
+        // Minecraft 26.x, on Java 25.
         target("26.4.1", "fabric", "build.fabric.gradle.kts")
         target("26.4.1", "neoforge", "build.neoforge.gradle.kts")
         target("26.1", "fabric", "build.fabric.gradle.kts")
         target("26.1", "neoforge", "build.neoforge.gradle.kts")
 
-        // Obfuscated Minecraft 1.21.x targets (Java 21, Mojang mappings + fabric-loom-remap)
+        // Minecraft 1.21.x, on Java 21.
         target("1.21.11", "fabric", "build.fabric-remap.gradle.kts")
         target("1.21.11", "neoforge", "build.neoforge.gradle.kts")
         target("1.21.1", "fabric", "build.fabric-remap.gradle.kts")

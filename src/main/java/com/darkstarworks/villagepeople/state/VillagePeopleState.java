@@ -1,9 +1,6 @@
 package com.darkstarworks.villagepeople.state;
 
-/**
- * Version-independent per-frame extracted client entity state driving all
- * clean-room VillagePeople procedural animators across Minecraft 1.21.1 through 26.4.1.
- */
+/** Hold everything the animations need to know about one mob. */
 public final class VillagePeopleState {
     public enum MobKind {
         NONE,
@@ -90,7 +87,6 @@ public final class VillagePeopleState {
     public MobKind mobKind = MobKind.NONE;
     public int entitySeed;
 
-    // Kinematics (shared across EntityRenderState and 1.21.1 legacy entity rendering)
     public float ageInTicks;
     public float walkAnimationPos;
     public float walkAnimationSpeed;
@@ -115,12 +111,10 @@ public final class VillagePeopleState {
     public float allaySpinningProgress;
     public float allayHoldingProgress;
 
-    // Copper Golem (1.21.11+)
     public CopperOxidation copperOxidation = CopperOxidation.UNAFFECTED;
     public CopperAction copperAction = CopperAction.IDLE;
     public boolean copperIdleSpinning;
 
-    // Village Cat (all versions)
     public String catVariant = "tabby";
     public String catCollarColor;
     public boolean catSitting;
@@ -130,7 +124,6 @@ public final class VillagePeopleState {
     public float catLieDownTailAmount;
     public float catRelaxAmount;
 
-    // Regular Llama (all versions)
     public boolean llamaHasChest;
     public String llamaCarpetColor;
 

@@ -112,12 +112,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 *///?}
 
-/**
- * Central client render dispatcher hooking into {@link LivingEntityRenderer}.
- * Submits pure vanilla {@link VillagePeopleModel} ({@code ModelPart}) trees via
- * {@code SubmitNodeCollector} (1.21.11+) or {@code MultiBufferSource} (1.21.1) for
- * full Sodium, Iris shader, and Minecraft 26.4 Vulkan compatibility.
- */
+/** Draw our models in place of the normal ones for every enabled mob. */
 public final class VillagePeopleRenderDispatcher {
     private VillagePeopleRenderDispatcher() {}
 
@@ -1047,7 +1042,7 @@ public final class VillagePeopleRenderDispatcher {
             return false;
         }
 
-        // Match vanilla AdultCatModel's 0.8x mesh scale anchored to ground level (y=1.501)
+        // Shrink cats to their normal size.
         poseStack.pushPose();
         poseStack.translate(0.0F, 1.501F, 0.0F);
         poseStack.scale(0.8F, 0.8F, 0.8F);
@@ -1123,7 +1118,7 @@ public final class VillagePeopleRenderDispatcher {
         if (rightArm != null) {
             rightArm.translateAndRotate(poseStack);
         }
-        // In our iron_golem rig, right_arm already pivots at x=-11px (-0.6875) with fist at (0, +26px, -3px)
+        // Put the poppy in the golem's fist.
         poseStack.translate(0.0F, 1.625F, -0.22F);
         poseStack.scale(0.5F, 0.5F, 0.5F);
         rotateXDegrees(poseStack, -90.0F);
@@ -1620,7 +1615,7 @@ public final class VillagePeopleRenderDispatcher {
             return false;
         }
 
-        // In 1.21.1 VillagerRenderer.scale applies 0.5F on babies; undo it around ground so our 1:1 baby rig matches true baby height
+        // Undo the shrinking of baby villagers, as our model already has the right size.
         boolean undoBabyHalfScale = vp.baby;
         if (undoBabyHalfScale) {
             poseStack.pushPose();
@@ -2360,7 +2355,7 @@ public final class VillagePeopleRenderDispatcher {
             return false;
         }
 
-        // CatRenderer.scale() on 1.21.1 already applies 0.8x to poseStack
+        // Skip the shrinking here, as Minecraft 1.21.1 already does it.
         renderSolidLegacy(baseModel, vp, poseStack, bufferSource, baseTex, packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor);
 
         if (iceLynx && cfg.enableEmissiveLayers && bodyVisible && !translucent) {
@@ -2710,13 +2705,7 @@ public final class VillagePeopleRenderDispatcher {
     }
     *///?}
 
-    /**
-     * Returns {@code true} for vanilla {@link RenderLayer} instances whose visuals are replaced
-     * by VillagePeople's custom 3D models, attachments, crackiness, and held-item rendering.
-     * Non-conflicting vanilla and third-party layers ({@code HumanoidArmorLayer},
-     * {@code CustomHeadLayer}, {@code WingsLayer}/{@code ElytraLayer}, and modded overlays)
-     * return {@code false} so they continue rendering normally.
-     */
+    /** Tell which normal layers our models replace; armor, heads and other mods' layers stay. */
     public static boolean isReplacedVanillaLayer(@Nullable RenderLayer<?, ?> layer) {
         return layer != null && isReplacedVanillaLayerClass(layer.getClass());
     }
@@ -2742,10 +2731,7 @@ public final class VillagePeopleRenderDispatcher {
         return replaced;
     }
 
-    /**
-     * Clean-room ARGB tint palette for all 16 Minecraft dye colors (used by Village Cat
-     * collars and Regular Llama woven wool carpets identically across 1.21.1 - 26.4.1).
-     */
+    /** Return the color for a dye, used by cat collars and llama carpets. */
     public static int dyeColorArgb(@Nullable String colorName) {
         if (colorName == null) {
             return 0xFFFFFFFF;

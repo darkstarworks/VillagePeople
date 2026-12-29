@@ -14,10 +14,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Thread-safe runtime registry of baked mob models and available texture identifiers,
- * atomically swapped on every client resource reload ({@code F3+T}).
- */
+/** Keep all loaded mob models and textures, replaced at once on reload. */
 public final class MobModelRegistry {
     private static volatile Snapshot current = new Snapshot(Map.of(), Set.of(), 0);
     private static final AtomicInteger GENERATION = new AtomicInteger(0);

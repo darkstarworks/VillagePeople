@@ -50,7 +50,7 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
 }
 
-// Compile-only Mod Menu API stub (never packaged into jars; zero runtime dependency)
+// Stand in for Mod Menu while building; never ends up in the jar.
 val modmenuStub = sourceSets.create("modmenuStub") {
     compileClasspath += configurations.getByName("runtimeClasspath")
 }

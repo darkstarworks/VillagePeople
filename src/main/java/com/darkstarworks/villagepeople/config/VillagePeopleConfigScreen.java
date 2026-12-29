@@ -14,10 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
-/**
- * Pure-vanilla, zero-dependency 3-tab client configuration screen for VillagePeople.
- * Accessible via NeoForge's Mods -> Config button or {@code /villagepeople config} on both loaders.
- */
+/** Show the settings in three tabs. */
 public final class VillagePeopleConfigScreen extends Screen {
     private static final int COL_WIDTH = 154;
     private static final int COL_GAP = 10;
@@ -47,7 +44,6 @@ public final class VillagePeopleConfigScreen extends Screen {
         int leftX = centerX - COL_WIDTH - (COL_GAP / 2);
         int rightX = centerX + (COL_GAP / 2);
 
-        // Pixel-centered title & live reload status subtitle (compatible across 1.21.1 - 26.4.1)
         int titleW = this.font.width(this.title);
         this.addRenderableWidget(new StringWidget((this.width - titleW) / 2, 8, titleW, 12, this.title, this.font));
 
@@ -59,7 +55,6 @@ public final class VillagePeopleConfigScreen extends Screen {
         int subW = this.font.width(subtitle);
         this.addRenderableWidget(new StringWidget((this.width - subW) / 2, 22, subW, 12, subtitle, this.font));
 
-        // 3-tab selector bar aligned cleanly to the 318px two-column grid (103 + 4 + 104 + 4 + 103)
         int tabY = 38;
         int tabGap = 4;
         int tabW1 = 103;
@@ -181,6 +176,15 @@ public final class VillagePeopleConfigScreen extends Screen {
         mc.gui.setScreen(new VillagePeopleConfigScreen(mc.gui.screen()));
         //?} else {
         /*mc.setScreen(new VillagePeopleConfigScreen(mc.screen));
+        *///?}
+    }
+
+    /** Open the settings after the chat has closed, or the chat closes them too. */
+    public static void openAfterChat(Minecraft mc) {
+        //? if >=1.21.11 {
+        mc.schedule(() -> open(mc));
+        //?} else {
+        /*mc.tell(() -> open(mc));
         *///?}
     }
 

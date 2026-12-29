@@ -5,12 +5,7 @@ import com.darkstarworks.villagepeople.model.VillagePeopleModel;
 import com.darkstarworks.villagepeople.state.VillagePeopleState;
 import net.minecraft.client.model.geom.ModelPart;
 
-/**
- * Clean-room facial animation helper driving blinking, closed sleeping eyes, socket-clamped
- * eye tracking, hurt wincing, sound/interaction reactions (happy squint, curious cocked brow,
- * annoyed furrow, talking cadence, focused work, raid-sweat startle), and strictly clamped
- * baby eyebrows across all articulated VillagePeople mobs.
- */
+/** Animate eyes, eyelids and eyebrows for every mob. */
 public final class FaceAnimationHelper {
     private FaceAnimationHelper() {}
 
@@ -31,7 +26,7 @@ public final class FaceAnimationHelper {
             boolean sternMood
     ) {
         if (!VillagePeople.config().enableFaceAnimations) {
-            // Keep eyes cleanly open at rest when procedural facial animation is toggled off
+            // Keep the eyes open when face animations are off.
             applyEyelid(model.bone("left_eyelid"), 0.0F);
             applyEyelid(model.bone("right_eyelid"), 0.0F);
             return;
@@ -44,7 +39,6 @@ public final class FaceAnimationHelper {
         float r = AnimationMath.clamp01(vp.reactionIntensity);
         float rp = AnimationMath.clamp01(vp.reactionProgress);
 
-        // 1. Eyelid closure: sleeping forces closed; hurt winces; sound/event reactions squint warmly/grumpily
         float closeAmount;
         if (vp.sleeping) {
             closeAmount = 1.0F;
@@ -66,7 +60,6 @@ public final class FaceAnimationHelper {
         applyEyelid(model.bone("left_eyelid"), closeAmount);
         applyEyelid(model.bone("right_eyelid"), closeAmount);
 
-        // Optional emissive eyes bone scales shut cleanly with eyelids
         ModelPart emissiveEyes = model.bone("emissive_eyes");
         if (emissiveEyes != null) {
             if (closeAmount > 0.78F) {
@@ -76,7 +69,7 @@ public final class FaceAnimationHelper {
             }
         }
 
-        // 2. Eye tracking (tightly clamped to eye socket bounds; compact 1px-tall eyes on villagers/traders)
+        // Keep the pupils inside the eyes.
         boolean compactEye = vp.mobKind == VillagePeopleState.MobKind.VILLAGER
                 || vp.mobKind == VillagePeopleState.MobKind.WANDERING_TRADER;
         float maxPupilX = compactEye
@@ -107,11 +100,12 @@ public final class FaceAnimationHelper {
         applyPupil(model.bone("left_pupil"), px, py, pupilsVisible);
         applyPupil(model.bone("right_pupil"), px, py, pupilsVisible);
 
-        // 3. Independent Left/Right Eyebrows (supporting symmetric moods + curious asymmetric cocked brow!)
         float leftDy = 0.0F;
         float rightDy = 0.0F;
-        float leftTilt = 0.0F;  // negative = outer down / inner down (furrow), positive = raised arch
-        float rightTilt = 0.0F; // positive = stern furrow on right_brow
+        // Frown with a negative tilt, raise with a positive one.
+        float leftTilt = 0.0F;
+        // Frown with a positive tilt, raise with a negative one.
+        float rightTilt = 0.0F;
 
         if (vp.sleeping) {
             leftDy = 0.10F;
@@ -142,7 +136,6 @@ public final class FaceAnimationHelper {
                     rightTilt = furrow;
                 }
                 case CURIOUS -> {
-                    // Classic inquisitive villager "hrmm?" — one eyebrow cocked high, the other thoughtful
                     boolean flipSide = (vp.entitySeed & 1) != 0;
                     float highDy = -0.44F * r;
                     float lowDy = 0.14F * r;
@@ -195,13 +188,11 @@ public final class FaceAnimationHelper {
             leftTilt = -0.22F;
             rightTilt = 0.22F;
         } else if (gentleMood || vp.trading) {
-            // Attentive friendly trading look with subtle inquisitive asymmetry
             leftDy = -0.18F;
             rightDy = -0.28F;
             leftTilt = 0.08F;
             rightTilt = -0.12F;
         } else {
-            // Relaxed resting personality nuance per entity seed + gentle glance-coupled lift
             float seedBias = (((vp.entitySeed >>> 8) & 0xF) / 15.0F - 0.5F);
             float glance = AnimationMath.clamp(vp.eyeTargetY * 0.14F, -0.14F, 0.10F);
             leftDy = glance + seedBias * 0.12F;
@@ -211,7 +202,6 @@ public final class FaceAnimationHelper {
             rightTilt = restingTilt;
         }
 
-        // Asymmetric personality micro-offset for zombie villagers
         float zombieTilt = vp.mobKind == VillagePeopleState.MobKind.ZOMBIE_VILLAGER ? 0.09F : 0.0F;
 
         ModelPart leftBrow = model.bone("left_eyebrow");
@@ -235,7 +225,7 @@ public final class FaceAnimationHelper {
             return;
         }
         eyelid.visible = true;
-        // Eyelids pivot at the top edge of the eye socket and stretch downward to cover the eye cleanly
+        // Stretch the eyelid down from the top of the eye.
         eyelid.yScale = AnimationMath.clamp(closeAmount, 0.08F, 1.0F);
     }
 

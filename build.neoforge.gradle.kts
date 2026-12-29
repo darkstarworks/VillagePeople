@@ -64,9 +64,24 @@ neoForge {
     }
 }
 
+if (javaVersion > 21) {
+    configurations.configureEach {
+        if (isCanBeResolved) {
+            attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, javaVersion)
+        }
+    }
+}
+
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
-    options.release.set(javaVersion)
+    if (javaVersion > 21) {
+        // Build for Java 21, so the jar also loads on Minecraft 1.21.
+        sourceCompatibility = "21"
+        targetCompatibility = "21"
+        options.compilerArgs.add("-Xlint:-options")
+    } else {
+        options.release.set(javaVersion)
+    }
 }
 
 tasks.named<ProcessResources>("processResources") {

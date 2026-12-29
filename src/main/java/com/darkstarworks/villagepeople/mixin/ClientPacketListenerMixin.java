@@ -1,9 +1,11 @@
 package com.darkstarworks.villagepeople.mixin;
 
 import com.darkstarworks.villagepeople.state.ClientReactionTracker;
+import com.darkstarworks.villagepeople.state.ClientTradingTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
+import net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.sounds.SoundEvent;
@@ -14,11 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Listens client-side to vanilla entity events (hearts, angry clouds, happy sparkles, raid sweat)
- * and mob sound packets (yes/no/trade/ambient/work/celebrate/hurt) so villagers and village mobs
- * drive matching expressive eye, brow, head, and nose reactions on any multiplayer server.
- */
+/** Pass mob sounds, hearts and angry clouds on, so mobs react on any server. */
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
     @Shadow
@@ -44,6 +42,15 @@ public abstract class ClientPacketListenerMixin {
         if (this.level != null && packet.getSound() != null) {
             String path = villagePeople$soundPath(packet.getSound().value());
             ClientReactionTracker.onEntitySound(this.level, packet.getId(), path);
+        }
+    }
+
+    @Inject(method = "handleMerchantOffers", at = @At("TAIL"))
+    private void villagePeople$onMerchantOffers(ClientboundMerchantOffersPacket packet, CallbackInfo ci) {
+        if (this.level != null) {
+            ClientTradingTracker.onMerchantOffers(
+                    this.level, packet.getContainerId(), packet.showProgress(), packet.getVillagerLevel()
+            );
         }
     }
 

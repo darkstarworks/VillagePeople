@@ -16,12 +16,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-/**
- * Pure client-side reaction tracker mapping emitted mob sound events (villager yes/no/trade/
- * ambient/work/celebrate/hurt, wandering trader, and raid mobs) and synced vanilla entity
- * events (hearts, angry clouds, happy sparkles, raid sweat) to smooth timed facial and
- * head/nose expression envelopes. Works on any vanilla or modded multiplayer server.
- */
+/** Turn mob sounds and particles into short facial reactions. */
 public final class ClientReactionTracker {
     private static final double SOUND_MATCH_RADIUS = 2.6;
     private static final int PRUNE_THRESHOLD = 64;
@@ -37,11 +32,7 @@ public final class ClientReactionTracker {
 
     private ClientReactionTracker() {}
 
-    /**
-     * Maps a vanilla Minecraft sound event path (e.g. {@code entity.villager.yes},
-     * {@code entity.villager.work_librarian}, {@code entity.wandering_trader.trade})
-     * to a facial expression reaction kind.
-     */
+    /** Pick the reaction for a sound. */
     public static VillagePeopleState.ReactionKind classifySoundPath(@Nullable String soundPath) {
         if (soundPath == null || soundPath.isEmpty()) {
             return VillagePeopleState.ReactionKind.NONE;
@@ -71,8 +62,8 @@ public final class ClientReactionTracker {
                 default -> VillagePeopleState.ReactionKind.NONE;
             };
         }
-        if (soundPath.startsWith("entity.cat.")) {
-            String suffix = soundPath.substring("entity.cat.".length());
+        if (isCatSound(soundPath)) {
+            String suffix = soundPath.substring(soundPath.lastIndexOf('.') + 1);
             return switch (suffix) {
                 case "purr", "purreow", "eat" -> VillagePeopleState.ReactionKind.HAPPY;
                 case "hiss" -> VillagePeopleState.ReactionKind.ANNOYED;
@@ -99,7 +90,7 @@ public final class ClientReactionTracker {
             if (soundPath.endsWith(".hurt")) {
                 return VillagePeopleState.ReactionKind.STARTLED;
             }
-            if (soundPath.endsWith(".item_get") || soundPath.endsWith(".item_drop")) {
+            if (soundPath.endsWith(".no_item_get") || soundPath.endsWith(".item_drop")) {
                 return VillagePeopleState.ReactionKind.WORKING;
             }
         }
@@ -124,15 +115,14 @@ public final class ClientReactionTracker {
         return VillagePeopleState.ReactionKind.NONE;
     }
 
-    /**
-     * Maps synced vanilla villager entity event IDs (from {@code ClientboundEntityEventPacket}):
-     * <ul>
-     *   <li>12 = Hearts (breeding) -&gt; HAPPY</li>
-     *   <li>13 = Angry storm clouds -&gt; ANNOYED</li>
-     *   <li>14 = Happy green sparkles (trade/level-up/gossip) -&gt; HAPPY</li>
-     *   <li>42 = Sweat splash during active raid -&gt; STARTLED</li>
-     * </ul>
-     */
+    /** Include the royal and baby cat sounds of Minecraft 26.1 and newer. */
+    private static boolean isCatSound(String soundPath) {
+        return soundPath.startsWith("entity.cat.")
+                || soundPath.startsWith("entity.cat_")
+                || soundPath.startsWith("entity.baby_cat.");
+    }
+
+    /** React to hearts (12), angry clouds (13), green sparkles (14) and raid sweat (42). */
     public static VillagePeopleState.ReactionKind classifyEntityEvent(byte eventId) {
         return switch (eventId) {
             case 12, 14 -> VillagePeopleState.ReactionKind.HAPPY;
@@ -166,9 +156,7 @@ public final class ClientReactionTracker {
         };
     }
 
-    /**
-     * Smooth attack-hold-release envelope in [0, 1] for progress in [0, 1].
-     */
+    /** Fade a reaction in and out. */
     public static float envelope(float progress) {
         if (progress <= 0.0F || progress >= 1.0F) {
             return 0.0F;
@@ -303,7 +291,7 @@ public final class ClientReactionTracker {
         if (soundPath.startsWith("entity.allay.")) {
             return mobKind == VillagePeopleState.MobKind.ALLAY;
         }
-        if (soundPath.startsWith("entity.cat.")) {
+        if (isCatSound(soundPath)) {
             return mobKind == VillagePeopleState.MobKind.CAT;
         }
         if (soundPath.startsWith("entity.llama.")) {

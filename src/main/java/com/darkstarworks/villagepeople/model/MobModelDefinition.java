@@ -8,10 +8,7 @@ import com.google.gson.JsonParseException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Immutable data-driven representation of a VillagePeople mob model loaded from
- * {@code assets/villagepeople/models/mob/*.json}.
- */
+/** Hold one mob model as read from its JSON file. */
 public record MobModelDefinition(
         int formatVersion,
         String name,

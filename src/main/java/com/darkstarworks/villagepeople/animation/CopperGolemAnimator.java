@@ -8,12 +8,7 @@ import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.entity.state.CopperGolemRenderState;
 //?}
 
-/**
- * Clean-room procedural clockwork animator for Copper Golems (Minecraft 1.21.11+):
- * oxidation-responsive mechanical stride pacing, spinning lightning-rod antenna,
- * rotating back windup gear, chest/button interaction poses, dual-arm item cradling,
- * seated boat/minecart folding, swimming paddle, and blinking patina eyes.
- */
+/** Animate copper golems, slower the more they oxidize. */
 public final class CopperGolemAnimator {
     public static final VillagePeopleModel.Animator<VillagePeopleState> STATE = CopperGolemAnimator::animate;
 
@@ -43,7 +38,6 @@ public final class CopperGolemAnimator {
         boolean interacting = action != VillagePeopleState.CopperAction.IDLE;
         boolean carrying = vp.holdingItem;
 
-        // 1. Root mechanical stomp bounce / seated drop / buoyant swim bob
         float rootY = 0.0F;
         if (seated) {
             rootY += vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? 1.5F : 1.0F;
@@ -55,7 +49,6 @@ public final class CopperGolemAnimator {
         }
         model.addPos("root", 0.0F, rootY, 0.0F);
 
-        // 2. Chassis clockwork hum, waddle roll, and chest-interaction forward lean
         float hum = AnimationMath.sin(age * 0.14F * pace + phase) * 0.02F;
         float bodyLean;
         float bodyRoll = 0.0F;
@@ -73,7 +66,6 @@ public final class CopperGolemAnimator {
         }
         model.addRot("body", bodyLean, 0.0F, bodyRoll);
 
-        // 3. Head look + mechanical curiosity tilt + hurt recoil
         float headYaw = vp.headYaw * AnimationMath.DEG_TO_RAD;
         float headPitch = (vp.headPitch * AnimationMath.DEG_TO_RAD) - bodyLean * 0.6F + hum * 0.5F;
         float headRoll = 0.0F;
@@ -92,7 +84,6 @@ public final class CopperGolemAnimator {
         model.addRot("head", headPitch, headYaw, headRoll);
         model.addRot("nose", hum * 0.6F, 0.0F, 0.0F);
 
-        // 4. Spinning lightning-rod antenna (bursts during idle spin, chest sorting, or excitement)
         ModelPart antenna = model.bone("antenna");
         if (antenna != null) {
             float spinRate = 0.06F * pace;
@@ -103,26 +94,23 @@ public final class CopperGolemAnimator {
             } else if (vp.reaction != VillagePeopleState.ReactionKind.NONE && vp.reactionIntensity > 0.05F) {
                 spinRate = 0.42F * pace;
             }
-            // Periodic short whirring idle bursts even when CopperGolemState is IDLE
+            // Spin the antenna in short bursts, also when idle.
             float burstCycle = AnimationMath.sin(age * 0.035F + phase);
             float burst = burstCycle > 0.84F ? (burstCycle - 0.84F) * 4.5F * pace : 0.0F;
             antenna.yRot += (age * spinRate) + AnimationMath.sin(age * 0.35F + phase) * burst;
             antenna.zRot += AnimationMath.sin(walkPos * 0.85F) * walkSpeed * 0.08F;
         }
 
-        // 5. Rotating clockwork windup gear on the back chassis
         ModelPart gearBack = model.bone("gear_back");
         if (gearBack != null) {
             float gearAngle = (age * 0.08F + walkPos * 0.45F) * pace;
             gearBack.zRot += gearAngle;
         }
 
-        // 6. Mechanical blinking eyelids & eye tracking
         FaceAnimationHelper.animateFace(
                 model, vp, age, FaceAnimationHelper.BrowLimits.GOLEM, carrying, vp.hurtProgress > 0.1F
         );
 
-        // 7. Articulated riveted copper arms (chest reach / button press / item cradle / clockwork swing)
         float rArmX, lArmX;
         float rArmZ = 0.06F;
         float lArmZ = -0.06F;
@@ -164,7 +152,6 @@ public final class CopperGolemAnimator {
         model.addRot("right_arm", rArmX, 0.0F, rArmZ);
         model.addRot("left_arm", lArmX, 0.0F, lArmZ);
 
-        // 8. Stomping copper boots
         ModelPart rightLeg = model.bone("right_leg");
         ModelPart leftLeg = model.bone("left_leg");
         float rLegX, lLegX;

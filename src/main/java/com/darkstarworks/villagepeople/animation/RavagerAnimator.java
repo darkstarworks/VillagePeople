@@ -8,11 +8,7 @@ import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.entity.state.RavagerRenderState;
 //?}
 
-/**
- * Clean-room procedural animator for Ravagers:
- * heavy quadruped stomp cadence, neck-lunging chomp attack, wide-jaw roar recoil,
- * shield-stunned head droop and dizzy sway, tail whip, and glowing expressive eyes.
- */
+/** Animate ravagers, including bites, roars and being stunned. */
 public final class RavagerAnimator {
     public static final VillagePeopleModel.Animator<VillagePeopleState> STATE = RavagerAnimator::animate;
 
@@ -36,7 +32,6 @@ public final class RavagerAnimator {
         boolean stunned = vp.ravagerStunnedTick > 0.0F;
         boolean roaring = vp.ravagerRoarTick > 0.0F;
 
-        // 1. Heavy torso stomp bounce, breathing heave, and lateral weight shift
         float bodyBounce;
         float bodyPitch;
         float bodyRoll = 0.0F;
@@ -52,13 +47,12 @@ public final class RavagerAnimator {
             bodyRoll = AnimationMath.sin(walkPos * 0.55F) * walkSpeed * 0.055F;
         }
 
-        // Compute attack lunge, roar intensity, and stun sway envelopes
         float attackLunge = 0.0F;
         float attackSnap = 0.0F;
         if (attacking) {
             float progress = 1.0F - AnimationMath.clamp01(vp.ravagerAttackTick / 10.0F);
             attackLunge = AnimationMath.sin(progress * (float) Math.PI);
-            // Jaw opens wide early in the lunge, then snaps shut on impact
+            // Open the jaw early in the bite and snap it shut on the hit.
             attackSnap = progress < 0.65F
                     ? AnimationMath.sin((progress / 0.65F) * (float) Math.PI)
                     : 0.0F;
@@ -75,7 +69,6 @@ public final class RavagerAnimator {
         model.addPos("body", 0.0F, bodyBounce, 0.0F);
         model.addRot("body", bodyPitch, 0.0F, bodyRoll);
 
-        // 2. Neck & head kinematics (lunge forward on bite, rear back on roar, droop & sway when stunned)
         float headYaw = vp.headYaw * AnimationMath.DEG_TO_RAD;
         float headPitch = vp.headPitch * AnimationMath.DEG_TO_RAD;
 
@@ -125,10 +118,8 @@ public final class RavagerAnimator {
             mouth.xRot += AnimationMath.clamp(mouthOpen, 0.0F, 0.88F);
         }
 
-        // 3. Stern expressive face (blinking + hurt/stun wince + emissive eyes)
         FaceAnimationHelper.animateFace(model, vp, age, FaceAnimationHelper.BrowLimits.GOLEM, false, true);
 
-        // 4. Quadruped armored legs
         float rf, lf, rh, lh;
         if (seated) {
             rf = -0.85F;
@@ -153,7 +144,6 @@ public final class RavagerAnimator {
         model.addRot("right_hind_leg", rh, 0.0F, 0.0F);
         model.addRot("left_hind_leg", lh, 0.0F, 0.0F);
 
-        // 5. Tail twitch
         ModelPart tail = model.bone("tail");
         if (tail != null) {
             float tailSpeed = (attacking || roaring) ? 0.55F : 0.22F;

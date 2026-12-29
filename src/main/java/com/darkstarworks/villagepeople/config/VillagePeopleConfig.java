@@ -3,6 +3,7 @@ package com.darkstarworks.villagepeople.config;
 import com.darkstarworks.villagepeople.VillagePeople;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
@@ -11,6 +12,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public final class VillagePeopleConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -65,14 +67,32 @@ public final class VillagePeopleConfig {
                 if (parsed != null) {
                     return parsed;
                 }
-            } catch (Exception e) {
+            } catch (JsonParseException e) {
                 VillagePeople.LOGGER.warn("Failed to parse {}, using defaults: {}", path, e.getMessage());
+                if (!keepBrokenCopy(path)) {
+                    return new VillagePeopleConfig();
+                }
+            } catch (IOException e) {
+                VillagePeople.LOGGER.warn("Failed to read {}, using defaults: {}", path, e.getMessage());
+                return new VillagePeopleConfig();
             }
         }
 
         VillagePeopleConfig defaults = new VillagePeopleConfig();
         defaults.saveQuietly(path);
         return defaults;
+    }
+
+    private static boolean keepBrokenCopy(Path path) {
+        Path backup = path.resolveSibling(path.getFileName() + ".broken");
+        try {
+            Files.copy(path, backup, StandardCopyOption.REPLACE_EXISTING);
+            VillagePeople.LOGGER.warn("Kept your unreadable settings file as {}", backup);
+            return true;
+        } catch (IOException e) {
+            VillagePeople.LOGGER.warn("Could not back up {}, leaving it untouched: {}", path, e.getMessage());
+            return false;
+        }
     }
 
     public void resetDefaults() {
@@ -121,7 +141,7 @@ public final class VillagePeopleConfig {
                 GSON.toJson(this, writer);
             }
         } catch (IOException e) {
-            VillagePeople.LOGGER.debug("Could not write default config to {}: {}", path, e.getMessage());
+            VillagePeople.LOGGER.warn("Could not save settings to {}: {}", path, e.getMessage());
         }
     }
 }

@@ -8,12 +8,7 @@ import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //?}
 
-/**
- * Clean-room procedural animator for Illagers (Pillager, Vindicator, Evoker, Illusioner):
- * seamless switching between crossed calm arms and open dual combat/spellcasting arms,
- * crossbow & bow aiming/charging, axe chopping, arcane channeling tremor, cloak/quiver physics,
- * seated boat/minecart folding, swimming kicks, and stern expressive faces.
- */
+/** Animate pillagers, vindicators, evokers and illusioners. */
 public final class IllagerAnimator {
     public static final VillagePeopleModel.Animator<VillagePeopleState> STATE = IllagerAnimator::animate;
 
@@ -38,7 +33,6 @@ public final class IllagerAnimator {
                 : VillagePeopleState.IllagerArmPose.CROSSED;
         boolean casting = vp.castingSpell || pose == VillagePeopleState.IllagerArmPose.SPELLCASTING;
 
-        // 1. Root bounce / seat drop / buoyant swim bob
         float rootY = 0.0F;
         float rootPitch = 0.0F;
         if (seated) {
@@ -52,7 +46,7 @@ public final class IllagerAnimator {
         model.addPos("root", 0.0F, rootY, 0.0F);
         model.addRot("root", rootPitch, 0.0F, 0.0F);
 
-        // Pillager crossbow firing recoil envelope (driven by item.crossbow.shoot sound reaction)
+        // Kick the crossbow back after a shot.
         float crossbowRecoil = 0.0F;
         if (vp.mobKind == VillagePeopleState.MobKind.PILLAGER
                 && vp.reaction == VillagePeopleState.ReactionKind.WORKING
@@ -61,7 +55,6 @@ public final class IllagerAnimator {
             crossbowRecoil = AnimationMath.sin((vp.reactionProgress / 0.45F) * (float) Math.PI) * vp.reactionIntensity;
         }
 
-        // 2. Torso combat lean, breathing, crossbow kickback, and casting arch
         float torsoLean;
         float torsoSway = 0.0F;
         if (seated) {
@@ -76,7 +69,6 @@ public final class IllagerAnimator {
         model.addPos("upper_body", 0.0F, breath * 0.12F, crossbowRecoil * 0.35F);
         model.addRot("upper_body", torsoLean, 0.0F, torsoSway);
 
-        // 3. Head look + casting concentration tilt + crossbow kick + hurt recoil
         float headYaw = vp.headYaw * AnimationMath.DEG_TO_RAD;
         float headPitch = (vp.headPitch * AnimationMath.DEG_TO_RAD) - torsoLean * 0.72F + breath * 0.02F - crossbowRecoil * 0.12F;
         float headRoll = 0.0F;
@@ -90,10 +82,8 @@ public final class IllagerAnimator {
         model.addRot("head", headPitch, headYaw, headRoll);
         model.addRot("nose", breath * 0.015F, 0.0F, 0.0F);
 
-        // 4. Stern expressive face (blinking, eye tracking, deep battle furrow)
         FaceAnimationHelper.animateFace(model, vp, age, FaceAnimationHelper.BrowLimits.ADULT, false, true);
 
-        // 5. Dual-mode arms (crossed at rest vs open dual arms in combat/casting/celebration)
         boolean useCrossed = pose == VillagePeopleState.IllagerArmPose.CROSSED && !casting && !swimming;
         ModelPart crossed = model.bone("arms");
         ModelPart rightArm = model.bone("right_arm");
@@ -117,7 +107,7 @@ public final class IllagerAnimator {
             animateOpenArms(rightArm, leftArm, vp, pose, casting, swimming, age, walkPos, walkSpeed, breath, headYaw, headPitch, crossbowRecoil);
         }
 
-        // Evoker arcane cuff runes flare during spellcasting, stay tucked when calm
+        // Show the glowing cuffs only while casting a spell.
         ModelPart cuffR = model.bone("emissive_cuff_r");
         ModelPart cuffL = model.bone("emissive_cuff_l");
         if (cuffR != null) {
@@ -139,10 +129,8 @@ public final class IllagerAnimator {
             }
         }
 
-        // 6. Legs (seated boat/minecart, swimming flutter-kick, combat stride)
         animateLegs(model, vp, age, walkPos, walkSpeed, phase, swimming, seated);
 
-        // 7. Secondary gear physics (cloak billow/spellcasting surge, bolt quiver, hip satchel)
         ModelPart cloak = model.bone("cloak");
         if (cloak != null) {
             float flutter = AnimationMath.sin(age * 0.18F + phase) * 0.04F;
@@ -178,7 +166,7 @@ public final class IllagerAnimator {
             float tremble = AnimationMath.cos(age * 0.6662F) * 0.22F;
             rightArm.xRot += -2.38F + tremble;
             leftArm.xRot += -2.38F - tremble;
-            // Raised arms are inverted along Y (xRot < -PI/2), so negative Z opens right_arm outward
+            // Turn raised arms outward with a negative angle, as they point up.
             rightArm.zRot += -0.46F - AnimationMath.sin(age * 0.45F) * 0.08F;
             leftArm.zRot += 0.46F + AnimationMath.sin(age * 0.45F) * 0.08F;
             return;

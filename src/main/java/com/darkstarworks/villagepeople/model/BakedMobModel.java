@@ -13,10 +13,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Compiles a {@link MobModelDefinition} into vanilla {@link LayerDefinition} and {@link ModelPart}
- * hierarchies, keeping full compatibility with Sodium, Iris shaders, and 26.4 Vulkan.
- */
+/** Turn a model file into normal Minecraft model parts, so shaders keep working. */
 public final class BakedMobModel {
     private final String key;
     private final MobModelDefinition definition;
@@ -102,9 +99,7 @@ public final class BakedMobModel {
         return emissiveBoneNames;
     }
 
-    /**
-     * Bakes a fresh {@link ModelPart} instance along with a flat name lookup table and initial pose map.
-     */
+    /** Make a new copy of the model with all parts in their starting pose. */
     public BakedInstance instantiate() {
         ModelPart root = layerDefinition.bakeRoot();
         Map<String, ModelPart> bones = new HashMap<>();

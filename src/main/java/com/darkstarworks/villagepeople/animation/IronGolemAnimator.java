@@ -8,11 +8,7 @@ import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 //?}
 
-/**
- * Clean-room procedural animator for Iron Golems:
- * heavy mechanical stride & stomp lean, stone breathing, overhead slam attack,
- * gentle flower-offering pose, expressive face + optional emissive eyes.
- */
+/** Animate iron golems, including attacks and offering a poppy. */
 public final class IronGolemAnimator {
     public static final VillagePeopleModel.Animator<VillagePeopleState> STATE = IronGolemAnimator::animate;
 

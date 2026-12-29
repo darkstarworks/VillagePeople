@@ -9,12 +9,7 @@ import net.minecraft.client.renderer.entity.state.AllayRenderState;
 import net.minecraft.client.renderer.entity.state.VexRenderState;
 //?}
 
-/**
- * Clean-room procedural animator for winged flying spirit mobs (Vex & Allay):
- * buoyant hover bobbing, speed-scaled flight tilt, rapid twin-tier wing-beat flutter,
- * Vex charging lunge with raised weapon arm, Allay dancing sway, celebratory 360-degree spin,
- * dual-arm item cradling, and compact clamped facial expressions.
- */
+/** Animate vexes and allays. */
 public final class SpiritAnimator {
     public static final VillagePeopleModel.Animator<VillagePeopleState> VEX_STATE =
             (model, vp) -> animate(model, vp, false);
@@ -39,17 +34,12 @@ public final class SpiritAnimator {
         boolean dancing = isAllay && vp.allayDancing;
         boolean spinning = isAllay && vp.allaySpinning;
         float holdProgress = isAllay ? AnimationMath.clamp01(vp.allayHoldingProgress) : 0.0F;
-        if (isAllay && vp.holdingItem && holdProgress < 0.01F) {
-            holdProgress = 1.0F;
-        }
 
-        // 1. Buoyant hover bobbing on root
         float hoverFreq = charging ? 0.34F : (dancing ? 0.36F : 0.18F);
         float hoverAmp = charging ? 0.45F : (dancing ? 0.95F : 0.72F);
         float hoverY = AnimationMath.sin(age * hoverFreq + phase) * hoverAmp;
         model.addPos("root", 0.0F, hoverY, 0.0F);
 
-        // 2. Body flight tilt, dancing sway, and Allay celebratory 360-degree spin
         float bodyPitch = 0.12F + walkSpeed * 0.38F;
         float bodyYaw = 0.0F;
         float bodyRoll = AnimationMath.sin(age * 0.16F + phase) * 0.04F;
@@ -68,14 +58,12 @@ public final class SpiritAnimator {
 
         model.addRot("body", bodyPitch, bodyYaw, bodyRoll);
 
-        // Trailing wispy spirit tail lags slightly behind flight & hover motion
         ModelPart tail = model.bone("spirit_tail_r1");
         if (tail != null) {
             tail.xRot += walkSpeed * 0.28F + (charging ? 0.22F : 0.0F)
                     + AnimationMath.sin(age * 0.24F + phase) * 0.10F;
         }
 
-        // 3. Head look + playful dance tilt + hurt recoil
         float headYaw = vp.headYaw * AnimationMath.DEG_TO_RAD;
         float headPitch = (vp.headPitch * AnimationMath.DEG_TO_RAD) - bodyPitch * 0.68F;
         float headRoll = 0.0F;
@@ -92,10 +80,9 @@ public final class SpiritAnimator {
             hairWisp.xRot += walkSpeed * 0.24F + AnimationMath.sin(age * 0.28F + phase) * 0.09F;
         }
 
-        // 4. Compact expressive face (BABY limits keep brows cleanly inside the 5.6px spirit head)
+        // Use the small eyebrow range, so eyebrows stay on the head.
         FaceAnimationHelper.animateFace(model, vp, age, FaceAnimationHelper.BrowLimits.BABY, isAllay, !isAllay);
 
-        // 5. Arms (Vex combat charge lunge vs Allay dual-arm item cradle & dance wave)
         ModelPart rightArm = model.bone("right_arm");
         ModelPart leftArm = model.bone("left_arm");
         float rArmX;
@@ -123,7 +110,7 @@ public final class SpiritAnimator {
             }
         } else if (charging) {
             float lungeSweep = AnimationMath.sin(vp.attackAnim * (float) Math.PI) * 0.95F;
-            // Raised charging arms are inverted along Y (xRot < -PI/2), so negative Z angles right_arm outward
+            // Turn raised arms outward with a negative angle, as they point up.
             if (vp.mainArmRight) {
                 rArmX = -2.35F + lungeSweep;
                 lArmX = -1.75F;
@@ -154,8 +141,8 @@ public final class SpiritAnimator {
             leftArm.zRot += lArmZ;
         }
 
-        // 6. Rapid twin-tier wing-beat flutter (faster when charging or darting)
-        float wingFreq = charging ? 1.55F : (isAllay ? 1.05F + walkSpeed * 0.45F : 1.15F + walkSpeed * 0.50F);
+        // Keep the flap speed fixed, or the wings flicker when the mob changes speed.
+        float wingFreq = charging ? 1.55F : (isAllay ? 1.20F : 1.30F);
         float wingAmp = charging ? 0.62F : (0.42F + walkSpeed * 0.16F);
         float flap = AnimationMath.cos(age * wingFreq + phase) * wingAmp;
 
@@ -170,7 +157,6 @@ public final class SpiritAnimator {
             leftWing.zRot -= flap * 0.22F;
         }
 
-        // 7. Gentle breathing pulse on Allay glowing heart core
         ModelPart core = model.bone("emissive_core");
         if (core != null) {
             float pulse = 1.0F + AnimationMath.sin(age * (dancing ? 0.45F : 0.22F) + phase) * 0.08F;

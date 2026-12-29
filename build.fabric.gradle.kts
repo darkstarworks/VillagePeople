@@ -49,7 +49,7 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
 }
 
-// Compile-only Mod Menu API stub (never packaged into jars; zero runtime dependency)
+// Stand in for Mod Menu while building; never ends up in the jar.
 val modmenuStub = sourceSets.create("modmenuStub") {
     compileClasspath += configurations.getByName("runtimeClasspath")
 }
@@ -65,7 +65,7 @@ loom {
     }
 }
 
-if (mcVersion == "26.4.1") {
+if (mcVersion == "26.4.1" && rootProject.file("src/inspect").isDirectory) {
     val inspectSourceSet = sourceSets.create("inspect") {
         java.srcDir(rootProject.file("src/inspect/java"))
         resources.srcDir(rootProject.file("src/inspect/resources"))
@@ -99,9 +99,24 @@ if (mcVersion == "26.4.1") {
     }
 }
 
+if (javaVersion > 21) {
+    configurations.configureEach {
+        if (isCanBeResolved) {
+            attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, javaVersion)
+        }
+    }
+}
+
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
-    options.release.set(javaVersion)
+    if (javaVersion > 21) {
+        // Build for Java 21, so the jar also loads on Minecraft 1.21.
+        sourceCompatibility = "21"
+        targetCompatibility = "21"
+        options.compilerArgs.add("-Xlint:-options")
+    } else {
+        options.release.set(javaVersion)
+    }
 }
 
 tasks.named<ProcessResources>("processResources") {

@@ -174,8 +174,22 @@ public abstract class LivingEntityRendererMixin<
     ) {
         float bodyRot = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
         float headRot = Mth.rotLerp(partialTick, entity.yHeadRotO, entity.yHeadRot);
-        float netHeadYaw = Mth.wrapDegrees(headRot - bodyRot);
+        // Turn riders with their mount, as Minecraft does.
+        if (entity.isPassenger() && entity.getVehicle() instanceof LivingEntity mount) {
+            float mountRot = Mth.rotLerp(partialTick, mount.yBodyRotO, mount.yBodyRot);
+            float offset = Mth.clamp(Mth.wrapDegrees(headRot - mountRot), -85.0F, 85.0F);
+            bodyRot = headRot - offset;
+            if (offset * offset > 2500.0F) {
+                bodyRot += offset * 0.2F;
+            }
+        }
+        float netHeadYaw = headRot - bodyRot;
         float headPitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
+        if (LivingEntityRenderer.isEntityUpsideDown(entity)) {
+            headPitch *= -1.0F;
+            netHeadYaw *= -1.0F;
+        }
+        netHeadYaw = Mth.wrapDegrees(netHeadYaw);
         float ageInTicks = entity.tickCount + partialTick;
         float walkPos = 0.0F;
         float walkSpeed = 0.0F;

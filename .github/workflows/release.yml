@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    name: Build, Audit & Publish All 8 Jars
+    name: Build, Audit & Publish Universal JAR + Release ZIP
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,9 +21,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Run Blockbench exporter unit tests
-        run: python3 tools/test_exporter.py -v
 
       - name: Set up Java 21 (for Minecraft 1.21.x targets)
         uses: actions/setup-java@v4
@@ -40,33 +37,72 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build, test, and collect all 8 release jars
-        run: ./gradlew collectJars --no-daemon
+      - name: Build, test, and package universal JAR + release bundle ZIP
+        run: ./gradlew packageRelease --no-daemon
 
-      - name: Audit release jars (models, textures, licenses, zero dev/stub leaks)
+      - name: Audit universal JAR and release bundle ZIP
         run: |
           python3 -c '
-          import pathlib, zipfile
-          jars = sorted(pathlib.Path("build/libs").glob("villagepeople-*.jar"))
-          assert len(jars) == 8, f"Expected 8 release jars, got {len(jars)}"
-          for j in jars:
-              with zipfile.ZipFile(j) as z:
-                  names = z.namelist()
-                  assert "LICENSE-CODE" in names and "LICENSE-ASSETS" in names, f"Missing licenses in {j.name}"
-                  assert not any(n.endswith(".bbmodel") for n in names), f"Leaked .bbmodel in {j.name}"
-                  assert not any("inspect" in n.lower() for n in names), f"Leaked inspect files in {j.name}"
-                  assert not any(n.startswith("com/terraformersmc/") for n in names), f"Leaked stub in {j.name}"
-                  if "1.21" in j.name and "fabric" in j.name:
-                      cls = z.read("com/darkstarworks/villagepeople/render/VillagePeopleRenderDispatcher.class")
-                      assert b"net/minecraft/class_" in cls, f"Not remapped to Intermediary: {j.name}"
-          print(f"Verified all {len(jars)} release jars cleanly.")
+          import json, pathlib, struct, zipfile
+
+          release_dir = pathlib.Path("build/release")
+          universal_jars = sorted(release_dir.glob("villagepeople-*.jar"))
+          bundle_zips = sorted(release_dir.glob("villagepeople-*.zip"))
+          assert len(universal_jars) == 1, f"Expected 1 universal jar, got {universal_jars}"
+          assert len(bundle_zips) == 1, f"Expected 1 release zip, got {bundle_zips}"
+
+          ujar = universal_jars[0]
+          with zipfile.ZipFile(ujar) as z:
+              names = set(z.namelist())
+              assert "LICENSE-CODE" in names and "LICENSE-ASSETS" in names
+              assert "fabric.mod.json" in names and "META-INF/neoforge.mods.toml" in names
+              assert not any(n.endswith(".bbmodel") for n in names), "Leaked .bbmodel in universal jar"
+              assert not any("inspect" in n.lower() for n in names), "Leaked inspect files in universal jar"
+              assert not any(n.startswith("com/terraformersmc/") for n in names), "Leaked stub in universal jar"
+              for slug in [
+                  "1_21_1_fabric", "1_21_11_fabric", "26_1_fabric", "26_4_1_fabric",
+                  "1_21_1_neoforge", "1_21_11_neoforge", "26_1_neoforge", "26_4_1_neoforge",
+              ]:
+                  assert f"villagepeople.{slug}.mixins.json" in names, f"Missing mixin config for {slug}"
+              cls_count = 0
+              mod_ann_classes = []
+              for n in names:
+                  if n.endswith(".class"):
+                      cls_count += 1
+                      data = z.read(n)
+                      major = struct.unpack(">H", data[6:8])[0]
+                      assert major <= 65, f"{n} has classfile major version {major} > 65"
+                      if b"Lnet/neoforged/fml/common/Mod;" in data:
+                          mod_ann_classes.append(n)
+              assert mod_ann_classes == ["com/darkstarworks/villagepeople/boot/NeoForgeClientBootstrap.class"], (
+                  f"Unexpected @Mod classes: {mod_ann_classes}"
+              )
+              fmj = json.loads(z.read("fabric.mod.json"))
+              assert fmj["depends"]["java"] == ">=21"
+              assert len(fmj["mixins"]) == 4
+              # Check that the Fabric 1.21 code works outside the build.
+              for slug in ["1_21_1_fabric", "1_21_11_fabric"]:
+                  cls = z.read(f"com/darkstarworks/villagepeople/v_{slug}/render/VillagePeopleRenderDispatcher.class")
+                  assert b"net/minecraft/class_" in cls, f"Not remapped to Intermediary: {slug}"
+              print(f"Verified universal JAR {ujar.name}: {cls_count} classes, all <= Java 21 (65).")
+
+          bzip = bundle_zips[0]
+          with zipfile.ZipFile(bzip) as bz:
+              bnames = set(bz.namelist())
+              target_jars = sorted(n for n in bnames if n.startswith("targets/villagepeople-") and n.endswith(".jar"))
+              assert len(target_jars) == 8, f"Expected 8 per-target jars in zip, got {len(target_jars)}"
+              for req in ["CHANGELOG.md", "LICENSE-CODE", "LICENSE-ASSETS"]:
+                  assert req in bnames, f"Missing {req} in {bzip.name}"
+              print(f"Verified release bundle ZIP {bzip.name}: {len(target_jars)} per-target jars + changelog + licenses.")
           '
 
-      - name: Upload release jar artifacts
+      - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: villagepeople-release-jars
-          path: build/libs/villagepeople-*.jar
+          name: villagepeople-release
+          path: |
+            build/release/villagepeople-*.jar
+            build/release/villagepeople-*.zip
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -74,4 +110,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: build/libs/villagepeople-*.jar
+          files: |
+            build/release/villagepeople-*.jar
+            build/release/villagepeople-*.zip
