@@ -11,6 +11,11 @@ All source code, Blockbench geometry, textures, and procedural animation math in
 
 ## Client Configuration & Commands
 
+<img width="1280" height="720" alt="config_tab_friendly" src="https://github.com/user-attachments/assets/efd803be-7adf-4693-95c9-98fe1206296b" />
+<img width="1280" height="720" alt="config_tab_raiders" src="https://github.com/user-attachments/assets/4d385d5c-75ff-4286-b482-6ec03228757a" />
+<img width="1280" height="720" alt="config_tab_features" src="https://github.com/user-attachments/assets/9930e6c4-95a6-42b2-acfb-c282fd19a542" />
+
+
 - Config file: `config/villagepeople-client.json` (generated on first launch).
 - Pure-vanilla in-game config GUI (zero external library dependencies):
   - **NeoForge:** Click **Mods → VillagePeople → Config**, or run `/villagepeople config`.
