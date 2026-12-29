@@ -49,6 +49,14 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
 }
 
+// Compile-only Mod Menu API stub (never packaged into jars; zero runtime dependency)
+val modmenuStub = sourceSets.create("modmenuStub") {
+    compileClasspath += configurations.getByName("runtimeClasspath")
+}
+dependencies {
+    compileOnly(modmenuStub.output)
+}
+
 loom {
     runs {
         named("client") {

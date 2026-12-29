@@ -100,9 +100,12 @@ python3 tools/test_exporter.py
 ./gradlew :26.4.1-neoforge:runClient
 ./gradlew :1.21.1-fabric:runClient
 ./gradlew :1.21.1-neoforge:runClient
+
+# Run automated live in-game visual inspection showcase (captures 13 screenshots on 26.4.1 Fabric)
+./gradlew :26.4.1-fabric:runClientInspect
 ```
 
-Release jars are collected into `build/libs/villagepeople-0.1.0+<target>.jar` (and individually under `versions/<target>/build/libs/`).
+Release jars are collected into `build/libs/villagepeople-<version>+<target>.jar` (and individually under `versions/<target>/build/libs/`).
 
 ## Blockbench Asset Workflow
 
@@ -121,7 +124,7 @@ Release jars are collected into `build/libs/villagepeople-0.1.0+<target>.jar` (a
 - Config file: `config/villagepeople-client.json` (generated automatically on first launch).
 - Pure-vanilla in-game config GUI (zero external library dependencies):
   - **NeoForge:** Click **Mods → VillagePeople → Config**, or run `/villagepeople config`.
-  - **Fabric:** Run `/villagepeople config`.
+  - **Fabric:** Click **Mods → VillagePeople → Configure** (when optional Mod Menu is installed), or run `/villagepeople config`.
 - Client-side commands (work on any multiplayer server):
   - `/villagepeople config` — opens the vanilla settings screen.
   - `/villagepeople reload` — reloads config and refreshes mob models & textures.

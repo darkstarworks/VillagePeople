@@ -71,6 +71,7 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.named<ProcessResources>("processResources") {
     val hasRenderState = stonecutter.eval(mcVersion, ">=1.21.11")
+    val neoforgeIconKey = if (stonecutter.eval(mcVersion, ">=26.4")) "iconFile" else "logoFile"
     val clientMixins = if (hasRenderState) {
         "\"LivingEntityRenderStateMixin\", \"LivingEntityRendererMixin\", \"ClientPacketListenerMixin\""
     } else {
@@ -87,6 +88,7 @@ tasks.named<ProcessResources>("processResources") {
         "neoforge_version" to neoForgeVersion,
         "neoforge_range" to neoForgeRange,
         "mc_range_neoforge" to mcRangeNeoForge,
+        "neoforge_icon_key" to neoforgeIconKey,
         "client_mixins" to clientMixins
     )
     inputs.properties(props)

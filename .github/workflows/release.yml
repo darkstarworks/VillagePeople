@@ -1,0 +1,77 @@
+name: Release VillagePeople
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Audit & Publish All 8 Jars
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Blockbench exporter unit tests
+        run: python3 tools/test_exporter.py -v
+
+      - name: Set up Java 21 (for Minecraft 1.21.x targets)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Java 25 (for Minecraft 26.x targets & Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, test, and collect all 8 release jars
+        run: ./gradlew collectJars --no-daemon
+
+      - name: Audit release jars (models, textures, licenses, zero dev/stub leaks)
+        run: |
+          python3 -c '
+          import pathlib, zipfile
+          jars = sorted(pathlib.Path("build/libs").glob("villagepeople-*.jar"))
+          assert len(jars) == 8, f"Expected 8 release jars, got {len(jars)}"
+          for j in jars:
+              with zipfile.ZipFile(j) as z:
+                  names = z.namelist()
+                  assert "LICENSE-CODE" in names and "LICENSE-ASSETS" in names, f"Missing licenses in {j.name}"
+                  assert not any(n.endswith(".bbmodel") for n in names), f"Leaked .bbmodel in {j.name}"
+                  assert not any("inspect" in n.lower() for n in names), f"Leaked inspect files in {j.name}"
+                  assert not any(n.startswith("com/terraformersmc/") for n in names), f"Leaked stub in {j.name}"
+                  if "1.21" in j.name and "fabric" in j.name:
+                      cls = z.read("com/darkstarworks/villagepeople/render/VillagePeopleRenderDispatcher.class")
+                      assert b"net/minecraft/class_" in cls, f"Not remapped to Intermediary: {j.name}"
+          print(f"Verified all {len(jars)} release jars cleanly.")
+          '
+
+      - name: Upload release jar artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: villagepeople-release-jars
+          path: build/libs/villagepeople-*.jar
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: build/libs/villagepeople-*.jar

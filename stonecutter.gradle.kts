@@ -21,14 +21,16 @@ tasks.register("chiseledTest") {
     dependsOn(subprojects.map { "${it.path}:test" })
 }
 
-tasks.register<Copy>("collectJars") {
+tasks.register<Sync>("collectJars") {
     group = "villagepeople"
-    description = "Builds all 8 Stonecutter targets and collects release jars into build/libs/."
+    description = "Builds all 8 Stonecutter targets and collects current-version release jars into build/libs/."
     dependsOn("chiseledBuild")
+    val modId = project.property("mod.id").toString()
+    val modVersion = project.property("mod.version").toString()
     into(layout.buildDirectory.dir("libs"))
     subprojects.forEach { sub ->
         from(sub.layout.buildDirectory.dir("libs")) {
-            include("*.jar")
+            include("$modId-$modVersion+*.jar")
             exclude("*-sources.jar", "*-dev.jar")
         }
     }

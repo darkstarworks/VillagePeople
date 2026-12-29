@@ -13,6 +13,9 @@
   "entrypoints": {
     "client": [
       "com.darkstarworks.villagepeople.platform.fabric.VillagePeopleFabricClient"
+    ],
+    "modmenu": [
+      "com.darkstarworks.villagepeople.platform.fabric.VillagePeopleModMenuIntegration"
     ]
   },
   "mixins": [
