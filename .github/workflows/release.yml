@@ -105,11 +105,23 @@ jobs:
             build/release/villagepeople-*.zip
           if-no-files-found: error
 
+      - name: Take the release notes from the changelog
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+          version = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          section = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+          assert section and section.group(1).strip(), f"No changelog section for {version}"
+          pathlib.Path("build/release-notes.md").write_text(section.group(1).strip() + "\n", encoding="utf-8")
+          PY
+
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          body_path: build/release-notes.md
           files: |
             build/release/villagepeople-*.jar
             build/release/villagepeople-*.zip

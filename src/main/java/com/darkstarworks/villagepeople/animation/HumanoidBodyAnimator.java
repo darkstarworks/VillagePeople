@@ -1,12 +1,17 @@
 package com.darkstarworks.villagepeople.animation;
 
+import com.darkstarworks.villagepeople.VillagePeople;
 import com.darkstarworks.villagepeople.model.VillagePeopleModel;
 import com.darkstarworks.villagepeople.state.VillagePeopleState;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
 //? if >=1.21.11 {
 import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //?}
+
+import java.util.Set;
 
 /** Animate villagers, zombie villagers, wandering traders and witches. */
 public final class HumanoidBodyAnimator {
@@ -18,6 +23,10 @@ public final class HumanoidBodyAnimator {
             (model, vp) -> animate(model, vp, Style.WANDERING_TRADER);
     public static final VillagePeopleModel.Animator<VillagePeopleState> WITCH_STATE =
             (model, vp) -> animate(model, vp, Style.WITCH);
+    public static final VillagePeopleModel.Animator<VillagePeopleState> VILLAGER_BIOME_STATE =
+            (model, vp) -> animateBiomeGear(model, vp, Style.VILLAGER);
+    public static final VillagePeopleModel.Animator<VillagePeopleState> ZOMBIE_VILLAGER_BIOME_STATE =
+            (model, vp) -> animateBiomeGear(model, vp, Style.ZOMBIE_VILLAGER);
 
     //? if >=1.21.11 {
     public static final VillagePeopleModel.Animator<LivingEntityRenderState> VILLAGER =
@@ -28,6 +37,10 @@ public final class HumanoidBodyAnimator {
             (model, state) -> animate(model, VillagePeopleStateHolder.of(state), Style.WANDERING_TRADER);
     public static final VillagePeopleModel.Animator<LivingEntityRenderState> WITCH =
             (model, state) -> animate(model, VillagePeopleStateHolder.of(state), Style.WITCH);
+    public static final VillagePeopleModel.Animator<LivingEntityRenderState> VILLAGER_BIOME =
+            (model, state) -> animateBiomeGear(model, VillagePeopleStateHolder.of(state), Style.VILLAGER);
+    public static final VillagePeopleModel.Animator<LivingEntityRenderState> ZOMBIE_VILLAGER_BIOME =
+            (model, state) -> animateBiomeGear(model, VillagePeopleStateHolder.of(state), Style.ZOMBIE_VILLAGER);
     //?}
 
     public enum Style {
@@ -37,9 +50,101 @@ public final class HumanoidBodyAnimator {
         WITCH
     }
 
+    private static final Set<String> PROFESSIONS_WITH_HATS = Set.of(
+            "armorer", "butcher", "farmer", "fisherman", "fletcher", "librarian", "mason", "shepherd", "toolsmith"
+    );
+    private static final String[] ARMOR_BONES = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
+
     private HumanoidBodyAnimator() {}
 
+    /** Hide the biome hat of a villager whose job already has one. */
+    private static void animateBiomeGear(VillagePeopleModel<?> model, VillagePeopleState vp, Style style) {
+        animate(model, vp, style);
+        if (!vp.baby && PROFESSIONS_WITH_HATS.contains(vp.profession) && VillagePeople.config().enableProfessionGear) {
+            hide(model, "head");
+        }
+    }
+
+    /** Remember how the game poses this mob, so our body can stay inside its armor. */
+    public static void captureArmorPose(HumanoidModel<?> posed, VillagePeopleState vp) {
+        ModelPart[] parts = {posed.head, posed.body, posed.rightArm, posed.leftArm, posed.rightLeg, posed.leftLeg};
+        for (int i = 0; i < parts.length; i++) {
+            ModelPart part = parts[i];
+            PartPose rest = part.getInitialPose();
+            int at = i * 6;
+            //? if >=1.21.11 {
+            vp.armorPose[at] = part.x - rest.x();
+            vp.armorPose[at + 1] = part.y - rest.y();
+            vp.armorPose[at + 2] = part.z - rest.z();
+            //?} else {
+            /*vp.armorPose[at] = part.x - rest.x;
+            vp.armorPose[at + 1] = part.y - rest.y;
+            vp.armorPose[at + 2] = part.z - rest.z;
+            *///?}
+            vp.armorPose[at + 3] = part.xRot;
+            vp.armorPose[at + 4] = part.yRot;
+            vp.armorPose[at + 5] = part.zRot;
+        }
+    }
+
+    private static void applyArmorPose(VillagePeopleModel<?> model, VillagePeopleState vp) {
+        for (int i = 0; i < ARMOR_BONES.length; i++) {
+            int at = i * 6;
+            model.addPos(ARMOR_BONES[i], vp.armorPose[at], vp.armorPose[at + 1], vp.armorPose[at + 2]);
+            model.addRot(ARMOR_BONES[i], vp.armorPose[at + 3], vp.armorPose[at + 4], vp.armorPose[at + 5]);
+        }
+        if (vp.shrunkAdult) {
+            scale(model.bone("root"), 0.5F);
+            scale(model.bone("head"), 1.5F);
+            return;
+        }
+        ModelPart body = model.bone("body");
+        if (vp.baby && body != null) {
+            // Baby armor is thinner than our baby body.
+            body.xScale *= 0.92F;
+            body.zScale *= 0.72F;
+        }
+    }
+
+    /** Hide clothes and hats that would stick out through worn items. */
+    private static void hideCoveredGear(VillagePeopleModel<?> model, VillagePeopleState vp) {
+        boolean wearerItself = model.hasBone("right_leg");
+        if (wearerItself) {
+            return;
+        }
+        if (vp.wearsHeadItem) {
+            hide(model, "head");
+        }
+        if (vp.wearsChestItem) {
+            hide(model, "body");
+        }
+    }
+
+    private static void scale(ModelPart part, float factor) {
+        if (part != null) {
+            part.xScale *= factor;
+            part.yScale *= factor;
+            part.zScale *= factor;
+        }
+    }
+
+    private static void hide(VillagePeopleModel<?> model, String bone) {
+        ModelPart part = model.bone(bone);
+        if (part != null) {
+            part.visible = false;
+        }
+    }
+
     public static void animate(VillagePeopleModel<?> model, VillagePeopleState vp, Style style) {
+        hideCoveredGear(model, vp);
+        if (vp.followArmorPose) {
+            applyArmorPose(model, vp);
+            FaceAnimationHelper.animateFace(model, vp, vp.ageInTicks, vp.baby && !vp.shrunkAdult
+                    ? FaceAnimationHelper.BrowLimits.BABY
+                    : FaceAnimationHelper.BrowLimits.ADULT, false, true);
+            return;
+        }
+
         float age = vp.ageInTicks;
         float walkPos = vp.walkAnimationPos;
         float walkSpeed = AnimationMath.clamp(vp.walkAnimationSpeed, 0.0F, 1.25F);
@@ -63,7 +168,9 @@ public final class HumanoidBodyAnimator {
         float rootY = 0.0F;
         float rootPitch = 0.0F;
         if (seated) {
-            rootY += vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? 1.8F : 1.2F;
+            // Zombies ride lower, so lift them until their feet clear the minecart floor.
+            boolean lowInCart = style == Style.ZOMBIE_VILLAGER && vp.vehicleKind == VillagePeopleState.VehicleKind.MINECART;
+            rootY += vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? 1.8F : lowInCart ? -0.4F : 1.2F;
         } else if (swimming) {
             rootY += AnimationMath.sin(age * 0.22F + phase) * 0.65F;
             rootPitch += 0.14F * AnimationMath.clamp01(walkSpeed + 0.35F);
@@ -328,7 +435,7 @@ public final class HumanoidBodyAnimator {
         } else if (seated) {
             float seatPitch = switch (vp.vehicleKind) {
                 case BOAT -> -1.34F;
-                case MINECART -> -1.26F;
+                case MINECART -> vp.mobKind == VillagePeopleState.MobKind.ZOMBIE_VILLAGER ? -1.48F : -1.26F;
                 default -> -1.18F;
             };
             float splay = vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? 0.24F : 0.15F;
@@ -359,7 +466,7 @@ public final class HumanoidBodyAnimator {
             rightLeg.yRot += rY;
             rightLeg.zRot += rZ;
             if (seated && vp.vehicleKind == VillagePeopleState.VehicleKind.MINECART) {
-                rightLeg.yScale *= 0.74F;
+                rightLeg.yScale *= 0.58F;
             }
         }
         if (leftLeg != null) {
@@ -367,7 +474,7 @@ public final class HumanoidBodyAnimator {
             leftLeg.yRot += lY;
             leftLeg.zRot += lZ;
             if (seated && vp.vehicleKind == VillagePeopleState.VehicleKind.MINECART) {
-                leftLeg.yScale *= 0.74F;
+                leftLeg.yScale *= 0.58F;
             }
         }
     }

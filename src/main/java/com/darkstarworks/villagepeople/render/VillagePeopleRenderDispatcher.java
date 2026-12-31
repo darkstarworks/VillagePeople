@@ -226,7 +226,7 @@ public final class VillagePeopleRenderDispatcher {
                     "textures/entity/villager/biome/" + vp.villagerType + "_gear.png"
             );
             submitModularAttachment(
-                    biomeModelKey, "villager", HumanoidBodyAnimator.VILLAGER,
+                    biomeModelKey, "villager_biome", HumanoidBodyAnimator.VILLAGER_BIOME,
                     state, poseStack, collector, biomeGearTex,
                     "textures/entity/villager/biome/" + biomeGearId + "_gear_emissive.png",
                     bodyVisible, translucent, overlayCoords, tintColor, cfg.enableEmissiveLayers
@@ -279,7 +279,8 @@ public final class VillagePeopleRenderDispatcher {
             int tintColor
     ) {
         VillagePeopleConfig cfg = VillagePeople.config();
-        String baseModelKey = vp.baby ? "zombie_villager/baby" : "zombie_villager/adult";
+        boolean small = vp.baby && !vp.shrunkAdult;
+        String baseModelKey = small ? "zombie_villager/baby" : "zombie_villager/adult";
         VillagePeopleModel<LivingEntityRenderState> baseModel = MobModelRegistry.getOrCreateModel(
                 baseModelKey, "zombie_villager", VillagePeopleModel.PassMode.SOLID_ONLY, HumanoidBodyAnimator.ZOMBIE_VILLAGER
         );
@@ -288,9 +289,9 @@ public final class VillagePeopleRenderDispatcher {
         }
 
         Identifier baseTex = resolveFirstTexture(
-                cfg.enableBiomeVariants && vp.baby ? "textures/entity/zombie_villager/biome/" + vp.villagerType + "_baby.png" : null,
+                cfg.enableBiomeVariants && small ? "textures/entity/zombie_villager/biome/" + vp.villagerType + "_baby.png" : null,
                 cfg.enableBiomeVariants ? "textures/entity/zombie_villager/biome/" + vp.villagerType + ".png" : null,
-                vp.baby ? "textures/entity/zombie_villager/zombie_villager_baby.png" : null,
+                small ? "textures/entity/zombie_villager/zombie_villager_baby.png" : null,
                 "textures/entity/zombie_villager/zombie_villager_base.png"
         );
         if (baseTex == null) {
@@ -304,7 +305,7 @@ public final class VillagePeopleRenderDispatcher {
                     baseModelKey, "zombie_villager", VillagePeopleModel.PassMode.EMISSIVE_ONLY, HumanoidBodyAnimator.ZOMBIE_VILLAGER
             );
             Identifier eyesTex = resolveFirstTexture(
-                    vp.baby ? "textures/entity/zombie_villager/zombie_villager_baby_emissive.png" : null,
+                    small ? "textures/entity/zombie_villager/zombie_villager_baby_emissive.png" : null,
                     "textures/entity/zombie_villager/zombie_villager_emissive.png"
             );
             if (emissiveEyes != null && eyesTex != null) {
@@ -313,7 +314,7 @@ public final class VillagePeopleRenderDispatcher {
         }
 
         if (cfg.enableBiomeVariants) {
-            String biomeGearId = vp.baby ? vp.villagerType + "_baby" : vp.villagerType;
+            String biomeGearId = small ? vp.villagerType + "_baby" : vp.villagerType;
             String biomeModelKey = "villager/biome/" + biomeGearId;
             Identifier biomeTex = resolveFirstTexture(
                     "textures/entity/zombie_villager/biome/" + biomeGearId + "_gear.png",
@@ -321,7 +322,7 @@ public final class VillagePeopleRenderDispatcher {
                     "textures/entity/villager/biome/" + vp.villagerType + "_gear.png"
             );
             submitModularAttachment(
-                    biomeModelKey, "zombie_villager", HumanoidBodyAnimator.ZOMBIE_VILLAGER,
+                    biomeModelKey, "zombie_villager_biome", HumanoidBodyAnimator.ZOMBIE_VILLAGER_BIOME,
                     state, poseStack, collector, biomeTex,
                     "textures/entity/villager/biome/" + biomeGearId + "_gear_emissive.png",
                     bodyVisible, translucent, overlayCoords, tintColor, cfg.enableEmissiveLayers
@@ -1235,10 +1236,10 @@ public final class VillagePeopleRenderDispatcher {
         }
         baseModel.setupAnim(state);
         if (hasRight) {
-            submitZombieHandItem(baseModel, state.rightHandItemState, "right_arm", false, vp.baby, state, poseStack, collector);
+            submitZombieHandItem(baseModel, state.rightHandItemState, "right_arm", false, vp.baby && !vp.shrunkAdult, state, poseStack, collector);
         }
         if (hasLeft) {
-            submitZombieHandItem(baseModel, state.leftHandItemState, "left_arm", true, vp.baby, state, poseStack, collector);
+            submitZombieHandItem(baseModel, state.leftHandItemState, "left_arm", true, vp.baby && !vp.shrunkAdult, state, poseStack, collector);
         }
     }
 
@@ -1351,7 +1352,12 @@ public final class VillagePeopleRenderDispatcher {
         if (body != null) {
             body.translateAndRotate(poseStack);
         }
-        poseStack.translate(0.0F, 0.04F, -0.24F);
+        poseStack.translate(0.0F, -0.175F, 0.0F);
+        ModelPart arm = baseModel.bone("right_arm");
+        if (arm != null) {
+            rotateXRadians(poseStack, arm.xRot);
+        }
+        poseStack.translate(0.0F, 0.23F, 0.0F);
         rotateXDegrees(poseStack, -90.0F);
         rotateYDegrees(poseStack, 180.0F);
         poseStack.scale(0.55F, 0.55F, 0.55F);
@@ -1634,7 +1640,7 @@ public final class VillagePeopleRenderDispatcher {
                     "textures/entity/villager/biome/" + vp.villagerType + "_gear.png"
             );
             renderAttachmentLegacy(
-                    biomeModelKey, "villager", HumanoidBodyAnimator.VILLAGER_STATE,
+                    biomeModelKey, "villager_biome", HumanoidBodyAnimator.VILLAGER_BIOME_STATE,
                     vp, poseStack, bufferSource, biomeGearTex,
                     "textures/entity/villager/biome/" + biomeGearId + "_gear_emissive.png",
                     packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor, cfg.enableEmissiveLayers
@@ -1693,7 +1699,8 @@ public final class VillagePeopleRenderDispatcher {
             int tintColor
     ) {
         VillagePeopleConfig cfg = VillagePeople.config();
-        String baseModelKey = vp.baby ? "zombie_villager/baby" : "zombie_villager/adult";
+        boolean small = vp.baby && !vp.shrunkAdult;
+        String baseModelKey = small ? "zombie_villager/baby" : "zombie_villager/adult";
         VillagePeopleModel<VillagePeopleState> baseModel = MobModelRegistry.getOrCreateModel(
                 baseModelKey, "zombie_villager", VillagePeopleModel.PassMode.SOLID_ONLY, HumanoidBodyAnimator.ZOMBIE_VILLAGER_STATE
         );
@@ -1702,9 +1709,9 @@ public final class VillagePeopleRenderDispatcher {
         }
 
         ResourceLocation baseTex = resolveFirstTextureLegacy(
-                cfg.enableBiomeVariants && vp.baby ? "textures/entity/zombie_villager/biome/" + vp.villagerType + "_baby.png" : null,
+                cfg.enableBiomeVariants && small ? "textures/entity/zombie_villager/biome/" + vp.villagerType + "_baby.png" : null,
                 cfg.enableBiomeVariants ? "textures/entity/zombie_villager/biome/" + vp.villagerType + ".png" : null,
-                vp.baby ? "textures/entity/zombie_villager/zombie_villager_baby.png" : null,
+                small ? "textures/entity/zombie_villager/zombie_villager_baby.png" : null,
                 "textures/entity/zombie_villager/zombie_villager_base.png"
         );
         if (baseTex == null) {
@@ -1718,7 +1725,7 @@ public final class VillagePeopleRenderDispatcher {
                     baseModelKey, "zombie_villager", VillagePeopleModel.PassMode.EMISSIVE_ONLY, HumanoidBodyAnimator.ZOMBIE_VILLAGER_STATE
             );
             ResourceLocation eyesTex = resolveFirstTextureLegacy(
-                    vp.baby ? "textures/entity/zombie_villager/zombie_villager_baby_emissive.png" : null,
+                    small ? "textures/entity/zombie_villager/zombie_villager_baby_emissive.png" : null,
                     "textures/entity/zombie_villager/zombie_villager_emissive.png"
             );
             if (emissiveEyes != null && eyesTex != null) {
@@ -1727,7 +1734,7 @@ public final class VillagePeopleRenderDispatcher {
         }
 
         if (cfg.enableBiomeVariants) {
-            String biomeGearId = vp.baby ? vp.villagerType + "_baby" : vp.villagerType;
+            String biomeGearId = small ? vp.villagerType + "_baby" : vp.villagerType;
             String biomeModelKey = "villager/biome/" + biomeGearId;
             ResourceLocation biomeTex = resolveFirstTextureLegacy(
                     "textures/entity/zombie_villager/biome/" + biomeGearId + "_gear.png",
@@ -1735,7 +1742,7 @@ public final class VillagePeopleRenderDispatcher {
                     "textures/entity/villager/biome/" + vp.villagerType + "_gear.png"
             );
             renderAttachmentLegacy(
-                    biomeModelKey, "zombie_villager", HumanoidBodyAnimator.ZOMBIE_VILLAGER_STATE,
+                    biomeModelKey, "zombie_villager_biome", HumanoidBodyAnimator.ZOMBIE_VILLAGER_BIOME_STATE,
                     vp, poseStack, bufferSource, biomeTex,
                     "textures/entity/villager/biome/" + biomeGearId + "_gear_emissive.png",
                     packedLight, bodyVisible, translucent, glowing, overlayCoords, tintColor, cfg.enableEmissiveLayers
@@ -2510,10 +2517,10 @@ public final class VillagePeopleRenderDispatcher {
         }
         baseModel.setupAnim(vp);
         if (!main.isEmpty()) {
-            renderZombieHandItemLegacy(baseModel, entity, main, vp.mainArmRight ? "right_arm" : "left_arm", !vp.mainArmRight, vp.baby, poseStack, bufferSource, packedLight);
+            renderZombieHandItemLegacy(baseModel, entity, main, vp.mainArmRight ? "right_arm" : "left_arm", !vp.mainArmRight, vp.baby && !vp.shrunkAdult, poseStack, bufferSource, packedLight);
         }
         if (!off.isEmpty()) {
-            renderZombieHandItemLegacy(baseModel, entity, off, vp.mainArmRight ? "left_arm" : "right_arm", vp.mainArmRight, vp.baby, poseStack, bufferSource, packedLight);
+            renderZombieHandItemLegacy(baseModel, entity, off, vp.mainArmRight ? "left_arm" : "right_arm", vp.mainArmRight, vp.baby && !vp.shrunkAdult, poseStack, bufferSource, packedLight);
         }
     }
 
@@ -2638,7 +2645,12 @@ public final class VillagePeopleRenderDispatcher {
         if (body != null) {
             body.translateAndRotate(poseStack);
         }
-        poseStack.translate(0.0F, 0.04F, -0.24F);
+        poseStack.translate(0.0F, -0.175F, 0.0F);
+        ModelPart arm = baseModel.bone("right_arm");
+        if (arm != null) {
+            poseStack.mulPose(Axis.XP.rotation(arm.xRot));
+        }
+        poseStack.translate(0.0F, 0.23F, 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(0.55F, 0.55F, 0.55F);

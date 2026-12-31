@@ -91,8 +91,9 @@ public final class RavagerAnimator {
         } else {
             if (attacking) {
                 neckZ -= 4.8F * attackLunge;
-                neckPitch += 0.14F * attackLunge;
-                headLocalPitch += 0.18F * attackLunge;
+                neckPitch += 0.06F * attackLunge - 0.16F * attackSnap;
+                // Tip the head back while the jaw is open, so the jaw stays off the ground.
+                headLocalPitch += 0.14F * attackLunge - 0.52F * attackSnap;
                 mouthOpen += 0.64F * attackSnap;
             }
             if (roaring) {

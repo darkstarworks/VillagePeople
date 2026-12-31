@@ -36,7 +36,12 @@ public final class IllagerAnimator {
         float rootY = 0.0F;
         float rootPitch = 0.0F;
         if (seated) {
-            rootY += vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? 1.8F : 1.2F;
+            rootY += switch (vp.vehicleKind) {
+                case BOAT -> 1.8F;
+                // Lift the legs clear of the minecart floor.
+                case MINECART -> -0.4F;
+                default -> 1.2F;
+            };
         } else if (swimming) {
             rootY += AnimationMath.sin(age * 0.22F + phase) * 0.65F;
             rootPitch += 0.14F * AnimationMath.clamp01(walkSpeed + 0.35F);
@@ -107,13 +112,13 @@ public final class IllagerAnimator {
             animateOpenArms(rightArm, leftArm, vp, pose, casting, swimming, age, walkPos, walkSpeed, breath, headYaw, headPitch, crossbowRecoil);
         }
 
-        // Show the glowing cuffs only while casting a spell.
+        // Show the glowing cuffs only while casting a spell, and keep them larger than the sleeve.
         ModelPart cuffR = model.bone("emissive_cuff_r");
         ModelPart cuffL = model.bone("emissive_cuff_l");
         if (cuffR != null) {
             cuffR.visible = casting;
             if (casting) {
-                float pulse = 1.0F + AnimationMath.sin(age * 0.9F) * 0.08F;
+                float pulse = 1.07F + AnimationMath.sin(age * 0.9F) * 0.05F;
                 cuffR.xScale = pulse;
                 cuffR.yScale = pulse;
                 cuffR.zScale = pulse;
@@ -122,7 +127,7 @@ public final class IllagerAnimator {
         if (cuffL != null) {
             cuffL.visible = casting;
             if (casting) {
-                float pulse = 1.0F + AnimationMath.sin(age * 0.9F + 1.0F) * 0.08F;
+                float pulse = 1.07F + AnimationMath.sin(age * 0.9F + 1.0F) * 0.05F;
                 cuffL.xScale = pulse;
                 cuffL.yScale = pulse;
                 cuffL.zScale = pulse;
@@ -276,7 +281,11 @@ public final class IllagerAnimator {
         float rX, rY = 0.0F, rZ = 0.0F;
         float lX, lY = 0.0F, lZ = 0.0F;
         if (seated) {
-            float seatPitch = vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? -1.34F : -1.24F;
+            float seatPitch = switch (vp.vehicleKind) {
+                case BOAT -> -1.34F;
+                case MINECART -> -1.48F;
+                default -> -1.24F;
+            };
             float splay = vp.vehicleKind == VillagePeopleState.VehicleKind.BOAT ? 0.24F : 0.15F;
             rX = seatPitch;
             lX = seatPitch;
@@ -300,7 +309,7 @@ public final class IllagerAnimator {
             rightLeg.yRot += rY;
             rightLeg.zRot += rZ;
             if (seated && vp.vehicleKind == VillagePeopleState.VehicleKind.MINECART) {
-                rightLeg.yScale *= 0.74F;
+                rightLeg.yScale *= 0.58F;
             }
         }
         if (leftLeg != null) {
@@ -308,7 +317,7 @@ public final class IllagerAnimator {
             leftLeg.yRot += lY;
             leftLeg.zRot += lZ;
             if (seated && vp.vehicleKind == VillagePeopleState.VehicleKind.MINECART) {
-                leftLeg.yScale *= 0.74F;
+                leftLeg.yScale *= 0.58F;
             }
         }
     }

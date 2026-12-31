@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -149,6 +150,15 @@ public final class VillagePeopleStateExtractor {
         vp.underWater = entity.isUnderWater();
         vp.swimming = entity.isSwimming();
         vp.baby = entity.isBaby();
+        vp.wearsHeadItem = !entity.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
+        vp.wearsChestItem = !entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+        vp.followArmorPose = kind == VillagePeopleState.MobKind.ZOMBIE_VILLAGER
+                && (vp.wearsHeadItem || vp.wearsChestItem
+                || !entity.getItemBySlot(EquipmentSlot.LEGS).isEmpty()
+                || !entity.getItemBySlot(EquipmentSlot.FEET).isEmpty());
+        //? if <26.1 {
+        /*vp.shrunkAdult = vp.followArmorPose && vp.baby;
+        *///?}
 
         vp.hurtTime = entity.hurtTime;
         vp.hurtProgress = entity.hurtTime > 0

@@ -1,9 +1,12 @@
 package com.darkstarworks.villagepeople.mixin;
 
+import com.darkstarworks.villagepeople.animation.HumanoidBodyAnimator;
 import com.darkstarworks.villagepeople.render.VillagePeopleRenderDispatcher;
+import com.darkstarworks.villagepeople.state.VillagePeopleState;
 import com.darkstarworks.villagepeople.state.VillagePeopleStateExtractor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -19,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 
 //? if >=1.21.11 {
+import com.darkstarworks.villagepeople.state.VillagePeopleStateHolder;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //? if >=26.1 {
@@ -98,6 +102,12 @@ public abstract class LivingEntityRendererMixin<
         int baseTint = translucent ? 654311423 : -1;
         int tint = ARGB.multiply(baseTint, this.getModelTint(state));
 
+        VillagePeopleState vp = VillagePeopleStateHolder.of(state);
+        if (vp.followArmorPose && this.model instanceof HumanoidModel<?> humanoid) {
+            this.model.setupAnim(state);
+            HumanoidBodyAnimator.captureArmorPose(humanoid, vp);
+        }
+
         if (VillagePeopleRenderDispatcher.trySubmit(
                 (LivingEntityRenderer<?, ?, ?>) (Object) this,
                 state,
@@ -123,8 +133,7 @@ public abstract class LivingEntityRendererMixin<
     }
 }
 //?} else {
-/*import com.darkstarworks.villagepeople.state.VillagePeopleState;
-import net.minecraft.client.Minecraft;
+/*import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Unique;
@@ -212,6 +221,11 @@ public abstract class LivingEntityRendererMixin<
         boolean glowing = mc.shouldEntityAppearGlowing(entity);
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTick));
         int tint = translucent ? 654311423 : -1;
+
+        if (this.villagePeople$legacyState.followArmorPose && this.model instanceof HumanoidModel<?> humanoid) {
+            this.model.setupAnim(entity, walkPos, walkSpeed, ageInTicks, netHeadYaw, headPitch);
+            HumanoidBodyAnimator.captureArmorPose(humanoid, this.villagePeople$legacyState);
+        }
 
         if (VillagePeopleRenderDispatcher.tryRenderLegacy(
                 (LivingEntityRenderer<?, ?>) (Object) this,

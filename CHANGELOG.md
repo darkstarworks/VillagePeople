@@ -5,6 +5,25 @@ The format follows [Common Changelog](https://common-changelog.org/) (with an Un
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-31
+
+*First full release, with fixes for armor, textures and animations.*
+
+### Changed
+- Take off a villager's biome hat when their job already gives them one.
+- Hide hats and clothes of zombie villagers under the helmet or chestplate they wear.
+- Explain every setting in plain words.
+
+### Fixed
+- Keep armor on zombie villagers in place while they walk, attack and ride, including on babies.
+- Fill in the missing colors on the backs of hats, scarves, coats and backpacks.
+- Give cats two separate eyes instead of one white bar across the face.
+- Let allays hold their item in their hands instead of in front of them.
+- Keep the open mouth of a biting ravager out of the ground.
+- Keep feet from sticking out of minecarts.
+- Stop the glowing wrists of evokers and illusioners from flickering while they cast a spell.
+- Keep the cleric's collar from cutting through the back of the head.
+
 ## [0.3.0] - 2026-12-30
 
 *One download for Fabric and NeoForge on every supported Minecraft version.*

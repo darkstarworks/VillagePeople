@@ -71,7 +71,8 @@ public final class FaceAnimationHelper {
 
         // Keep the pupils inside the eyes.
         boolean compactEye = vp.mobKind == VillagePeopleState.MobKind.VILLAGER
-                || vp.mobKind == VillagePeopleState.MobKind.WANDERING_TRADER;
+                || vp.mobKind == VillagePeopleState.MobKind.WANDERING_TRADER
+                || vp.mobKind == VillagePeopleState.MobKind.CAT;
         float maxPupilX = compactEye
                 ? (vp.baby ? 0.30F : 0.38F)
                 : (vp.baby ? 0.30F : 0.42F);

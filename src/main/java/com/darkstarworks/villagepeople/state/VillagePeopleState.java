@@ -134,6 +134,14 @@ public final class VillagePeopleState {
     public boolean underWater;
     public boolean swimming;
     public boolean baby;
+    public boolean wearsHeadItem;
+    public boolean wearsChestItem;
+    /** Follow {@link #armorPose} instead of our own body animation. */
+    public boolean followArmorPose;
+    /** Draw this baby as a shrunken adult, because that is how old versions shape its armor. */
+    public boolean shrunkAdult;
+    /** Six values (x, y, z, pitch, yaw, roll) for each part the armor covers. */
+    public final float[] armorPose = new float[36];
 
     public String biomePath = "plains";
     public String biomeVariant = "plains";
@@ -202,6 +210,10 @@ public final class VillagePeopleState {
         this.underWater = false;
         this.swimming = false;
         this.baby = false;
+        this.wearsHeadItem = false;
+        this.wearsChestItem = false;
+        this.followArmorPose = false;
+        this.shrunkAdult = false;
         this.biomePath = "plains";
         this.biomeVariant = "plains";
         this.villagerType = "plains";
