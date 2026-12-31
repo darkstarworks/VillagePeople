@@ -1,6 +1,12 @@
 # VillagePeople
 
-A clean-room, standalone, client-side Minecraft mod adding articulated 3D mob models, `13` 3D villager profession gear sets, biome outfit variants (including `ice_caves`), emissive eye/lantern layers, and procedural Java animations: with zero external mod dependencies (no EMF, ETF, Fresh Animations, or GeckoLib).
+A clean-room, standalone, client-side Minecraft mod adding articulated 3D mob models, `13` 3D villager profession gear sets, biome outfit variants (including `ice_caves`), emissive eye/lantern layers, and procedural Java animations. It doesn't need EMF, ETF, Fresh Animations or GeckoLib; on Fabric it only needs Fabric API.
+
+## Requirements
+
+- Minecraft 1.21.1, 1.21.11, 26.1 or 26.4.1. The same jar works on all of them.
+- **Fabric:** Fabric Loader 0.20.1 or newer and [Fabric API](https://modrinth.com/mod/fabric-api). Mod Menu is optional.
+- **NeoForge:** no other mods.
 
 ## Licensing
 
